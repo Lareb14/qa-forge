@@ -1,4 +1,4 @@
-# `web/templates/base.html` (88 lines)
+# `web/templates/base.html` (100 lines)
 
 Shared frame of every page: top bar, Project menu, page title and workflow bar.
 
@@ -20,6 +20,7 @@ Shared frame of every page: top bar, Project menu, page title and workflow bar.
   <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/effects.css') }}">
+  {% block styles %}{% endblock %}
 </head>
 <body>
 <div class="scroll-line" id="scroll-line" aria-hidden="true"></div>
@@ -85,6 +86,17 @@ Shared frame of every page: top bar, Project menu, page title and workflow bar.
     {% block content %}{% endblock %}
   </main>
 </div>
+
+<!-- Footer: the same on every page -->
+<footer class="footer">
+  <div class="footer-in">
+    <a class="atg-logo" href="/"><div class="mark">QA</div><div class="name">QA Forge</div></a>
+    <nav aria-label="Footer">
+      {% for label, address, pages in nav %}<a href="{{ address }}">{{ label }}</a>{% endfor %}
+    </nav>
+    <span>Software Verification &amp; Validation project</span>
+  </div>
+</footer>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='js/common.js') }}"></script>

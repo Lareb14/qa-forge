@@ -1,5 +1,5 @@
 /* QA Forge premium effects: glowing background, glass cards, glowing buttons,
-   the Home page hero, and the animations (page open, table rows, the round Home graphic), and the scroll-in animation.
+   the Home page hero, and the animations (page open, table rows, the 3D scene on Home, cards that lean in 3D), and the scroll-in animation.
    Loaded after theme.css and app.css, so these rules win. */
 
 :root {
@@ -157,62 +157,79 @@ section:not([hidden]):not(.hero) { animation:atg-rise .35s ease both; }
   -webkit-mask-composite:xor; mask-composite:exclude; animation:turn 4s linear infinite; }
 @keyframes turn { to { --turn:360deg; } }
 
-/* ---- Home: round graphic. Three rings turn around a glowing tick; it moves a little
-   against the mouse (effects.js sets --px and --py) ---- */
-.atg-art { position:relative; height:400px; max-width:440px; margin:0 auto; }
-.atg-art .glow { position:absolute; inset:10%; border-radius:50%; filter:blur(12px);
-  background:radial-gradient(circle, rgba(var(--accent-rgb),.40), rgba(var(--accent-rgb),0) 68%);
+/* ---- Home: 3D scene. A cube turns in the middle, three rings orbit it at different
+   angles, and the whole scene leans towards the mouse (effects.js sets --px and --py) ---- */
+.scene3d { position:relative; height:440px; max-width:460px; margin:0 auto; perspective:1100px;
+  animation:floater-in 1s .2s cubic-bezier(.2,.8,.2,1) both; }
+.scene3d .glow { position:absolute; inset:8%; border-radius:50%; filter:blur(16px);
+  background:radial-gradient(circle, rgba(var(--accent-rgb),.45), rgba(var(--accent-rgb),0) 68%);
   animation:atg-breathe 5s ease-in-out infinite alternate; }
-.atg-art .ring { position:absolute; left:50%; top:50%; border-radius:50%;
-  border:1px solid var(--line2); }
-.atg-art .ring::before { content:""; position:absolute; top:-6px; left:50%; width:12px;
-  height:12px; margin-left:-6px; border-radius:50%; background:var(--accent-grad);
-  box-shadow:0 0 16px rgba(var(--accent-rgb),.8); }
-.atg-art .r1 { width:190px; height:190px; margin:-95px 0 0 -95px;
-  animation:atg-orbit 14s linear infinite; }
-.atg-art .r2 { width:290px; height:290px; margin:-145px 0 0 -145px; border-style:dashed;
-  animation:atg-orbit 26s linear infinite reverse; }
-.atg-art .r2::before { background:var(--heading); box-shadow:none; width:10px; height:10px;
-  margin-left:-5px; top:-5px; }
-.atg-art .r3 { width:390px; height:390px; margin:-195px 0 0 -195px;
-  animation:atg-orbit 40s linear infinite; }
-.atg-art .core { position:absolute; left:50%; top:50%; width:104px; height:104px;
-  margin:-52px 0 0 -52px; }
-.atg-art .core b { position:absolute; inset:0; border-radius:50%; display:flex;
-  align-items:center; justify-content:center; color:#FFFFFF;
-  background:var(--accent-grad);
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.3),
-    0 0 0 10px rgba(var(--accent-rgb),.14), 0 0 0 22px rgba(var(--accent-rgb),.07),
-    0 26px 60px -14px rgba(var(--accent-rgb),.85); }
-.atg-art .core b .atg-ico { font-size:56px; font-weight:700; vertical-align:middle; }
-.atg-art .core i { position:absolute; inset:0; border-radius:50%;
-  border:2px solid rgba(var(--accent-rgb),.55); animation:atg-ripple 3.2s ease-out infinite; }
-.atg-art .core i:nth-child(2) { animation-delay:1.6s; }
-@keyframes atg-ripple { from { transform:scale(1); opacity:.7; } to { transform:scale(2.5); opacity:0; } }
-.atg-art .tag { position:absolute; display:flex; align-items:center; gap:8px; padding:10px 15px;
-  border-radius:14px; background:var(--card); border:1px solid var(--line);
+.space { position:absolute; inset:0; transform-style:preserve-3d;
+  transform:rotateX(calc(-10deg - var(--py, 0) * 26deg)) rotateY(calc(var(--px, 0) * 38deg));
+  transition:transform .5s cubic-bezier(.2,.8,.2,1); }
+/* orbits: each ring lies at its own angle and spins around its own centre */
+.orbit { position:absolute; left:50%; top:50%; transform-style:preserve-3d; }
+.orbit span { display:block; width:100%; height:100%; border-radius:50%;
+  border:2px solid rgba(var(--accent-rgb),.6); box-shadow:0 0 22px rgba(var(--accent-rgb),.35);
+  animation:atg-orbit 9s linear infinite; }
+.orbit span::before { content:""; position:absolute; top:-7px; left:50%; width:14px; height:14px;
+  margin-left:-7px; border-radius:50%; background:var(--accent-grad);
+  box-shadow:0 0 18px rgba(var(--accent-rgb),1); }
+.o1 { width:270px; height:270px; margin:-135px 0 0 -135px; transform:rotateX(68deg); }
+.o2 { width:340px; height:340px; margin:-170px 0 0 -170px; transform:rotateZ(58deg) rotateX(68deg); }
+.o2 span { animation-duration:13s; animation-direction:reverse; border-color:rgba(167,139,250,.6); }
+.o3 { width:410px; height:410px; margin:-205px 0 0 -205px; transform:rotateZ(-58deg) rotateX(68deg); }
+.o3 span { animation-duration:18s; border-style:dashed; }
+/* cube: six glass faces, each pushed out from the centre */
+.cube { position:absolute; left:50%; top:50%; width:136px; height:136px; margin:-68px 0 0 -68px;
+  transform-style:preserve-3d; animation:cube-turn 16s linear infinite; }
+.cube b { position:absolute; inset:0; display:grid; place-items:center; border-radius:18px;
+  font-family:'Plus Jakarta Sans',sans-serif; font-size:30px; font-weight:800; color:#fff;
+  letter-spacing:-.02em; background:linear-gradient(135deg, #3B82F6, #8B5CF6);
+  -webkit-backface-visibility:hidden; backface-visibility:hidden;
+  border:1px solid rgba(255,255,255,.45);
+  box-shadow:inset 0 0 30px rgba(255,255,255,.22), 0 0 40px rgba(var(--accent-rgb),.55); }
+.cube b .atg-ico { font-size:58px; font-weight:700; vertical-align:middle; }
+.cube .front { transform:translateZ(68px); }
+.cube .back { transform:rotateY(180deg) translateZ(68px); }
+.cube .right { transform:rotateY(90deg) translateZ(68px); }
+.cube .left { transform:rotateY(-90deg) translateZ(68px); }
+.cube .top { transform:rotateX(90deg) translateZ(68px); }
+.cube .bottom { transform:rotateX(-90deg) translateZ(68px); }
+@keyframes cube-turn { from { transform:rotateX(-18deg) rotateY(0deg); }
+  to { transform:rotateX(-18deg) rotateY(360deg); } }
+/* labels float in front of and behind the cube */
+.scene3d .tag { position:absolute; display:flex; align-items:center; gap:8px; padding:10px 15px;
+  border-radius:14px; background:var(--card); border:1px solid var(--line2);
   box-shadow:0 18px 36px -20px var(--shadow); font-size:13.5px; font-weight:600;
-  color:var(--heading); white-space:nowrap; animation:atg-float 5s ease-in-out infinite alternate;
-  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
-.atg-art .tag .atg-ico { color:var(--ok); font-size:19px; vertical-align:middle; }
-.atg-art .t1 { top:7%; left:0; }
-.atg-art .t2 { top:64%; right:-6%; animation-delay:-1.6s; }
-.atg-art .t3 { bottom:3%; left:4%; animation-delay:-3.2s; }
+  color:var(--heading); white-space:nowrap; animation:tag-bob 5s ease-in-out infinite alternate; }
+.scene3d .tag .atg-ico { color:var(--ok); font-size:19px; vertical-align:middle; }
+.scene3d .t1 { top:6%; left:-2%; --z:130px; }
+.scene3d .t2 { top:60%; right:-8%; --z:170px; animation-delay:-1.6s; }
+.scene3d .t3 { bottom:2%; left:2%; --z:-60px; animation-delay:-3.2s; }
+@keyframes tag-bob { from { transform:translateZ(var(--z)) translateY(0); }
+  to { transform:translateZ(var(--z)) translateY(-10px); } }
 @keyframes atg-orbit { to { transform:rotate(360deg); } }
 @keyframes atg-breathe { from { transform:scale(.9); opacity:.65; } to { transform:scale(1.08); opacity:1; } }
-.atg-art { translate:calc(var(--px, 0) * -26px) calc(var(--py, 0) * -26px);
-  transition:translate .6s cubic-bezier(.2,.8,.2,1); animation:floater-in 1s .2s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes floater-in { from { opacity:0; scale:.8; } to { opacity:1; scale:1; } }
 
-/* ---- Home: feature cards lean towards the mouse (effects.js sets --rx and --ry) ---- */
-.feature-link { perspective:900px; }
-.atg-grid .atg-feature, .atg-grid .atg-feature:hover {
-  transform:rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition:transform .25s ease,
-    box-shadow .3s ease, border-color .3s ease, background .3s ease; }
-.atg-feature .tile { animation:atg-float 4s ease-in-out infinite alternate; }
-.feature-link:nth-child(2) .tile { animation-delay:-1s; }
-.feature-link:nth-child(3) .tile { animation-delay:-2s; }
-.feature-link:nth-child(4) .tile { animation-delay:-3s; }
+/* ---- Cards lean in 3D towards the mouse (effects.js sets --rx and --ry) ---- */
+.bento, .atg-metrics, .steps { perspective:1400px; }
+.bento-card, .atg-grid.atg-metrics .atg-metric, .atg-grid.atg-metrics .atg-metric:hover {
+  transform:rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style:preserve-3d;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+  /* the rise-in animation must let go of 'transform' when it ends, or the card cannot lean */
+  animation-fill-mode:backwards;
+  transition:transform .25s ease, box-shadow .3s ease, border-color .3s ease; }
+.bento-card:hover { box-shadow:var(--glass-shadow), 0 40px 80px -40px rgba(var(--accent-rgb),.8); }
+/* on hover the text and the sample lift off the card surface */
+.bento-card > *, .atg-metric > * { transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+.bento-card:hover > h3, .bento-card:hover > p, .bento-card:hover > .open { transform:translateZ(22px); }
+.bento-card:hover > .sample { transform:translateZ(36px); }
+.atg-metric:hover > .tile { transform:translateZ(34px); }
+.atg-metric:hover > .body { transform:translateZ(20px); }
+.step .num { transform-style:preserve-3d; }
+.step:hover .num { transform:translateY(-8px) rotateY(360deg); transition-duration:.8s; }
 
 /* ---- Page icon: a soft ring pulses once the page is open ---- */
 .atg-page-icon { position:relative; }
@@ -222,14 +239,13 @@ section:not([hidden]):not(.hero) { animation:atg-rise .35s ease both; }
 
 /* ---- Small screens ---- */
 @media (max-width: 1150px) {
-  .atg-art { height:330px; }
-  .atg-art .r3 { display:none; }
-  .atg-art .t2 { right:0; }
+  .scene3d { height:360px; scale:.82; }
+  .scene3d .t2 { right:0; }
   .atg-hero h1 { font-size:50px; }
 }
 @media (max-width: 900px) {
   .hero { grid-template-columns:1fr; padding:56px 0 40px; }
-  .atg-art { display:none; }
+  .scene3d { display:none; }
   .atg-hero h1 { font-size:42px; }
   .atg-hero p { font-size:17px; }
   .facts { grid-template-columns:1fr; }

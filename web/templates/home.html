@@ -17,14 +17,26 @@
       <a class="btn big" href="/quick-try">Try a quick rule</a>
     </div>
   </div>
-  <!-- Rings that turn around a tick, with three floating labels (decoration only) -->
-  <div class="atg-art" aria-hidden="true">
+  <!-- 3D scene: a turning cube with three orbits around it (decoration only).
+       It leans towards the mouse; see effects.css and effects.js. -->
+  <div class="scene3d" aria-hidden="true">
     <div class="glow"></div>
-    <div class="ring r3"></div><div class="ring r2"></div><div class="ring r1"></div>
-    <div class="core"><i></i><i></i><b><span class="atg-ico">check</span></b></div>
-    <div class="tag t1"><span class="atg-ico">check_circle</span>Boundary values</div>
-    <div class="tag t2"><span class="atg-ico">check_circle</span>Equivalence groups</div>
-    <div class="tag t3"><span class="atg-ico">check_circle</span>Decision tables</div>
+    <div class="space">
+      <div class="orbit o1"><span></span></div>
+      <div class="orbit o2"><span></span></div>
+      <div class="orbit o3"><span></span></div>
+      <div class="cube">
+        <b class="front"><span class="atg-ico">check</span></b>
+        <b class="back">QA</b>
+        <b class="right">BVA</b>
+        <b class="left">EP</b>
+        <b class="top"><span class="atg-ico">bolt</span></b>
+        <b class="bottom">DT</b>
+      </div>
+      <div class="tag t1"><span class="atg-ico">check_circle</span>Boundary values</div>
+      <div class="tag t2"><span class="atg-ico">check_circle</span>Equivalence groups</div>
+      <div class="tag t3"><span class="atg-ico">check_circle</span>Decision tables</div>
+    </div>
   </div>
 </section>
 

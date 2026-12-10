@@ -28,7 +28,7 @@
 /* ---- Feature grid ("bento"): two wide and two narrow cards ---- */
 .bento { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
 .bento-card { display:flex; flex-direction:column; min-height:330px; padding:32px; margin:0;
-  text-decoration:none; color:inherit; overflow:hidden; }
+  text-decoration:none; color:inherit; }
 .bento-card.wide { grid-column:span 2; }
 .bento-card h3 { font-size:22px; margin:0 0 8px; color:var(--heading); letter-spacing:-.02em; }
 .bento-card p { font-size:15.5px; line-height:1.6; color:var(--muted); margin:0; max-width:420px; }

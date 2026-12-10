@@ -1,4 +1,4 @@
-# `web/static/css/app.css` (314 lines)
+# `web/static/css/app.css` (324 lines)
 
 QA Forge layout and controls: page frame, top bar, buttons, forms, tabs, tables, messages and the small charts.
 
@@ -284,6 +284,15 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
   padding:10px 0; border-bottom:1px solid rgba(var(--tint),.08); }
 .history-row:last-child { border-bottom:0; }
 
+/* ---- Footer ---- */
+.footer { position:relative; z-index:1; border-top:1px solid var(--line); }
+.footer-in { display:flex; flex-wrap:wrap; align-items:center; gap:18px 36px; max-width:1240px;
+  margin:0 auto; padding:30px 40px; font-size:14px; color:var(--faint); }
+.footer .atg-logo { text-decoration:none; }
+.footer nav { display:flex; flex-wrap:wrap; gap:6px 24px; flex:1; }
+.footer nav a { color:var(--muted); text-decoration:none; transition:color .2s ease; }
+.footer nav a:hover { color:var(--accent-text); }
+
 /* ---- Small screens ---- */
 @media (max-width: 1150px) {
   .atg-hero h1 { font-size:46px; }
@@ -294,6 +303,7 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
 }
 @media (max-width: 900px) {
   .wrap { padding:0 16px 64px; }
+  .footer-in { padding:24px 16px; }
   .topbar-in { flex-wrap:wrap; gap:10px; padding:12px 16px; }
   .mode-btn { margin-left:0; }
   .box { padding:22px 20px; }

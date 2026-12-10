@@ -1,4 +1,4 @@
-# `web/static/js/effects.js` (91 lines)
+# `web/static/js/effects.js` (92 lines)
 
 Small visual effects used on every page.
 
@@ -50,15 +50,16 @@ function countUp(root) {
   });
 }
 
-/** Feature cards lean a little towards the mouse (CSS reads --rx and --ry). */
+/** Cards lean in 3D towards the mouse (CSS reads --rx and --ry). Wide cards lean less. */
 function setupTilt() {
-  $$(".atg-feature").forEach((card) => {
+  $$(".bento-card, .atg-metric").forEach((card) => {
     card.addEventListener("pointermove", (event) => {
       const edge = card.getBoundingClientRect();
       const x = (event.clientX - edge.left) / edge.width - 0.5;
       const y = (event.clientY - edge.top) / edge.height - 0.5;
-      card.style.setProperty("--ry", `${x * 10}deg`);
-      card.style.setProperty("--rx", `${-y * 10}deg`);
+      const most = edge.width > 600 ? 6 : 11;
+      card.style.setProperty("--ry", `${x * most}deg`);
+      card.style.setProperty("--rx", `${-y * most}deg`);
     });
     card.addEventListener("pointerleave", () => {
       card.style.setProperty("--ry", "0deg");
@@ -78,7 +79,7 @@ function setupScrollLine() {
   update();
 }
 
-/** Home page: the round graphic moves a little against the mouse (CSS reads --px and --py). */
+/** Home page: the 3D scene leans towards the mouse (CSS reads --px and --py). */
 function setupHeroDrift() {
   const hero = $(".hero");
   if (!hero) return;
