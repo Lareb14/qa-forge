@@ -1,4 +1,4 @@
-# `web/static/js/test_cases.js` (213 lines)
+# `web/static/js/test_cases.js` (226 lines)
 
 Test Cases page: generate, filter, edit, add by hand and delete.
 
@@ -11,6 +11,18 @@ let cases = [];        // every test case of the project
 let state = {};        // the last answer of GET /api/test-cases
 let pickedId = "";     // test case shown in the detail card
 const FILTERS = ["requirement_id", "field", "type", "priority"];
+
+/** Equivalence groups of every field: the valid group and the invalid groups. */
+function showGroups(groups) {
+  $("#tc-groups-box").hidden = !groups.length;
+  const list = (items, kind) => items.map((item) => `<div class="group ${kind}">
+      <b>${esc(item.id)} · ${esc(item.name)}</b><span>${esc(item.range)}</span></div>`).join("");
+  $("#tc-groups").innerHTML = groups.map((group) => `<div class="group-row">
+      <div class="group-field"><b>${esc(group.title)}</b>${UI.badge(group.chip, "primary")}</div>
+      <div><p class="group-label valid">Valid group</p><div class="group-list">${list(group.valid, "valid")}</div></div>
+      <div><p class="group-label invalid">Invalid groups</p><div class="group-list">${list(group.invalid, "invalid")}</div></div>
+    </div>`).join("");
+}
 
 async function loadCases() {
   state = await api("GET", "/api/test-cases");
@@ -34,6 +46,7 @@ async function loadCases() {
   $("#tc-empty").innerHTML = "";
   $("#tc-body").hidden = false;
   $("#tc-chips").innerHTML = UI.chips(state.chips);
+  showGroups(state.groups);
 
   // Fill every filter dropdown with the values that exist (keep what was chosen).
   FILTERS.forEach((key) => {

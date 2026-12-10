@@ -1,4 +1,4 @@
-# `web/templates/analysis.html` (35 lines)
+# `web/templates/analysis.html` (42 lines)
 
 Analysis page: dropdowns to choose a requirement, then the BVA, EP and Decision Table tabs (filled by analysis.js).
 
@@ -11,6 +11,13 @@ Analysis page: dropdowns to choose a requirement, then the BVA, EP and Decision 
 <div id="analysis-empty"></div>
 
 <div id="analysis-body" hidden>
+  <!-- What this page is for -->
+  <div class="how">
+    <div><b>1</b><p><strong>Choose a requirement</strong> below. You do not fill in anything on this page.</p></div>
+    <div><b>2</b><p><strong>Open the three tabs</strong> to see the edge values, the valid and invalid groups, and the decision table.</p></div>
+    <div><b>3</b><p><strong>Click Next: Test Cases</strong> at the bottom to turn this analysis into test cases.</p></div>
+  </div>
+
   <!-- What to analyse -->
   <div class="box">
     <p class="atg-card-title">What do you want to analyse?</p>

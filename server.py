@@ -41,7 +41,7 @@ PAGES = {
     "export": ("/export", "export.html", "Export",
                "Download your test cases, gap results and website results.", "download", 5),
     "help": ("/help", "help.html", "Help",
-             "How the techniques, the rule formats and the checkers work.", "help", 0),
+             "How to use QA Forge, step by step.", "help", 0),
 }
 # Top bar links: (label, address, pages that light the link up)
 NAV = (
@@ -96,9 +96,11 @@ def make_page(name: str):
         if name == "home":
             extra["glance"] = glance()
         elif name == "help":
+            extra["guide"] = [(title, icon, address, button,
+                               [texts.to_html(step) for step in steps], texts.to_html(tip))
+                              for title, icon, address, button, steps, tip in texts.GUIDE]
             extra["sections"] = [(heading, texts.to_html(body))
                                  for heading, body in texts.HELP_SECTIONS]
-            extra["faq"] = texts.FAQ
             extra["about"] = texts.to_html(texts.ABOUT_TEXT)
         elif name == "requirements":
             extra["short_help"] = texts.to_html(texts.SHORT_FORM_HELP)

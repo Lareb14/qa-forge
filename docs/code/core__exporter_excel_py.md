@@ -210,7 +210,7 @@ def _summary_sheet(workbook: Workbook, project: Project, sections: set[str],
         ]
     if SECTION_WEBSITE in sections and website_check is not None:
         rows += [
-            ("Website URL", website_check.url),
+            ("Website URL", "Built-in test page" if website_check.is_test_page else website_check.url),
             ("Website verdict", website_check.verdict.value),
             ("Website problems", len(website_check.problems) + sum(
                 1 for issue in website_check.issues if issue.severity == "problem")),

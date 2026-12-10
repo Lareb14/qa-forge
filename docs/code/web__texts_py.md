@@ -1,4 +1,4 @@
-# `web/texts.py` (306 lines)
+# `web/texts.py` (357 lines)
 
 Long help texts (Markdown). The server turns them into HTML for the pages.
 
@@ -306,12 +306,63 @@ def to_html(text: str) -> str:
     return markdown.markdown(text, extensions=["tables", "fenced_code"])
 
 
+# The Help page: how to use QA Forge, one part per page of the app.
+# Every part: title, icon, address of its page, label of its button, the steps and a tip.
+GUIDE = (
+    ("Add your requirements", "edit_note", "/requirements", "Open Requirements",
+     ("Open **Requirements**. A requirement is one rule of the system you test, for example "
+      "*Age must be between 18 and 60*.",
+      "Pick one of the three tabs: **Form Builder** (fill the boxes), **Plain English** (type the "
+      "rule as a sentence) or **Decision Table** (several conditions that decide a result).",
+      "Click **Add Requirement**. It appears in the list on the right, where you can edit or "
+      "delete it with the two round buttons.",
+      "Add one requirement for every field or rule you want to test."),
+     "No rules of your own yet? Click **Load demo** above the list to get a ready-made project."),
+    ("Look at the analysis", "insights", "/analysis", "Open Analysis",
+     ("Open **Analysis** and choose a requirement at the top. You do not have to fill in anything "
+      "on this page; it only shows how your rule will be tested.",
+      "**Boundary Value Analysis** shows the edge values, for example 17, 18, 19 and 59, 60, 61 "
+      "for *18 to 60*. Mistakes usually hide at the edges.",
+      "**Equivalence Partitioning** shows the groups of values: one valid group that must be "
+      "accepted and the invalid groups that must be rejected.",
+      "**Decision Table** shows every combination of conditions, for a requirement that was "
+      "made as a decision table."),
+     "Green means the value should be accepted, red means it should be rejected."),
+    ("Generate the test cases", "checklist", "/test-cases", "Open Test Cases",
+     ("Open **Test Cases** and click **Generate Test Cases**.",
+      "First you see the **equivalence groups** of every field (valid and invalid), then the table "
+      "with all test cases.",
+      "Use the tabs above the table to see only the boundary values, the equivalence groups or "
+      "the decision table cases. **Filters and search** narrows the list further.",
+      "Click a row to see all its details. Click the Scenario, Expected or Reason text to change it.",
+      "With **Add Manual Test Case** at the bottom you can add your own test case."),
+     "Generating again replaces the generated test cases, but keeps the ones you added by hand."),
+    ("Check your own tests", "fact_check", "/gap-checker", "Open Gap Checker",
+     ("Open **Gap Checker**. It compares test cases you wrote yourself with what the requirements need.",
+      "Paste your test cases as text, or upload a CSV or Excel file. **Try sample file** fills in "
+      "an example.",
+      "Click **Read test cases** and look at the preview to see that they were understood.",
+      "Click **Check for Gaps**. You get a coverage percentage and the list of values you "
+      "have not tested yet."),
+     "Add the missing values to your tests and check again until the coverage is 100%."),
+    ("Check a website", "language", "/website-checker", "Open Website Checker",
+     ("Open **Website Checker**, type the address of one web page and click **Check Website**.",
+      "**All issues** lists every problem: what is wrong, the exact element and line in the page's "
+      "HTML, and how to fix it.",
+      "**Links** and **Images** show every link and image that was checked; **Load time** shows "
+      "how fast the page downloads.",
+      "**Try the built-in test page** checks a practice page with deliberate mistakes, so you can "
+      "see what a result looks like."),
+     "Only check websites you are allowed to test: the checker sends a request to every link."),
+    ("Download everything", "download", "/export", "Open Export",
+     ("Open **Export** and tick what you want in the file: test cases, gap results, website results.",
+      "Type a **project name** if you like; it becomes the name of the file.",
+      "Click **Download Excel workbook**. You get one formatted Excel file with a sheet per result."),
+     "Your work is saved automatically while you go, so you can come back later and export again."),
+)
+
 HELP_SECTIONS = (
-    ("What is BVA?", BVA_TEXT),
-    ("What is Equivalence Partitioning?", EP_TEXT),
-    ("What is Decision Table Testing?", DT_TEXT),
-    ("Supported rule formats", FORMATS_TEXT),
-    ("How the gap checker works", GAP_TEXT),
-    ("How the website checker works", WEBSITE_TEXT),
+    ("Ways to type a rule in Plain English", FORMATS_TEXT),
+    ("File formats the Gap Checker can read", GAP_FORMATS_HELP),
 )
 ```

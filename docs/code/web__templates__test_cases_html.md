@@ -1,4 +1,4 @@
-# `web/templates/test_cases.html` (86 lines)
+# `web/templates/test_cases.html` (97 lines)
 
 Test Cases page: generate options, filters, the test case table, the detail card and the manual form.
 
@@ -31,6 +31,17 @@ Test Cases page: generate options, filters, the test case table, the detail card
 
 <div id="tc-body" hidden>
   <div id="tc-chips"></div>
+
+  <!-- First the equivalence groups of every field, then the test cases made from them -->
+  <details class="fold" id="tc-groups-box" open>
+    <summary>Equivalence groups (EP): which values are valid and which are not</summary>
+    <div class="fold-body">
+      <p class="atg-caption" style="margin-top:0">Every field is split into groups of values that
+        behave the same. One group must be accepted (valid); the others must be rejected (invalid).
+        The test cases below take one value from each group.</p>
+      <div id="tc-groups"></div>
+    </div>
+  </details>
 
   <details class="fold" id="tc-filters">
     <summary>Filters and search</summary>

@@ -1,4 +1,4 @@
-# `web/static/css/app.css` (301 lines)
+# `web/static/css/app.css` (362 lines)
 
 QA Forge layout and controls: page frame, top bar, buttons, forms, tabs, tables, messages and the small charts.
 
@@ -305,4 +305,65 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
 /* ---- Title of a list with small buttons at its right ---- */
 .list-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
 .list-head .atg-section-title { margin:6px 0; }
+
+/* ---- Website Checker: one issue = what, where (with the HTML element) and how to fix ---- */
+.issue { padding:18px 0; border-bottom:1px solid rgba(var(--tint),.08); }
+.issue:last-child { border-bottom:0; padding-bottom:4px; }
+.issue-head { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.issue-what { margin:10px 0 12px; font-size:15.5px; font-weight:500; color:var(--ink); line-height:1.55; }
+.issue-part { display:grid; grid-template-columns:96px 1fr; gap:12px; margin-top:8px;
+  font-size:14.5px; line-height:1.6; color:var(--ink2); }
+.issue-part > span { color:var(--faint); font-size:12.5px; font-weight:600; letter-spacing:.06em;
+  text-transform:uppercase; padding-top:3px; }
+.issue-part > div { min-width:0; overflow-wrap:anywhere; }
+.snippet { display:block; padding:10px 14px; border-radius:10px; background:rgba(var(--tint),.06);
+  border:1px solid rgba(var(--tint),.09); font-family:'JetBrains Mono',Consolas,monospace;
+  font-size:13px; color:var(--ink); white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (max-width: 700px) { .issue-part { grid-template-columns:1fr; gap:2px; } }
+
+/* ---- Test Cases: equivalence groups of every field (valid / invalid) ---- */
+.group-row { display:grid; grid-template-columns:200px 240px 1fr; gap:18px 26px; padding:18px 0;
+  border-top:1px solid rgba(var(--tint),.08); align-items:start; }
+.group-field { display:flex; flex-direction:column; align-items:flex-start; gap:8px; font-size:15px; }
+.group-label { margin:0 0 8px; font-size:12.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+.group-label.valid { color:var(--ok-text); }
+.group-label.invalid { color:var(--bad-text); }
+.group-list { display:flex; flex-wrap:wrap; gap:8px; }
+.group { display:inline-flex; flex-direction:column; gap:2px; padding:9px 14px; border-radius:12px;
+  font-size:13.5px; line-height:1.4; border:1px solid; }
+.group span { font-family:'JetBrains Mono',Consolas,monospace; font-size:12.5px; color:var(--ink2); }
+.group.valid { border-color:rgba(52,211,153,.4); background:rgba(52,211,153,.09); }
+.group.invalid { border-color:rgba(248,113,113,.4); background:rgba(248,113,113,.08); }
+@media (max-width: 900px) { .group-row { grid-template-columns:1fr; } }
+
+/* ---- "How to use this page" strip (Analysis) ---- */
+.how { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:22px; }
+.how > div { display:flex; gap:14px; align-items:flex-start; padding:16px 18px; border-radius:16px;
+  background:rgba(var(--accent-rgb),.07); border:1px solid rgba(var(--accent-rgb),.2); }
+.how b { flex:none; width:30px; height:30px; border-radius:10px; display:grid; place-items:center;
+  font-size:14px; color:var(--on-accent); background:var(--accent-grad); }
+.how p { margin:3px 0 0; font-size:14.5px; line-height:1.55; color:var(--ink2); }
+.how strong { color:var(--ink); }
+
+/* ---- Help page: the guide ---- */
+.guide-nav { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:26px; }
+.guide-nav a { display:inline-flex; align-items:center; gap:10px; padding:9px 16px 9px 9px;
+  border-radius:999px; font-size:14.5px; font-weight:500; color:var(--ink2); text-decoration:none;
+  background:var(--card); border:1px solid var(--line2); transition:border-color .2s ease, color .2s ease; }
+.guide-nav a:hover { border-color:var(--accent); color:var(--ink); }
+.guide-nav b, .guide-num { display:grid; place-items:center; color:var(--on-accent);
+  background:var(--accent-grad); font-weight:700; }
+.guide-nav b { width:26px; height:26px; border-radius:50%; font-size:13px; }
+.guide { scroll-margin-top:96px; }
+.guide-head { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-bottom:6px; }
+.guide-num { flex:none; width:44px; height:44px; border-radius:14px; font-size:19px; }
+.guide-head h2 { flex:1; margin:0; font-size:23px; letter-spacing:-.02em; color:var(--heading); }
+.guide-steps { margin:14px 0 0; padding-left:22px; }
+.guide-steps li { padding:7px 0 7px 6px; }
+.guide-steps li::marker { color:var(--accent-text); font-weight:700; }
+.guide-steps p, .guide-tip p { margin:0; }
+.guide-tip { display:flex; gap:12px; align-items:flex-start; margin-top:16px; padding:13px 16px;
+  border-radius:12px; background:rgba(var(--tint),.05); }
+.guide-tip .atg-ico { color:var(--warn); font-size:20px; }
+@media (max-width: 900px) { .how { grid-template-columns:1fr; } }
 ```
