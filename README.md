@@ -452,10 +452,4 @@ Where the specification was silent, the simplest behaviour that fits the rest wa
 - **Version 1.0 projects.** Runs, bugs and old result data are skipped when a 1.0 file is
   opened; requirements and test cases are kept.
 
-## Team and course
-
-- **Course:** Software Verification & Validation (SVV)
-- **Team members:** _Member 1 (name, roll no.)_ · _Member 2 (name, roll no.)_ ·
-  _Member 3 (name, roll no.)_
-- **Instructor:** _(name)_
-- **Version:** 2.0 · December 2026
+  
