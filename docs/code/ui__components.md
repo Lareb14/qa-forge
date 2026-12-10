@@ -1,4 +1,4 @@
-# `ui/components.py` (365 lines)
+# `ui/components.py` (366 lines)
 
 Reusable UI widgets (Section 12.7).
 
@@ -173,8 +173,9 @@ def stepper(current: int) -> None:
     """5-step progress bar: steps before ``current`` are done, ``current`` is active."""
     parts = []
     for number, name in enumerate(state.STEP_NAMES, start=1):
-        css = "done" if number < current else "active" if number == current else ""
-        mark = "✓" if number < current else str(number)
+        done = number < current and state.step_done(number)
+        css = "done" if done else "active" if number == current else ""
+        mark = "✓" if done else str(number)
         parts.append(f'<div class="atg-step {css}"><span class="dot">{mark}</span>'
                      f'{esc(name)}</div>')
     html(f'<div class="atg-stepper">{"".join(parts)}</div>')
@@ -283,7 +284,7 @@ def summary_card(title: str, lines: Sequence[tuple[str, str]]) -> None:
 
 def verdict_banner(verdict: Verdict | str, text: str) -> None:
     """Colored banner for GOOD / WARNING / BAD / NONE (always with an emoji)."""
-    value = verdict if isinstance(verdict, Verdict) else Verdict(str(verdict))
+    value = Verdict(str(getattr(verdict, "value", verdict)))
     html(f'<div class="atg-banner {VERDICT_CLASSES[value]}" role="status">'
          f'<div class="emoji">{icon_html(VERDICT_ICONS[value])}</div>'
          f'<div><div class="word">{VERDICT_WORDS[value]}</div>'

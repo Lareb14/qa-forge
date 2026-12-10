@@ -86,6 +86,15 @@ def was_visited(step: str) -> bool:
     return step in st.session_state.get("visited", set())
 
 
+def step_done(number: int) -> bool:
+    """Return True when workflow step ``number`` (1-5) really has a result in the project."""
+    project = get_project()
+    done = {1: bool(project.requirements), 2: bool(project.requirements),
+            3: bool(project.test_cases), 4: project.gap_result is not None,
+            5: was_visited(VISITED_EXPORTED)}
+    return done.get(number, False)
+
+
 def checklist() -> list[tuple[str, bool]]:
     """Return the sidebar checklist as (label, done) pairs."""
     project = get_project()

@@ -22,6 +22,7 @@ KEY_BANNER = "draft_tc_banner"
 KEY_EDITOR_VERSION = "draft_tc_editor_version"
 MSG_REGENERATE = "Regenerating will clear the last gap check. Continue?"
 MSG_EMPTY = "No test cases yet. Add requirements first, then click Generate."
+MSG_EMPTY_READY = "No test cases yet. Click Generate Test Cases above."
 MSG_SCENARIO = "Scenario is required."
 CHIP_KINDS = {"Positive": "valid", "Negative": "invalid", "High": "invalid", "Medium": "warn",
               "Low": "muted"}
@@ -300,8 +301,11 @@ def render() -> None:
     project = state.get_project()
     render_toolbar(project)
     if not project.test_cases:
-        ui.empty_state("", "No test cases yet", MSG_EMPTY, "Go to Requirements",
-                       state.PAGE_REQUIREMENTS, key="tc_empty")
+        if project.requirements:
+            ui.empty_state("", "No test cases yet", MSG_EMPTY_READY)
+        else:
+            ui.empty_state("", "No test cases yet", MSG_EMPTY, "Go to Requirements",
+                           state.PAGE_REQUIREMENTS, key="tc_empty")
         render_manual_form(project)
     else:
         try:

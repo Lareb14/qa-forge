@@ -9,7 +9,7 @@ from core.models import FieldSpec, Project
 from core.parser import parse_requirements
 from core.testcase_generator import (apply_generation, field_summary, field_type_chip,
                                      requirement_from_field)
-from core.validators import validate_english_text
+from core.validators import validate_english_text, validate_field
 from ui import components as ui
 from ui import state
 from ui.styles import COLOR_DANGER, COLOR_SUCCESS, COLOR_WARNING
@@ -42,10 +42,13 @@ HERO_ART = (
               for index, label in enumerate(HERO_TAGS, start=1))
     + '</div>')
 FEATURES = (
-    ("bolt", "Test case generator", "Edge values, groups and decision-table rules from one rule."),
-    ("troubleshoot", "Gap checker", "Compare your own tests and see which values you missed."),
-    ("language", "Website checker", "Broken links, accessibility, security and HTML mistakes."),
-    ("download", "Excel export", "One formatted workbook with every result."),
+    ("bolt", "Test case generator", "Edge values, groups and decision-table rules from one rule.",
+     state.PAGE_REQUIREMENTS),
+    ("troubleshoot", "Gap checker", "Compare your own tests and see which values you missed.",
+     state.PAGE_GAP_CHECKER),
+    ("language", "Website checker", "Broken links, accessibility, security and HTML mistakes.",
+     state.PAGE_WEBSITE_CHECKER),
+    ("download", "Excel export", "One formatted workbook with every result.", state.PAGE_EXPORT),
 )
 
 
@@ -63,13 +66,18 @@ def render_marquee() -> None:
 
 
 def render_features() -> None:
-    """Four feature cards, each with an icon tile."""
+    """Four feature cards; a click on a card opens its page."""
     ui.section_title("What you can do")
-    ui.html(ui.grid_html([
-        f'<div class="atg-card atg-feature"><div class="tile">{ui.icon_html(icon)}</div>'
-        f'<div class="atg-card-title">{ui.esc(title)}</div>'
-        f'<div class="atg-caption">{ui.esc(text)}</div></div>'
-        for icon, title, text in FEATURES], 4, "atg-features"))
+    target = None
+    for index, (column, (icon, title, text, page)) in enumerate(zip(st.columns(4), FEATURES)):
+        with column, st.container(key=f"atg_feat_{index}"):
+            ui.html(f'<div class="atg-card atg-feature"><div class="tile">{ui.icon_html(icon)}</div>'
+                    f'<div class="atg-card-title">{ui.esc(title)}</div>'
+                    f'<div class="atg-caption">{ui.esc(text)}</div></div>')
+            if st.button(f"Open {title}", key=f"home_feature_{index}"):
+                target = page
+    if target:
+        st.switch_page(target)
 
 
 def render_hero() -> None:
@@ -106,8 +114,14 @@ def quick_cases(spec: FieldSpec, sentence: str) -> pd.DataFrame:
 def add_to_project(specs: list[FieldSpec], sentences: list[str]) -> None:
     """Add the quick-try rules to the real project as requirements."""
     project = state.get_project()
+    existing = {requirement.text.strip().lower() for requirement in project.requirements}
+    new = [(spec, sentence) for spec, sentence in zip(specs, sentences)
+           if sentence.strip().lower() not in existing]
+    if not new:
+        st.toast("This rule is already in your project", icon=ui.ICON_INFO)
+        return
     added = [project.add_requirement(requirement_from_field(spec, text=sentence, source="english"))
-             for spec, sentence in zip(specs, sentences)]
+             for spec, sentence in new]
     project.gap_result = None
     st.toast(f"Requirement {', '.join(req.id for req in added)} added", icon=ui.ICON_OK)
 
@@ -121,6 +135,10 @@ def render_try_result(text: str) -> None:
     result = parse_requirements(text)
     ui.show_errors(result.errors)
     if not result.fields:
+        return
+    problems = [message for spec in result.fields for message in validate_field(spec)]
+    if problems:
+        ui.show_errors(problems)
         return
     for spec, sentence in zip(result.fields, result.sentences):
         ui.summary_card(f"{spec.name} · {field_type_chip(spec)}", field_summary(spec))

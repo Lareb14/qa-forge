@@ -113,11 +113,20 @@ def _ms_since(start: float) -> int:
     return int(round((time.perf_counter() - start) * 1000))
 
 
+def _ssl_context() -> ssl.SSLContext:
+    """Verified SSL context; uses the certifi certificates when that package is installed."""
+    try:
+        import certifi  # pylint: disable=import-outside-toplevel
+    except ImportError:
+        return ssl.create_default_context()
+    return ssl.create_default_context(cafile=certifi.where())
+
+
 def default_fetcher(method: str, url: str, timeout_s: float, max_bytes: int) -> FetchResponse:
     """Fetch a URL with urllib (redirects followed, SSL verified, timeout set)."""
     opener = urllib.request.build_opener(
         _LimitedRedirectHandler(),
-        urllib.request.HTTPSHandler(context=ssl.create_default_context()),
+        urllib.request.HTTPSHandler(context=_ssl_context()),
     )
     request = urllib.request.Request(
         url, method=method, headers={"User-Agent": USER_AGENT, "Accept": ACCEPT})

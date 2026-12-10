@@ -6,7 +6,7 @@ functions and classes. It is generated from the docstrings in the code by
 The folder `docs/code/` holds one separate Markdown file per Python file,
 with the full code.
 
-Total: 12304 lines of Python in 44 files.
+Total: 12403 lines of Python in 44 files.
 
 ## How to run
 
@@ -391,7 +391,7 @@ Input validation and the exact error messages (Section 13).
 | `msg_r3` | function | R3 row warning. |
 | `msg_r4` | function | R4 row warning. |
 
-### `core/website_checker.py` (519 lines)
+### `core/website_checker.py` (528 lines)
 
 Website checker: broken links, image alt text, load time and page quality (Section 9).
 
@@ -403,6 +403,7 @@ Website checker: broken links, image alt text, load time and page quality (Secti
 | `_seconds_text` | function | Return the timeout as text ('1' for 1.0, '2.5' for 2.5). |
 | `plain_error` | function | Turn a network exception into a plain-language message. |
 | `_ms_since` | function | Return the milliseconds since ``start``. |
+| `_ssl_context` | function | Verified SSL context; uses the certifi certificates when that package is installed. |
 | `default_fetcher` | function | Fetch a URL with urllib (redirects followed, SSL verified, timeout set). |
 | `normalize_options` | function | Fill in defaults and clamp the numeric options to their ranges. |
 | `rating_for` | function | Return Fast / OK / Slow for an average load time. |
@@ -431,7 +432,7 @@ Website checker: broken links, image alt text, load time and page quality (Secti
 
 ## Shared UI (ui/)
 
-### `ui/components.py` (365 lines)
+### `ui/components.py` (366 lines)
 
 Reusable UI widgets (Section 12.7).
 
@@ -471,7 +472,7 @@ Reusable UI widgets (Section 12.7).
 | `style_status` | function | Return the table as a pandas Styler with tinted status cells. |
 | `grid_html` | function | Return a responsive grid of card HTML (items appear one after another). |
 
-### `ui/state.py` (100 lines)
+### `ui/state.py` (109 lines)
 
 Session-state helpers (Section 12.10).
 
@@ -484,9 +485,10 @@ Session-state helpers (Section 12.10).
 | `reset_project` | function | Start a new, empty project. |
 | `mark_visited` | function | Remember that a step was visited (for the sidebar checklist). |
 | `was_visited` | function | Return True when the step was visited in this session. |
+| `step_done` | function | Return True when workflow step ``number`` (1-5) really has a result in the project. |
 | `checklist` | function | Return the sidebar checklist as (label, done) pairs. |
 
-### `ui/styles.py` (787 lines)
+### `ui/styles.py` (845 lines)
 
 Global CSS of the app, injected once in app.py.
 
@@ -554,7 +556,7 @@ Help page (Section 12.8): techniques, formats, how the checkers work, FAQ and Ab
 |---|---|---|
 | `render` | function | Draw the Help page. |
 
-### `ui/pages/home.py` (200 lines)
+### `ui/pages/home.py` (218 lines)
 
 Home page: hero, quick try, how it works, features and project overview.
 
@@ -562,7 +564,7 @@ Home page: hero, quick try, how it works, features and project overview.
 |---|---|---|
 | `flash` | function | Queue a message that is shown after the next rerun or page switch. |
 | `render_marquee` | function | A slow moving strip with the techniques the app covers. |
-| `render_features` | function | Four feature cards, each with an icon tile. |
+| `render_features` | function | Four feature cards; a click on a card opens its page. |
 | `render_hero` | function | Plain hero: tagline, one sentence and the main button. |
 | `quick_cases` | function | Generate the test cases of one rule in a temporary project (nothing is saved). |
 | `add_to_project` | function | Add the quick-try rules to the real project as requirements. |
@@ -608,7 +610,7 @@ Requirements page: Form Builder, Plain English, Decision Table and the requireme
 | `render_list` | function | Right column: the requirement cards or the empty state. |
 | `render` | function | Render the Requirements page. |
 
-### `ui/pages/test_cases.py` (320 lines)
+### `ui/pages/test_cases.py` (324 lines)
 
 Test Cases page: generate, filter, edit, add manual test cases and delete.
 

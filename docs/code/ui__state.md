@@ -1,4 +1,4 @@
-# `ui/state.py` (100 lines)
+# `ui/state.py` (109 lines)
 
 Session-state helpers (Section 12.10).
 
@@ -11,6 +11,7 @@ Session-state helpers (Section 12.10).
 | `reset_project` | function | Start a new, empty project. |
 | `mark_visited` | function | Remember that a step was visited (for the sidebar checklist). |
 | `was_visited` | function | Return True when the step was visited in this session. |
+| `step_done` | function | Return True when workflow step ``number`` (1-5) really has a result in the project. |
 | `checklist` | function | Return the sidebar checklist as (label, done) pairs. |
 
 ## Code
@@ -102,6 +103,15 @@ def mark_visited(step: str) -> None:
 def was_visited(step: str) -> bool:
     """Return True when the step was visited in this session."""
     return step in st.session_state.get("visited", set())
+
+
+def step_done(number: int) -> bool:
+    """Return True when workflow step ``number`` (1-5) really has a result in the project."""
+    project = get_project()
+    done = {1: bool(project.requirements), 2: bool(project.requirements),
+            3: bool(project.test_cases), 4: project.gap_result is not None,
+            5: was_visited(VISITED_EXPORTED)}
+    return done.get(number, False)
 
 
 def checklist() -> list[tuple[str, bool]]:

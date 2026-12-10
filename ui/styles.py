@@ -709,6 +709,64 @@ textarea, .atg-mono { font-family:'JetBrains Mono',Consolas,monospace !important
 .stApp .stDownloadButton [data-testid="stTooltipHoverTarget"] {
   justify-content:flex-start !important; }
 
+/* ---- Clickable feature cards ---- */
+[class*="st-key-atg_feat_"] { position:relative; height:100%; }
+[class*="st-key-atg_feat_"] .atg-feature { min-height:244px; margin-bottom:0; }
+[class*="st-key-atg_feat_"] [data-testid="stElementContainer"]:has(.stButton) {
+  position:absolute; inset:0; z-index:3; width:100% !important; height:100%; }
+[class*="st-key-atg_feat_"] .stButton, [class*="st-key-atg_feat_"] .stButton > div {
+  width:100%; height:100%; }
+.stApp [class*="st-key-atg_feat_"] .stButton button { width:100% !important; height:100%;
+  opacity:0; cursor:pointer; transform:none !important; }
+[class*="st-key-atg_feat_"]:hover .atg-feature {
+  background:linear-gradient(135deg, rgba(var(--accent-rgb),.11), rgba(var(--accent-rgb),.02)),
+    var(--card);
+  border-color:rgba(var(--accent-rgb),.45) !important; transform:translateY(-4px);
+  box-shadow:0 26px 50px -30px rgba(var(--accent-rgb),.45); }
+[class*="st-key-atg_feat_"]:hover .atg-feature::after { left:140%; }
+[class*="st-key-atg_feat_"]:hover .atg-feature .tile { transform:scale(1.1) rotate(-6deg); }
+[class*="st-key-atg_feat_"]:has(button:focus-visible) .atg-feature {
+  outline:2px solid var(--accent); outline-offset:3px; }
+.atg-feature .go { position:absolute; top:22px; right:22px; color:var(--faint);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1), color .3s ease; }
+.atg-feature .go .atg-ico { font-size:22px; }
+[class*="st-key-atg_feat_"]:hover .atg-feature .go { color:var(--accent);
+  transform:translate(3px,-3px); }
+
+/* ---- Bug fixes ---- */
+[class*="st-key-atg_navon_"] [data-testid="stPageLink-NavLink"] p { font-weight:500 !important; }
+.stApp .stFormSubmitButton button { width:auto !important; min-height:44px; border-radius:999px;
+  font-weight:600; padding-left:1.5rem; padding-right:1.5rem;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, filter .25s ease; }
+.stApp .stFormSubmitButton button[kind="primaryFormSubmit"] {
+  background:var(--accent-grad) !important; border:0 !important; color:var(--on-accent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38), inset 0 -2px 0 rgba(0,0,0,.12),
+    0 14px 30px -12px rgba(var(--accent-rgb),.65); }
+.stApp .stFormSubmitButton button[kind="primaryFormSubmit"] p { color:var(--on-accent) !important;
+  font-weight:700; }
+.stApp .stFormSubmitButton button[kind="secondaryFormSubmit"] {
+  background:linear-gradient(180deg, rgba(var(--tint),.08), rgba(var(--tint),.02)), var(--card)
+    !important;
+  border:1px solid var(--line2) !important; color:var(--ink) !important; }
+.stApp .stFormSubmitButton button:hover { transform:translateY(-2px); filter:brightness(1.06); }
+[data-testid="stNumberInputStepDown"], [data-testid="stNumberInputStepUp"] {
+  width:24px !important; min-width:24px !important; padding:0 !important; }
+[data-testid="stNumberInputContainer"] input { padding-left:10px !important;
+  padding-right:4px !important; min-width:0; }
+@media (max-width: 900px) {
+  .st-key-atg_topbar { flex-wrap:wrap !important; border-radius:22px; padding:10px 12px;
+    row-gap:8px; position:static; }
+  .st-key-atg_topbar > [data-testid="stLayoutWrapper"]:has(.st-key-atg_nav) {
+    order:5; flex:1 1 100% !important; width:100% !important; }
+  .st-key-atg_nav { flex-wrap:nowrap !important; justify-content:flex-start; overflow-x:auto;
+    width:100%; padding-bottom:2px; scrollbar-width:none; }
+  .st-key-atg_nav::-webkit-scrollbar { display:none; }
+  .st-key-atg_topbar > [data-testid="stElementContainer"]:has(.atg-logo) { margin-right:auto; }
+  .stApp .atg-hero h1, .stApp .atg-hero h1 span { font-size:40px; }
+  .atg-art { display:none; }
+  .atg-marquee span { font-size:26px; }
+}
+
 /* ---- Motion ---- */
 @keyframes atg-drop { from { opacity:0; transform:translateY(-14px); } to { opacity:1; transform:none; } }
 @keyframes atg-pop { 0% { opacity:0; transform:scale(.7) rotate(-8deg); }

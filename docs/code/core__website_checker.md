@@ -1,4 +1,4 @@
-# `core/website_checker.py` (519 lines)
+# `core/website_checker.py` (528 lines)
 
 Website checker: broken links, image alt text, load time and page quality (Section 9).
 
@@ -10,6 +10,7 @@ Website checker: broken links, image alt text, load time and page quality (Secti
 | `_seconds_text` | function | Return the timeout as text ('1' for 1.0, '2.5' for 2.5). |
 | `plain_error` | function | Turn a network exception into a plain-language message. |
 | `_ms_since` | function | Return the milliseconds since ``start``. |
+| `_ssl_context` | function | Verified SSL context; uses the certifi certificates when that package is installed. |
 | `default_fetcher` | function | Fetch a URL with urllib (redirects followed, SSL verified, timeout set). |
 | `normalize_options` | function | Fill in defaults and clamp the numeric options to their ranges. |
 | `rating_for` | function | Return Fast / OK / Slow for an average load time. |
@@ -154,11 +155,20 @@ def _ms_since(start: float) -> int:
     return int(round((time.perf_counter() - start) * 1000))
 
 
+def _ssl_context() -> ssl.SSLContext:
+    """Verified SSL context; uses the certifi certificates when that package is installed."""
+    try:
+        import certifi  # pylint: disable=import-outside-toplevel
+    except ImportError:
+        return ssl.create_default_context()
+    return ssl.create_default_context(cafile=certifi.where())
+
+
 def default_fetcher(method: str, url: str, timeout_s: float, max_bytes: int) -> FetchResponse:
     """Fetch a URL with urllib (redirects followed, SSL verified, timeout set)."""
     opener = urllib.request.build_opener(
         _LimitedRedirectHandler(),
-        urllib.request.HTTPSHandler(context=ssl.create_default_context()),
+        urllib.request.HTTPSHandler(context=_ssl_context()),
     )
     request = urllib.request.Request(
         url, method=method, headers={"User-Agent": USER_AGENT, "Accept": ACCEPT})
