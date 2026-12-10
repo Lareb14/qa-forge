@@ -1,4 +1,4 @@
-# `web/static/css/app.css` (305 lines)
+# `web/static/css/app.css` (309 lines)
 
 QA Forge layout and controls: page frame, top bar, buttons, forms, tabs, tables, messages and the small charts.
 
@@ -49,6 +49,9 @@ h1, h2, h3, h4 { font-family:'Bricolage Grotesque','Inter',sans-serif; }
   box-shadow:0 30px 60px -24px var(--shadow); display:flex; flex-direction:column; gap:10px;
   animation:atg-rise .2s ease both; }
 .popover .btn { width:100%; }
+.popover form { display:grid; gap:10px; }
+.popover .hint { margin:0; font-size:12.5px; color:var(--faint); }
+.project-label { max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .mode-btn { flex:none; width:40px; height:40px; border-radius:50%; cursor:pointer;
   display:flex; align-items:center; justify-content:center; color:var(--ink);
   background:transparent; border:1px solid var(--line2); transition:border-color .2s ease; }
@@ -179,7 +182,7 @@ details.fold > .fold-body { padding:4px 1.1rem 1.1rem; }
 .confirm .row { margin-top:10px; }
 
 /* ---- Data tables ---- */
-.atg-table-wrap.scroll { max-height:560px; }
+.atg-table-wrap.scroll { max-height:max(560px, 82vh); }
 .atg-table.data th, .atg-table.data td { text-align:left; vertical-align:top; }
 .atg-table.data td { font-size:13.5px; white-space:nowrap; padding:9px 10px; }
 .atg-table.data th { padding:11px 10px; white-space:nowrap; }
@@ -196,6 +199,7 @@ details.fold > .fold-body { padding:4px 1.1rem 1.1rem; }
 .atg-table td input, .atg-table td select { min-height:36px; padding:5px 9px; font-size:14px; }
 .atg-table.data td.wide { min-width:160px; white-space:normal; }
 .atg-table.data td.mid { min-width:110px; white-space:normal; }
+.atg-table.data td.reason { min-width:240px; }
 .atg-table td[contenteditable] { outline:0; border-radius:6px; cursor:text;
   box-shadow:inset 0 0 0 1px transparent; }
 .atg-table td[contenteditable]:hover { box-shadow:inset 0 0 0 1px var(--line2); }

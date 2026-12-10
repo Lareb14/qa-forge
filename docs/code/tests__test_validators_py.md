@@ -1,8 +1,8 @@
-# `tests/test_validators.py` (250 lines)
+# `tests/test_validators.py` (258 lines)
 
 Validation rules V1-V36 and the row warnings (Section 13).
 
-37 test functions.
+38 test functions.
 
 ## Code
 
@@ -48,8 +48,16 @@ def test_v5_no_limits():
 
 def test_v6_min_greater_than_max():
     assert v.validate_field(int_field(low=60, high=18)) == [
-        "Minimum value must be less than or equal to maximum value."]
-    assert v.validate_field(int_field(low=18, high=18)) == []
+        "Minimum value must be less than maximum value."]
+    assert v.validate_field(int_field(low=18, high=18)) == [v.MSG_V6_SAME.format(value="18")]
+
+
+def test_v6_age_cannot_be_negative():
+    spec = int_field(low=-1, high=60)
+    spec.name = "Age"
+    assert v.validate_field(spec) == [v.MSG_V6_NEGATIVE.format(name="Age")]
+    spec.name = "Temperature"
+    assert v.validate_field(spec) == []
 
 
 def test_v7_integer_whole_numbers():

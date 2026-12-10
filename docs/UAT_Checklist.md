@@ -19,7 +19,7 @@ page first**, tick the result, and then fill in the ratings at the end.
 | 7 | On Gap Checker, upload your own test cases from Lab 3 (or click **Try sample file**) and find two gaps. | A coverage score and "You tested … but not …" messages. | | | |
 | 8 | In the gap result, find a test whose expected result is wrong and say why. | With the sample file: T3, Age = 60 should be Valid. | | | |
 | 9 | On Website Checker, check your university's home page (or the built-in test page) and name one problem. | A verdict, a list of problems and the load time. | | | |
-| 10 | On Export, download the Excel workbook and open it. Then save the project as .json. | A formatted workbook (up to 9 sheets) and a .json file. | | | |
+| 10 | On Export, download the Excel workbook and open it. | A formatted workbook (up to 9 sheets). | | | |
 
 ## Part 2: Ratings
 

@@ -1,6 +1,6 @@
-# `web/routes/project.py` (132 lines)
+# `web/routes/project.py` (109 lines)
 
-Project menu (name, New, Load Demo, Save, Open) and the Home page 'See it in action' box.
+Project menu (name, New, Load Demo) and the Home page 'See it in action' box.
 
 | Name | Kind | What it does |
 |---|---|---|
@@ -8,8 +8,6 @@ Project menu (name, New, Load Demo, Save, Open) and the Home page 'See it in act
 | `rename_project` | function | Change the project name. |
 | `new_project` | function | Start a new, empty project. |
 | `load_demo` | function | Load the Student Registration System demo project. |
-| `save_project` | function | Download the whole project as a .json file. |
-| `open_project` | function | Open a project that was saved earlier as a .json file. |
 | `_read_rules` | function | Parse the typed rules. Returns (fields, sentences, errors). |
 | `_quick_cases` | function | Generate the test cases of one rule in a temporary project (nothing is saved). |
 | `try_rule` | function | Show the summary and the test cases of a typed rule (Home page). |
@@ -18,17 +16,17 @@ Project menu (name, New, Load Demo, Save, Open) and the Home page 'See it in act
 ## Code
 
 ```python
-"""Project menu (name, New, Load Demo, Save, Open) and the Home page 'See it in action' box."""
+"""Project menu (name, New, Load Demo) and the Home page 'See it in action' box."""
 from __future__ import annotations
 
-from flask import Blueprint, Response, request
+from flask import Blueprint, request
 
 from core import bva, project_io
 from core.models import Project
 from core.parser import parse_requirements
 from core.testcase_generator import (apply_generation, field_summary, field_type_chip,
                                      requirement_from_field)
-from core.validators import MSG_INVALID_PROJECT, validate_english_text, validate_field
+from core.validators import validate_english_text, validate_field
 from web import store, view
 
 bp = Blueprint("project", __name__, url_prefix="/api")
@@ -50,7 +48,7 @@ def rename_project():
     project = store.get_project()
     project.name = name
     project.touch()
-    return store.ok(name=name)
+    return store.ok(name=name, message=f"Project saved as '{name}'")
 
 
 @bp.post("/project/new")
@@ -65,29 +63,6 @@ def load_demo():
     """Load the Student Registration System demo project."""
     store.set_project(project_io.load_demo())
     return store.ok(message="Demo project loaded")
-
-
-@bp.get("/project/save")
-def save_project():
-    """Download the whole project as a .json file."""
-    project = store.get_project()
-    file_name = "_".join(project.name.split()) or "project"
-    return Response(project_io.save(project), mimetype="application/json", headers={
-        "Content-Disposition": f'attachment; filename="{file_name}.json"'})
-
-
-@bp.post("/project/open")
-def open_project():
-    """Open a project that was saved earlier as a .json file."""
-    uploaded = request.files.get("file")
-    if uploaded is None:
-        return store.fail("Please choose a .json file.")
-    try:
-        project, info = project_io.load_with_info(uploaded.read().decode("utf-8-sig"))
-    except (project_io.ProjectFileError, UnicodeDecodeError):
-        return store.fail(MSG_INVALID_PROJECT)
-    store.set_project(project)
-    return store.ok(message=f"Opened project '{project.name}'", info=info)
 
 
 # ------------------------------------------------------------------ Home: "See it in action"

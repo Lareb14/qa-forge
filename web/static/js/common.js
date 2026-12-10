@@ -228,7 +228,7 @@ function setupProjectMenu() {
     if (!menu.hidden && !menu.contains(event.target)) menu.hidden = true;
   });
 
-  /** Run New / Load Demo / Open and reload the page so every part shows the new project. */
+  /** Run New / Load Demo and reload the page so every part shows the new project. */
   async function replaceProject(question, request) {
     const info = await api("GET", "/api/project");
     if (info.has_data && !(await UI.confirm(messages, question))) return;
@@ -238,9 +238,14 @@ function setupProjectMenu() {
     window.location.reload();
   }
 
-  $("#project-name").addEventListener("change", async (event) => {
-    const answer = await api("POST", "/api/project/name", { name: event.target.value });
-    if (UI.showErrors(messages, answer)) UI.toast("Project name saved");
+  // Save button or the Enter key: keep the typed project name.
+  $("#project-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const answer = await api("POST", "/api/project/name", { name: $("#project-name").value });
+    if (!UI.showErrors(messages, answer)) return;
+    $("#project-label").textContent = answer.name;
+    menu.hidden = true;
+    UI.toast(answer.message);
   });
   $("#project-new").addEventListener("click", () => replaceProject(
     "Start a new project? Unsaved changes will be lost.",
@@ -248,16 +253,6 @@ function setupProjectMenu() {
   $("#project-demo").addEventListener("click", () => replaceProject(
     "Load the demo project? It replaces the current project.",
     () => api("POST", "/api/project/demo")));
-  $("#project-open").addEventListener("click", () => $("#project-file").click());
-  $("#project-file").addEventListener("change", (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
-    const form = new FormData();
-    form.append("file", file);
-    replaceProject("Open this file? It replaces the current project.",
-      () => api("POST", "/api/project/open", form));
-    event.target.value = "";
-  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {

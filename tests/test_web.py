@@ -170,19 +170,26 @@ def test_export_download_marks_the_last_step(client):
     assert client.get("/api/export").get_json()["exported"]
 
 
-def test_project_save_open_and_rename(client):
+def test_project_rename_and_new(client):
     post(client, "/api/project/demo")
-    assert post(client, "/api/project/name", {"name": "My Project"})["name"] == "My Project"
-    saved = client.get("/api/project/save").data
-    assert project_io.load(saved.decode("utf-8")).name == "My Project"
+    answer = post(client, "/api/project/name", {"name": "My Project"})
+    assert answer["name"] == "My Project" and "saved" in answer["message"]
+    assert client.get("/api/project").get_json()["name"] == "My Project"
+    assert client.post("/api/project/name", json={"name": "  "}).status_code == 400
     assert post(client, "/api/project/new")["ok"]
     assert not client.get("/api/project").get_json()["has_data"]
-    opened = client.post("/api/project/open", data={"file": (io.BytesIO(saved), "p.json")},
-                         content_type="multipart/form-data").get_json()
-    assert opened["ok"] and client.get("/api/project").get_json()["name"] == "My Project"
-    bad = client.post("/api/project/open", data={"file": (io.BytesIO(b"not json"), "p.json")},
-                      content_type="multipart/form-data")
-    assert bad.status_code == 400
+
+
+def test_same_minimum_and_maximum_is_rejected(client):
+    answer = client.post("/api/try", json={"text": "Age: 0 to 0"})
+    assert answer.status_code == 400
+    assert "cannot be the same" in " ".join(answer.get_json()["errors"])
+
+
+def test_negative_age_is_rejected(client):
+    answer = client.post("/api/try", json={"text": "Age: -1 to 60"})
+    assert answer.status_code == 400
+    assert "cannot be negative" in " ".join(answer.get_json()["errors"])
 
 
 def test_project_survives_a_server_restart(client):

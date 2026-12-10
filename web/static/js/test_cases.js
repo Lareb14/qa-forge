@@ -3,7 +3,7 @@
 let cases = [];        // every test case of the project
 let state = {};        // the last answer of GET /api/test-cases
 let pickedId = "";     // test case shown in the detail card
-const FILTERS = ["requirement_id", "field", "technique", "type", "priority"];
+const FILTERS = ["requirement_id", "field", "type", "priority"];
 
 async function loadCases() {
   state = await api("GET", "/api/test-cases");
@@ -48,11 +48,37 @@ function filteredCases() {
       return !wanted || item[key] === wanted;
     });
     const text = [item.id, item.scenario, item.test_data, item.reason].join(" ").toLowerCase();
-    return passes && (!needle || text.includes(needle));
+    return passes && usesTechnique(item, pickedTechnique) && (!needle || text.includes(needle));
   });
 }
 
+// Technique buttons above the table. A merged "BVA, EP" test case counts for both.
+const TECHNIQUES = [["BVA", "Boundary values (BVA)"], ["EP", "Equivalence groups (EP)"],
+  ["DECISION_TABLE", "Decision table"], ["MANUAL", "Manual"]];
+let pickedTechnique = "";
+
+function usesTechnique(item, name) {
+  return !name || item.technique.split(",").map((part) => part.trim()).includes(name);
+}
+
+/** "DECISION_TABLE" reads better as "Decision table" on the page. */
+function techniqueLabel(name) {
+  return { DECISION_TABLE: "Decision table", MANUAL: "Manual" }[name] || name;
+}
+
+function showTechniqueTabs() {
+  const button = (value, label) => {
+    const total = cases.filter((item) => usesTechnique(item, value)).length;
+    if (value && !total) return "";
+    return `<button type="button" data-technique="${value}"
+      class="tab ${value === pickedTechnique ? "on" : ""}">${label} · ${total}</button>`;
+  };
+  $("#tc-techniques").innerHTML = button("", "All")
+    + TECHNIQUES.map(([value, label]) => button(value, label)).join("");
+}
+
 function showTable() {
+  showTechniqueTabs();
   const shown = filteredCases();
   $("#tc-count").textContent = `Showing ${shown.length} of ${cases.length} test cases. `
     + "Click Scenario, Expected or Reason to edit it.";
@@ -68,15 +94,15 @@ function showTable() {
   const rows = shown.map((item) => `<tr class="clickable ${item.id === pickedId ? "picked" : ""}" data-id="${esc(item.id)}">
     <td><input type="checkbox" class="tc-pick" aria-label="Select ${esc(item.id)}"></td>
     <td>${esc(item.id)}</td><td>${esc(item.requirement_id)}</td>
-    <td>${esc(item.technique)}</td>
+    <td>${esc(techniqueLabel(item.technique))}</td>
     <td class="wide" contenteditable="true" data-edit="scenario">${esc(item.scenario)}</td>
     <td class="mid">${esc(item.test_data)}</td>
     <td contenteditable="true" data-edit="expected">${esc(item.expected)}</td>
-    <td class="wide" contenteditable="true" data-edit="reason">${esc(item.reason)}</td>
-    ${cell(item.priority)}${cell(item.type)}</tr>`).join("");
+    <td class="wide reason" contenteditable="true" data-edit="reason">${esc(item.reason)}</td>
+    ${cell(item.priority)}</tr>`).join("");
   $("#tc-table").innerHTML = `<div class="atg-table-wrap scroll"><table class="atg-table data"><thead><tr>
     <th></th><th>ID</th><th>Req</th><th>Technique</th><th>Scenario</th><th>Test Data</th>
-    <th>Expected</th><th>Reason</th><th>Priority</th><th>Type</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <th>Expected</th><th>Reason</th><th>Priority</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   if (!shown.some((item) => item.id === pickedId)) pickedId = shown[0].id;
   showDetail();
   updateDeleteButton();
@@ -91,7 +117,7 @@ function showDetail() {
     ? item.steps.map((step) => `<li>${esc(step)}</li>`).join("") : "<li>(no steps)</li>";
   $("#tc-detail").innerHTML = `<div class="atg-card ${positive ? "valid" : "invalid"}">
     <p>${UI.badge(item.id, "primary")} ${UI.badge(item.requirement_id, "muted")}
-       ${UI.badge(item.technique, "primary")} ${UI.badge(`${item.priority} priority`, "warn")}
+       ${UI.badge(techniqueLabel(item.technique), "primary")} ${UI.badge(`${item.priority} priority`, "warn")}
        ${UI.badge(item.type, positive ? "valid" : "invalid")}</p>
     <p><b>Scenario:</b> ${esc(item.scenario)}</p>
     <p><b>Field:</b> ${esc(item.field)} · <b>Source:</b> ${esc(item.source || "–")}</p>
@@ -142,6 +168,12 @@ $("#tc-table").addEventListener("keydown", (event) => {
 });
 
 $("#tc-filters").addEventListener("input", showTable);
+$("#tc-techniques").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-technique]");
+  if (!button) return;
+  pickedTechnique = button.dataset.technique;
+  showTable();
+});
 
 $("#tc-generate").addEventListener("click", async () => {
   const messages = $("#tc-generate-messages");

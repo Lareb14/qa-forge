@@ -1,4 +1,4 @@
-# `web/templates/test_cases.html` (82 lines)
+# `web/templates/test_cases.html` (83 lines)
 
 Test Cases page: generate options, filters, the test case table, the detail card and the manual form.
 
@@ -34,13 +34,14 @@ Test Cases page: generate options, filters, the test case table, the detail card
     <div class="fold-body grid3">
       <label class="field"><span>Requirement</span><select data-filter="requirement_id"></select></label>
       <label class="field"><span>Field</span><select data-filter="field"></select></label>
-      <label class="field"><span>Technique</span><select data-filter="technique"></select></label>
       <label class="field"><span>Type</span><select data-filter="type"></select></label>
       <label class="field"><span>Priority</span><select data-filter="priority"></select></label>
       <label class="field"><span>Search</span>
         <input type="search" id="tc-search" placeholder="e.g. 61"></label>
     </div>
   </details>
+
+  <div class="tabs" id="tc-techniques" style="margin:14px 0 0" aria-label="Show one technique"></div>
 
   <div class="row between" style="margin:10px 0">
     <span class="atg-caption" id="tc-count"></span>

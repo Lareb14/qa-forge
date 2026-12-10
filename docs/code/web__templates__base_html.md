@@ -1,4 +1,4 @@
-# `web/templates/base.html` (81 lines)
+# `web/templates/base.html` (83 lines)
 
 Shared frame of every page: top bar, Project menu, page title and workflow bar.
 
@@ -36,18 +36,20 @@ Shared frame of every page: top bar, Project menu, page title and workflow bar.
     </nav>
     <div class="project-menu">
       <button class="project-btn" id="project-button" type="button">
-        <span class="atg-ico" aria-hidden="true">folder</span> Project
+        <span class="atg-ico" aria-hidden="true">folder</span>
+        <span class="project-label" id="project-label">{{ project_name }}</span>
         <span class="atg-ico" aria-hidden="true">expand_more</span>
       </button>
       <div class="popover" id="project-popover" hidden>
-        <label class="field"><span>Project name</span>
-          <input type="text" id="project-name" value="{{ project_name }}">
-        </label>
-        <button class="btn" id="project-new" type="button">New</button>
+        <form id="project-form">
+          <label class="field"><span>Project name</span>
+            <input type="text" id="project-name" value="{{ project_name }}" maxlength="60">
+          </label>
+          <button class="btn primary" type="submit">Save</button>
+        </form>
+        <p class="hint">Your work is saved automatically as you go.</p>
+        <button class="btn" id="project-new" type="button">New project</button>
         <button class="btn" id="project-demo" type="button">Load Demo</button>
-        <a class="btn" href="/api/project/save" download>Save (.json)</a>
-        <button class="btn" id="project-open" type="button">Open (.json)</button>
-        <input type="file" id="project-file" accept=".json,application/json" hidden>
         <div id="project-messages"></div>
       </div>
     </div>

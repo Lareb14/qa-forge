@@ -99,7 +99,7 @@ or type a rule in **See it in action** and click Generate.
 **🌐 Check Website**, or click **🧪 Try the built-in test page** to check a small local page
 with deliberate problems (no internet needed). Its results also go into the Excel export.
 
-**Projects:** open the **Project** menu (top right): New, Load Demo, Save (.json) and Open (.json).
+**Projects:** open the **Project** menu (top right) to name the project, start a new one or load the demo. Work is saved automatically.
 
 ## Supported rule formats
 
@@ -455,11 +455,3 @@ Where the specification was silent, the simplest behaviour that fits the rest wa
   ("1 broken image").
 - **Version 1.0 projects.** Runs, bugs and old result data are skipped when a 1.0 file is
   opened; requirements and test cases are kept.
-
-## Team and course
-
-- **Course:** Software Verification & Validation (SVV)
-- **Team members:** _Member 1 (name, roll no.)_ · _Member 2 (name, roll no.)_ ·
-  _Member 3 (name, roll no.)_
-- **Instructor:** _(name)_
-- **Version:** 2.0 · December 2026

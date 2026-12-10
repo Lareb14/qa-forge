@@ -32,7 +32,16 @@ MSG_V2 = "Field name is required."
 MSG_V3 = "Field name must be 40 characters or fewer."
 MSG_V4 = "Field name '{name}' already exists."
 MSG_V5 = "Please enter a minimum value, a maximum value, or both."
-MSG_V6 = "Minimum value must be less than or equal to maximum value."
+MSG_V6 = "Minimum value must be less than maximum value."
+MSG_V6_SAME = ("Minimum and maximum value cannot be the same ({value}). "
+               "A range needs two different numbers, for example 18 to 60.")
+MSG_V6_NEGATIVE = "'{name}' cannot be negative. Minimum value must be 0 or more."
+
+# Fields with these words in the name count real things, so they can never go below zero.
+NEVER_NEGATIVE_WORDS = ("age", "quantity", "qty", "count", "price", "amount", "salary", "fee",
+                        "weight", "height", "length", "marks", "score", "percentage", "percent",
+                        "year", "years", "month", "months", "experience", "stock", "items",
+                        "size", "cgpa", "gpa", "semester", "students", "seats")
 MSG_V7 = "Integer limits must be whole numbers."
 MSG_V8 = "Decimal places must be between 1 and 4."
 MSG_V9 = "Minimum length cannot be negative."
@@ -103,14 +112,25 @@ def validate_field_name(name: str, existing_names: Iterable[str] = ()) -> list[s
     return errors
 
 
+def _never_negative(name: str) -> bool:
+    """Return True when the field name says the value cannot be below zero (e.g. Age)."""
+    words = re.findall(r"[a-z]+", (name or "").lower())
+    return any(word in NEVER_NEGATIVE_WORDS for word in words)
+
+
 def _validate_number_field(spec: FieldSpec) -> list[str]:
     """V5-V8 for INTEGER and DECIMAL fields."""
     errors: list[str] = []
     if spec.min_value is None and spec.max_value is None:
         errors.append(MSG_V5)
-    elif spec.min_value is not None and spec.max_value is not None \
-            and spec.min_value > spec.max_value:
-        errors.append(MSG_V6)
+    elif spec.min_value is not None and spec.max_value is not None:
+        if spec.min_value > spec.max_value:
+            errors.append(MSG_V6)
+        elif spec.min_value == spec.max_value:
+            errors.append(MSG_V6_SAME.format(value=f"{spec.min_value:g}"))
+    if _never_negative(spec.name) and any(
+            limit is not None and limit < 0 for limit in (spec.min_value, spec.max_value)):
+        errors.append(MSG_V6_NEGATIVE.format(name=spec.name.strip()))
     if spec.data_type == DataType.INTEGER:
         if not (_is_whole(spec.min_value) and _is_whole(spec.max_value)):
             errors.append(MSG_V7)
