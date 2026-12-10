@@ -1,38 +1,38 @@
-# `web/static/css/theme.css` (359 lines)
+# `web/static/css/theme.css` (362 lines)
 
-QA Forge theme (dark slate with a blue to violet accent): colours, cards, badges, hero graphic and animations.
+QA Forge theme (graphite with an emerald accent): colours, cards, badges, hero graphic and animations.
 
 ## Code
 
 ```css
-/* QA Forge theme (dark slate with a blue to violet accent): colours, cards, badges, hero graphic and animations.
+/* QA Forge theme (graphite with an emerald accent): colours, cards, badges, hero graphic and animations.
    Dark mode is the default; <html data-theme="light"> switches to light mode. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=block');
 
 :root {
-  --heading:#F1F5FB;
-  --bg:#070A13;
-  --bar:rgba(7,10,19,.72);
-  --card:#0F1524;
-  --card2:#0B101C;
-  --line:rgba(190,210,255,.10);
-  --line2:rgba(190,210,255,.18);
-  --ink:#F1F5FB;
-  --on-ink:#070A13;
-  --ink2:#CDD6E6;
-  --muted:#8A98B3;
-  --faint:#64718C;
-  --tint:190,210,255;
-  --shadow:rgba(2,6,18,.7);
-  --accent:#5B8DEF;
-  --accent-rgb:91,141,239;
-  --accent-text:#7FB0FF;
-  --accent-soft:#A9C6FF;
-  --accent-deep:#3B82F6;
-  --accent-light:#A78BFA;
-  --on-accent:#FFFFFF;
-  --accent-grad:linear-gradient(135deg,#3B82F6 0%,#6366F1 55%,#8B5CF6 100%);
+  --heading:#F2F5F3;
+  --bg:#08090A;
+  --bar:rgba(8,9,10,.76);
+  --card:#111314;
+  --card2:#0D0F10;
+  --line:rgba(214,226,220,.10);
+  --line2:rgba(214,226,220,.18);
+  --ink:#F2F5F3;
+  --on-ink:#08090A;
+  --ink2:#CBD3CF;
+  --muted:#8B9590;
+  --faint:#646D69;
+  --tint:214,226,220;
+  --shadow:rgba(0,0,0,.7);
+  --accent:#34D399;
+  --accent-rgb:52,211,153;
+  --accent-text:#6EE7B7;
+  --accent-soft:#A7F3D0;
+  --accent-deep:#10B981;
+  --accent-light:#A3E635;
+  --on-accent:#04130D;
+  --accent-grad:linear-gradient(135deg,#10B981 0%,#34D399 55%,#A3E635 100%);
   --ok:#4ADE80;
   --ok-text:#86EFAC;
   --bad:#F87171;
@@ -41,28 +41,28 @@ QA Forge theme (dark slate with a blue to violet accent): colours, cards, badges
   --warn-text:#FCD34D;
 }
 html[data-theme="light"] {
-  --heading:#111528;
-  --bg:#F7F8FC;
+  --heading:#0F1512;
+  --bg:#F6F8F7;
   --bar:rgba(255,255,255,.9);
   --card:#FFFFFF;
-  --card2:#F7F8FC;
-  --line:#E5E8F0;
-  --line2:#D5DAE6;
-  --ink:#111528;
+  --card2:#F6F8F7;
+  --line:#E3E8E5;
+  --line2:#D2DAD6;
+  --ink:#0F1512;
   --on-ink:#FFFFFF;
-  --ink2:#2B3147;
-  --muted:#667085;
-  --faint:#98A1B3;
-  --tint:40,55,110;
-  --shadow:rgba(20,30,70,.14);
-  --accent:#4F46E5;
-  --accent-rgb:79,70,229;
-  --accent-text:#4F46E5;
-  --accent-soft:#4338CA;
-  --accent-deep:#3B82F6;
-  --accent-light:#8B5CF6;
+  --ink2:#2A332F;
+  --muted:#5F6B66;
+  --faint:#929C97;
+  --tint:30,60,48;
+  --shadow:rgba(15,40,30,.14);
+  --accent:#059669;
+  --accent-rgb:5,150,105;
+  --accent-text:#047857;
+  --accent-soft:#065F46;
+  --accent-deep:#059669;
+  --accent-light:#65A30D;
   --on-accent:#FFFFFF;
-  --accent-grad:linear-gradient(135deg,#3B82F6 0%,#6366F1 55%,#8B5CF6 100%);
+  --accent-grad:linear-gradient(135deg,#047857 0%,#059669 55%,#10B981 100%);
   --ok:#16A34A;
   --ok-text:#166534;
   --bad:#DC2626;
@@ -363,4 +363,7 @@ a.atg-step:hover { color:var(--ink); }
   .atg-step::after { display:none; }
   .atg-summary .k { min-width:120px; }
 }
+
+/* id badges (REQ-001, TC-014) are neutral, so green keeps meaning "valid" */
+.atg-badge.atg-primary { color:var(--ink); border-color:var(--line2); background:rgba(var(--tint),.07); }
 ```

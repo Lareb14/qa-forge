@@ -22,7 +22,7 @@ Home page only: "How it works" steps, the feature grid with small moving samples
 .step { position:relative; text-align:center; padding:0 18px; }
 .step .num { position:relative; width:76px; height:76px; margin:0 auto 26px; border-radius:24px;
   display:grid; place-items:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:26px;
-  font-weight:800; color:#fff; background:var(--accent-grad);
+  font-weight:800; color:var(--on-accent); background:var(--accent-grad);
   box-shadow:0 0 0 8px var(--bg), 0 20px 44px -12px rgba(var(--accent-rgb),.9);
   transition:transform .4s cubic-bezier(.2,.8,.2,1); }
 .step:hover .num { transform:translateY(-6px) rotate(-6deg); }

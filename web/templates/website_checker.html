@@ -1,20 +1,20 @@
 {% extends "base.html" %}
 <!-- Website Checker page: address box, options and the result of the check (filled by website_checker.js). -->
 {% block content %}
-<div class="atg-chips"><span class="atg-chip muted">Standalone tool</span></div>
-
 <div class="box">
-  <p class="atg-card-title">Website address</p>
   <form id="web-form" class="stack">
-    <label class="field"><span>Website address</span>
-      <input type="text" id="web-url" placeholder="https://example.com" autocomplete="url">
+    <label class="field"><span>Address of the web page to check</span>
+      <div class="address-row">
+        <input type="text" id="web-url" placeholder="https://example.com" autocomplete="url">
+        <button class="btn primary" type="submit" id="web-check">
+          <span class="atg-ico" aria-hidden="true">travel_explore</span> Check Website</button>
+      </div>
     </label>
-    <div class="row">
-      <button class="btn primary" type="submit" id="web-check">Check Website</button>
-      <button class="btn" type="button" id="web-test">Try the built-in test page</button>
+    <div class="row between">
+      <p class="atg-caption" style="margin:0">The checker sends a request to every link on the page.
+        Only check sites you are allowed to test.</p>
+      <button class="btn small" type="button" id="web-test">No website? Try the built-in test page</button>
     </div>
-    <p class="atg-caption">The checker sends a request to every link on the page. Only check sites
-      you are allowed to test.</p>
   </form>
 </div>
 

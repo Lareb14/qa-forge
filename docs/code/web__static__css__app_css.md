@@ -1,4 +1,4 @@
-# `web/static/css/app.css` (362 lines)
+# `web/static/css/app.css` (368 lines)
 
 QA Forge layout and controls: page frame, top bar, buttons, forms, tabs, tables, messages and the small charts.
 
@@ -366,4 +366,10 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
   border-radius:12px; background:rgba(var(--tint),.05); }
 .guide-tip .atg-ico { color:var(--warn); font-size:20px; }
 @media (max-width: 900px) { .how { grid-template-columns:1fr; } }
+
+/* ---- Website Checker: address box with its button on the same line ---- */
+.address-row { display:flex; gap:12px; align-items:stretch; }
+.address-row input { flex:1; min-width:0; }
+.address-row .btn { flex:none; }
+@media (max-width: 700px) { .address-row { flex-direction:column; } }
 ```

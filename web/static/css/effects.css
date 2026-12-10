@@ -3,20 +3,20 @@
    Loaded after theme.css and app.css, so these rules win. */
 
 :root {
-  --glass:linear-gradient(180deg, rgba(190,210,255,.07), rgba(190,210,255,.025));
-  --glass-shadow:0 1px 0 rgba(255,255,255,.07) inset, 0 40px 80px -48px rgba(0,0,0,.9);
-  --glow-1:rgba(99,102,241,.34);
-  --glow-2:rgba(59,130,246,.26);
-  --glow-3:rgba(168,85,247,.20);
-  --dots:rgba(190,210,255,.11);
+  --glass:linear-gradient(180deg, rgba(214,226,220,.065), rgba(214,226,220,.02));
+  --glass-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 40px 80px -48px rgba(0,0,0,.9);
+  --glow-1:rgba(16,185,129,.20);
+  --glow-2:rgba(52,211,153,.13);
+  --glow-3:rgba(163,230,53,.07);
+  --dots:rgba(214,226,220,.09);
 }
 html[data-theme="light"] {
   --glass:linear-gradient(180deg, #FFFFFF, #FFFFFF);
-  --glass-shadow:0 1px 2px rgba(20,30,70,.05), 0 30px 60px -40px rgba(40,50,120,.28);
-  --glow-1:rgba(99,102,241,.20);
-  --glow-2:rgba(59,130,246,.16);
-  --glow-3:rgba(168,85,247,.14);
-  --dots:rgba(40,55,110,.10);
+  --glass-shadow:0 1px 2px rgba(15,40,30,.05), 0 30px 60px -40px rgba(20,70,50,.26);
+  --glow-1:rgba(16,185,129,.16);
+  --glow-2:rgba(52,211,153,.12);
+  --glow-3:rgba(163,230,53,.10);
+  --dots:rgba(30,60,48,.09);
 }
 
 /* ---- Background: three soft lights that drift slowly, and a fading dot pattern ---- */
@@ -82,10 +82,10 @@ body::after { content:""; position:fixed; inset:0; z-index:0; pointer-events:non
   box-shadow:0 0 12px rgba(var(--accent-rgb),1); }
 .atg-hero h1 { font-size:62px; line-height:1.06; letter-spacing:-.035em;
   animation:atg-rise .7s .08s ease both; }
-.atg-hero h1 span.hl { background:linear-gradient(100deg, #60A5FA, #A78BFA, #F0ABFC, #60A5FA);
+.atg-hero h1 span.hl { background:linear-gradient(100deg, #34D399, #A3E635, #6EE7B7, #34D399);
   background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent; }
 html[data-theme="light"] .atg-hero h1 span.hl {
-  background-image:linear-gradient(100deg, #2563EB, #7C3AED, #C026D3, #2563EB); }
+  background-image:linear-gradient(100deg, #047857, #10B981, #65A30D, #047857); }
 .atg-hero p { max-width:540px; margin:26px 0 38px; font-size:19px;
   animation:atg-rise .7s .16s ease both; }
 .hero-buttons { display:flex; flex-wrap:wrap; gap:16px;
@@ -176,15 +176,15 @@ section:not([hidden]):not(.hero) { animation:atg-rise .35s ease both; }
   box-shadow:0 0 18px rgba(var(--accent-rgb),1); }
 .o1 { width:270px; height:270px; margin:-135px 0 0 -135px; transform:rotateX(68deg); }
 .o2 { width:340px; height:340px; margin:-170px 0 0 -170px; transform:rotateZ(58deg) rotateX(68deg); }
-.o2 span { animation-duration:13s; animation-direction:reverse; border-color:rgba(167,139,250,.6); }
+.o2 span { animation-duration:13s; animation-direction:reverse; border-color:rgba(163,230,53,.5); }
 .o3 { width:410px; height:410px; margin:-205px 0 0 -205px; transform:rotateZ(-58deg) rotateX(68deg); }
 .o3 span { animation-duration:18s; border-style:dashed; }
 /* cube: six glass faces, each pushed out from the centre */
 .cube { position:absolute; left:50%; top:50%; width:136px; height:136px; margin:-68px 0 0 -68px;
   transform-style:preserve-3d; animation:cube-turn 16s linear infinite; }
 .cube b { position:absolute; inset:0; display:grid; place-items:center; border-radius:18px;
-  font-family:'Plus Jakarta Sans',sans-serif; font-size:30px; font-weight:800; color:#fff;
-  letter-spacing:-.02em; background:linear-gradient(135deg, #3B82F6, #8B5CF6);
+  font-family:'Plus Jakarta Sans',sans-serif; font-size:30px; font-weight:800; color:#04130D;
+  letter-spacing:-.02em; background:linear-gradient(135deg, #10B981, #34D399 55%, #A3E635);
   -webkit-backface-visibility:hidden; backface-visibility:hidden;
   border:1px solid rgba(255,255,255,.45);
   box-shadow:inset 0 0 30px rgba(255,255,255,.22), 0 0 40px rgba(var(--accent-rgb),.55); }
