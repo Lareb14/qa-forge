@@ -6,6 +6,8 @@ change, so a page refresh or a server restart does not lose the work.
 """
 from __future__ import annotations
 
+import os
+import tempfile
 import uuid
 from pathlib import Path
 from typing import Any
@@ -15,7 +17,11 @@ from flask import jsonify, session
 from core import project_io
 from core.models import Project
 
-SESSIONS_DIR = Path(__file__).resolve().parent.parent / "instance" / "sessions"
+# On Vercel the project folder is read-only, only the temporary folder can be written.
+if os.environ.get("VERCEL"):
+    SESSIONS_DIR = Path(tempfile.gettempdir()) / "qa-forge-sessions"
+else:
+    SESSIONS_DIR = Path(__file__).resolve().parent.parent / "instance" / "sessions"
 STEP_NAMES = ["Requirements", "Analysis", "Test Cases", "Gap Check", "Export"]
 
 _PROJECTS: dict[str, Project] = {}
