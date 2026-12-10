@@ -1,4 +1,4 @@
-# `web/static/css/effects.css` (324 lines)
+# `web/static/css/effects.css` (370 lines)
 
 QA Forge premium effects: glowing background, glass cards, glowing buttons, the Home page hero, and the animations (page open, table rows, the 3D scene on Home, 3D cards on every page), and the scroll-in animation.
 
@@ -12,9 +12,9 @@ QA Forge premium effects: glowing background, glass cards, glowing buttons, the 
 :root {
   --glass:linear-gradient(180deg, #13244A, #0F1C3A);
   --glass-shadow:0 1px 0 rgba(255,255,255,.05) inset, 0 40px 80px -48px rgba(2,6,18,.9);
-  --glow-1:rgba(255,154,61,.17);
+  --glow-1:rgba(234,88,12,.20);
   --glow-2:rgba(70,110,230,.24);
-  --glow-3:rgba(255,154,61,.05);
+  --glow-3:rgba(234,88,12,.06);
   --dots:rgba(150,180,255,.10);
 }
 html[data-theme="light"] {
@@ -89,10 +89,10 @@ body::after { content:""; position:fixed; inset:0; z-index:0; pointer-events:non
   box-shadow:0 0 12px rgba(var(--accent-rgb),1); }
 .atg-hero h1 { font-size:62px; line-height:1.06; letter-spacing:-.035em;
   animation:atg-rise .7s .08s ease both; }
-.atg-hero h1 span.hl { background:linear-gradient(100deg, #FF8A2B, #FFC98A, #FFA24D, #FF8A2B);
+.atg-hero h1 span.hl { background:linear-gradient(100deg, #EA580C, #FF9A52, #F26A1B, #EA580C);
   background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent; }
 html[data-theme="light"] .atg-hero h1 span.hl {
-  background-image:linear-gradient(100deg, #F97316, #FFA94D, #EA6A0C, #F97316); }
+  background-image:linear-gradient(100deg, #C2410C, #F26A1B, #EA580C, #C2410C); }
 .atg-hero p { max-width:540px; margin:26px 0 38px; font-size:19px;
   animation:atg-rise .7s .16s ease both; }
 .hero-buttons { display:flex; flex-wrap:wrap; gap:16px;
@@ -190,8 +190,8 @@ section:not([hidden]):not(.hero) { animation:atg-rise .35s ease both; }
 .cube { position:absolute; left:50%; top:50%; width:136px; height:136px; margin:-68px 0 0 -68px;
   transform-style:preserve-3d; animation:cube-turn 16s linear infinite; }
 .cube b { position:absolute; inset:0; display:grid; place-items:center; border-radius:18px;
-  font-family:'Plus Jakarta Sans',sans-serif; font-size:30px; font-weight:700; color:#0A1428;
-  letter-spacing:-.02em; background:linear-gradient(135deg, #FF8A2B, #FFA24D 55%, #FFC98A);
+  font-family:'Plus Jakarta Sans',sans-serif; font-size:30px; font-weight:700; color:#FFFFFF;
+  letter-spacing:-.02em; background:linear-gradient(135deg, #C2410C, #EA580C 55%, #F97316);
   -webkit-backface-visibility:hidden; backface-visibility:hidden;
   border:1px solid rgba(255,255,255,.45);
   box-shadow:inset 0 0 30px rgba(255,255,255,.22), 0 0 40px rgba(var(--accent-rgb),.55); }
@@ -279,7 +279,7 @@ section:not([hidden]):not(.hero) { animation:atg-rise .35s ease both; }
 }
 
 /* ============================ Navy and Orange look ============================
-   Dark mode: navy blue with orange. Light mode: white and very light orange with navy
+   Dark mode: navy blue with deep orange. Light mode: white and a very light orange tint with navy
    (navy top bar, navy page banner, navy table headings). These rules come last, so they win. */
 .btn, .btn.small { border-radius:12px; }
 .btn.round { border-radius:50%; }
@@ -327,5 +327,51 @@ html[data-theme="light"] .atg-page-head { --heading:#FFFFFF; --muted:#C5CFE6; bo
 
 @media (max-width: 900px) {
   .atg-page-head { margin:24px 0 20px; padding:22px 20px 22px 24px; border-radius:18px; }
+}
+
+/* ============================ Deep orange look, part 2 ============================
+   The tool pages: cards with a navy heading strip, a workflow bar made of pills,
+   clearer form fields. Home: tool cards, step cards, navy facts strip and closing panel. */
+
+/* cards that hold forms: the title is a navy strip across the top of the card */
+.box { overflow:hidden; }
+.box > .atg-card-title:first-child { display:flex; align-items:center; gap:12px;
+  margin:-32px -34px 28px; padding:16px 34px; font-size:16px; font-weight:700; letter-spacing:.01em;
+  color:#FFFFFF; background:var(--th-bg); border-bottom:3px solid var(--accent); }
+.box > .atg-card-title:first-child::before { content:""; flex:none; width:10px; height:10px;
+  border-radius:3px; background:var(--accent-grad); transform:rotate(45deg); }
+.box.req-card { border-left:5px solid var(--accent); }
+
+/* workflow bar: every step is a pill; the open step is solid orange */
+.atg-stepper { gap:8px; padding:8px; border-radius:18px; }
+.atg-step, .atg-step.done, .atg-step.active { flex:1; justify-content:center; padding:12px 10px;
+  border-radius:12px; background:rgba(var(--tint),.05); white-space:nowrap; }
+.atg-step:last-child { flex:1; }
+.atg-step::after { display:none; }
+.atg-step.done { background:rgba(52,211,153,.12); }
+.atg-step.active { background:var(--accent-grad); color:var(--on-accent);
+  box-shadow:0 12px 26px -14px rgba(var(--accent-rgb),.95); }
+.atg-step.active .dot { background:#FFFFFF; color:var(--accent-deep); box-shadow:none; }
+a.atg-step.active:hover { color:var(--on-accent); }
+
+/* form fields: a clearer edge and an orange ring when you type in them */
+input[type="text"], input[type="number"], input[type="url"], input[type="search"], select, textarea {
+  border-width:1.5px; }
+html[data-theme="light"] input[type="text"], html[data-theme="light"] input[type="number"],
+html[data-theme="light"] input[type="url"], html[data-theme="light"] input[type="search"],
+html[data-theme="light"] select, html[data-theme="light"] textarea { background:#FFFFFF;
+  border-color:var(--line2); }
+input:focus, select:focus, textarea:focus { box-shadow:0 0 0 4px rgba(var(--accent-rgb),.22); }
+
+/* folds open with an orange edge */
+details.fold[open] { border-left:5px solid var(--accent); }
+
+/* number cards: the icon sits on solid orange */
+.atg-metric .tile:not([class*="metric-"]) { color:#FFFFFF; background:var(--accent-grad); border:0; }
+
+@media (max-width: 900px) {
+  .box > .atg-card-title:first-child { margin:-22px -20px 20px; padding:14px 20px; }
+  .atg-step, .atg-step.done, .atg-step.active { flex:none; padding:10px 14px; }
+  .atg-step:last-child { flex:none; }
 }
 ```
