@@ -34,16 +34,19 @@ function inputForm() {
 }
 
 function showPreview(preview) {
-  $("#gap-preview").innerHTML = '<p class="atg-section-title">Preview of your test cases</p>'
+  $("#gap-preview").innerHTML = '<div class="box"><p class="atg-card-title">Preview of your test cases</p>'
     + UI.table(preview.table, { scroll: true, wide: ["Values"] })
-    + `<p class="atg-caption" style="margin-top:8px">${esc(preview.caption)}</p>`
-    + preview.warnings.map((text) => UI.alert("warning", text)).join("");
+    + `<p class="atg-caption" style="margin-top:12px">${esc(preview.caption)}</p>`
+    + preview.warnings.map((text) => UI.alert("warning", text)).join("") + "</div>";
 }
 
 async function readTests() {
   const answer = await api("POST", "/api/gap/read", inputForm());
-  if (!UI.showErrors("#gap-messages", answer)) { $("#gap-preview").innerHTML = ""; return; }
+  if (!UI.showErrors("#gap-read-messages", answer)) { $("#gap-preview").innerHTML = ""; return; }
   showPreview(answer.preview);
+  // The preview is below the buttons: say what happened and bring it into view.
+  UI.toast(`Read ${answer.preview.table.rows.length} test cases`);
+  $("#gap-preview").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 // ---------------------------------------------------------------------- result
@@ -125,7 +128,7 @@ $("#gap-read").addEventListener("click", readTests);
 
 $("#gap-sample").addEventListener("click", async () => {
   const answer = await api("GET", "/api/gap/sample");
-  if (!UI.showErrors("#gap-messages", answer)) return;
+  if (!UI.showErrors("#gap-read-messages", answer)) return;
   $("#gap-file").value = "";
   showFileName();
   $("#gap-text").value = answer.text;
