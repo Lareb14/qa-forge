@@ -1,4 +1,4 @@
-# `web/static/css/app.css` (316 lines)
+# `web/static/css/app.css` (301 lines)
 
 QA Forge layout and controls: page frame, top bar, buttons, forms, tabs, tables, messages and the small charts.
 
@@ -34,21 +34,7 @@ h1, h2, h3, h4 { font-family:'Plus Jakarta Sans','Inter',sans-serif; }
   transition:color .2s ease, background-color .2s ease; }
 .nav a:hover { color:var(--ink); background:rgba(var(--tint),.06); }
 .nav a.on { color:var(--accent-text); background:rgba(var(--accent-rgb),.13); font-weight:600; }
-.project-menu { position:relative; flex:none; }
-.project-btn { display:inline-flex; align-items:center; gap:8px; min-height:40px;
-  padding:0 14px; border-radius:10px; cursor:pointer; font:inherit; font-weight:500;
-  font-size:14.5px; background:transparent; color:var(--ink2); border:1px solid var(--line2);
-  transition:border-color .2s ease, color .2s ease; }
-.project-btn:hover { border-color:var(--accent); color:var(--ink); }
-.popover { position:absolute; right:0; top:calc(100% + 12px); width:320px; padding:22px;
-  border-radius:16px; background:var(--card); border:1px solid var(--line2);
-  box-shadow:0 30px 60px -24px var(--shadow); display:flex; flex-direction:column; gap:10px;
-  animation:atg-rise .2s ease both; }
-.popover .btn { width:100%; }
-.popover form { display:grid; gap:10px; }
-.popover .hint { margin:0; font-size:12.5px; color:var(--faint); }
-.project-label { max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.mode-btn { flex:none; width:40px; height:40px; border-radius:10px; margin-left:-20px; cursor:pointer;
+.mode-btn { flex:none; width:40px; height:40px; border-radius:10px; cursor:pointer;
   display:flex; align-items:center; justify-content:center; color:var(--ink);
   background:transparent; border:1px solid var(--line2); transition:border-color .2s ease; }
 .mode-btn:hover { border-color:var(--accent); color:var(--accent-text); }
@@ -92,7 +78,7 @@ h1, h2, h3, h4 { font-family:'Plus Jakarta Sans','Inter',sans-serif; }
   border:1px solid var(--line2);
   transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease,
     filter .2s ease; }
-.btn:hover { transform:translateY(-2px); color:var(--accent-text);
+.btn:hover { color:var(--accent-text);
   border-color:rgba(var(--accent-rgb),.6); }
 .btn.primary { background:var(--accent-grad); border:0; color:var(--on-accent);
   box-shadow:0 14px 30px -12px rgba(var(--accent-rgb),.6); }
@@ -290,20 +276,15 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
 @media (max-width: 1150px) {
   .atg-hero h1 { font-size:46px; }
   .topbar-in { gap:18px; padding:14px 24px; }
-  .mode-btn { margin-left:-8px; }
   .nav a { padding:8px 11px; font-size:14.5px; }
   .wrap { padding:0 24px 80px; }
 }
 @media (max-width: 900px) {
   .wrap { padding:0 16px 64px; }
   .topbar-in { flex-wrap:wrap; gap:10px; padding:12px 16px; }
-  .mode-btn { margin-left:0; }
   .box { padding:22px 20px; }
   .atg-page-head { margin:32px 0 24px; }
   .topbar .atg-logo { margin-right:auto; }
-  .project-btn { padding:0 12px; }
-  .project-label { max-width:86px; }
-  .project-btn .atg-ico:last-child { display:none; }
   .nav { order:5; flex:1 1 100%; justify-content:flex-start; overflow-x:auto;
     scrollbar-width:none; }
   .nav::-webkit-scrollbar { display:none; }
@@ -320,4 +301,8 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation:none !important; transition:none !important; }
 }
+
+/* ---- Title of a list with small buttons at its right ---- */
+.list-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+.list-head .atg-section-title { margin:6px 0; }
 ```

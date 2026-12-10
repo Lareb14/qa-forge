@@ -1,4 +1,4 @@
-# `web/templates/requirements.html` (151 lines)
+# `web/templates/requirements.html` (158 lines)
 
 Requirements page: Form Builder, Plain English and Decision Table on the left, the requirement list on the right.
 
@@ -144,7 +144,14 @@ Requirements page: Form Builder, Plain English and Decision Table on the left, t
 
   <!-- Right: the requirements of the project -->
   <div>
-    <p class="atg-section-title" style="margin-top:6px" id="list-title">Requirements (0)</p>
+    <div class="list-head">
+      <p class="atg-section-title" id="list-title">Requirements (0)</p>
+      <div class="row">
+        <button class="btn small" type="button" data-project="demo">Load demo</button>
+        <button class="btn small" type="button" data-project="new" id="clear-all" hidden>Clear all</button>
+      </div>
+    </div>
+    <div id="project-messages"></div>
     <div id="req-list"></div>
   </div>
 </div>

@@ -14,7 +14,7 @@ Keeps one project per browser (session) and small helpers for JSON answers.
 | `is_behind` | function | Is the project of this server copy older than revision ``newest`` of the browser? |
 | `snapshot` | function | Return everything the browser must keep to give the project back later. |
 | `restore` | function | Take the project back from the copy the browser kept; False if it is unusable. |
-| `set_project` | function | Replace the project of the current browser (New, Load Demo, Open). |
+| `set_project` | function | Replace the project of the current browser (clear everything, load the demo). |
 | `extra` | function | Return small per-browser values that are not part of the project file. |
 | `steps_done` | function | Return, for the five workflow steps, whether each one really has a result. |
 | `ok` | function | Return a successful JSON answer. |
@@ -148,7 +148,7 @@ def restore(sid: str, data: dict[str, Any]) -> bool:
 
 
 def set_project(project: Project) -> None:
-    """Replace the project of the current browser (New, Load Demo, Open)."""
+    """Replace the project of the current browser (clear everything, load the demo)."""
     sid = session_id()
     _PROJECTS[sid] = project
     _EXTRAS[sid] = {}

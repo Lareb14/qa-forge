@@ -35,7 +35,7 @@ Close the black window.
 First things to try
 -------------------
 - On the Home page click "Try a quick rule", type a rule and click Generate.
-- Click "Project" (top right) and then "Load Demo" to load a ready-made
+- Open "Requirements" and click "Load demo" to load a ready-made
   example project with 7 requirements and 57 test cases.
 - The round button at the top right switches between dark and light mode.
 

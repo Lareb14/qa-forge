@@ -79,7 +79,7 @@ The main workflow has 5 steps, shown as a stepper at the top of each workflow pa
 
 `① Requirements → ② Analysis → ③ Test Cases → ④ Gap Check → ⑤ Export`
 
-**Quick start:** open the **Project** menu (top right) and click **Load Demo** (Student Registration System),
+**Quick start:** open **Requirements** and click **Load demo** (Student Registration System),
 or click **Try a quick rule** on the Home page, type a rule and click Generate.
 
 1. **Requirements** – add rules in one of three ways: the **Form Builder** (title, field, type,
@@ -343,7 +343,7 @@ autotestgen/
 │   ├── view.py                 # Status texts and table helpers
 │   ├── texts.py                # Help texts (Markdown)
 │   ├── routes/                 # BACKEND API (Flask), one file per page
-│   │   ├── project.py          # Project menu + Quick Try page
+│   │   ├── project.py          # Whole project + Quick Try page
 │   │   ├── requirements.py
 │   │   ├── analysis.py
 │   │   ├── test_cases.py

@@ -1,4 +1,4 @@
-# `web/templates/export.html` (30 lines)
+# `web/templates/export.html` (36 lines)
 
 Export page: tick the sections and download the Excel workbook.
 
@@ -20,6 +20,12 @@ Export page: tick the sections and download the Excel workbook.
   <label class="field" id="export-website-row" hidden style="margin-bottom:18px">
     <span>Website check to include</span><select id="export-website"></select>
   </label>
+
+  <form class="row" id="export-name-form" style="align-items:flex-end; margin-bottom:18px">
+    <label class="field" style="flex:1; min-width:220px"><span>Project name (used for the file name)</span>
+      <input type="text" id="export-name" maxlength="60"></label>
+    <button class="btn" type="submit">Save name</button>
+  </form>
 
   <div id="export-messages"></div>
   <div class="download-bar">

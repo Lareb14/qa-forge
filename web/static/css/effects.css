@@ -61,7 +61,7 @@ body::after { content:""; position:fixed; inset:0; z-index:0; pointer-events:non
   transform:skewX(-20deg); pointer-events:none; transition:left .7s ease;
   background:linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.35), rgba(255,255,255,0)); }
 .btn.primary:hover::after { left:130%; }
-.btn.primary:hover { transform:translateY(-2px);
+.btn.primary:hover { transform:none;
   box-shadow:0 0 0 1px rgba(255,255,255,.2) inset, 0 22px 48px -12px rgba(var(--accent-rgb),1); }
 
 /* ---- Headings ---- */

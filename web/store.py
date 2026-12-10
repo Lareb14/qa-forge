@@ -123,7 +123,7 @@ def restore(sid: str, data: dict[str, Any]) -> bool:
 
 
 def set_project(project: Project) -> None:
-    """Replace the project of the current browser (New, Load Demo, Open)."""
+    """Replace the project of the current browser (clear everything, load the demo)."""
     sid = session_id()
     _PROJECTS[sid] = project
     _EXTRAS[sid] = {}

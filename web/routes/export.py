@@ -33,7 +33,8 @@ def export_page():
                         f"{check.checked_at.replace('T', ' ')} · {check.verdict.value}"}
               for index, check in enumerate(project.website_checks)]
     return store.ok(sections=sections, checks=checks, any=any(available.values()),
-                    empty_message=MSG_V23, file_name=exporter_excel.export_file_name(project),
+                    empty_message=MSG_V23, project_name=project.name,
+                    file_name=exporter_excel.export_file_name(project),
                     exported=bool(store.extra().get("exported")))
 
 

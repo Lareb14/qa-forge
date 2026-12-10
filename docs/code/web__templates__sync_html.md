@@ -1,4 +1,4 @@
-# `web/templates/sync.html` (18 lines)
+# `web/templates/sync.html` (19 lines)
 
 Shown for a moment when this server copy must get the project back from the browser.
 
@@ -12,6 +12,7 @@ Shown for a moment when this server copy must get the project back from the brow
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QA Forge</title>
+<link rel="icon" href="data:,">
 <style>
   body { margin:0; min-height:100vh; display:grid; place-items:center; background:#070A13;
     color:#9AA4BF; font:16px/1.5 system-ui, sans-serif; }

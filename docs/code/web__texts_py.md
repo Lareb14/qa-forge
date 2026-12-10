@@ -203,7 +203,7 @@ FAQ = (
     ('Why does my gap score change with the BVA mode?',
      'Robust mode expects 6 edge values per range, Normal mode only the 4 valid ones. Fewer expected items means a different percentage.'),
     ('How do I keep my work?',
-     'Your work is saved automatically, so it is still there after a refresh. To give the project a name, open the Project menu (top right), type the name and press Save. Use Export to download everything as an Excel workbook.'),
+     'Your work is saved automatically, so it is still there after a refresh. The project name is on the Export page; it is used for the name of the Excel file. Use Export to download everything as an Excel workbook.'),
 )
 
 SHORT_FORM_HELP = """

@@ -1,4 +1,4 @@
-# `web/templates/home.html` (149 lines)
+# `web/templates/home.html` (150 lines)
 
 Home page: hero, three facts, the project numbers, how it works, the feature grid and the closing panel.
 
@@ -20,9 +20,10 @@ Home page: hero, three facts, the project numbers, how it works, the feature gri
     <p>Write a rule like "Age: 18 to 60" and get edge values, groups and ready-to-use test cases.
       Then check your own tests and your website.</p>
     <div class="hero-buttons">
-      <a class="btn primary big" href="/requirements">Start New Project</a>
-      <a class="btn big" href="/quick-try">Try a quick rule</a>
+      <a class="btn primary big" href="/requirements">Get started</a>
+      <button class="btn big" type="button" data-project="demo" data-go="/requirements">See the demo</button>
     </div>
+    <div id="project-messages" style="margin-top:14px"></div>
   </div>
   <!-- 3D scene: a turning cube with three orbits around it (decoration only).
        It leans towards the mouse; see effects.css and effects.js. -->
@@ -148,7 +149,7 @@ Home page: hero, three facts, the project numbers, how it works, the feature gri
   <h2>Ready to build your test cases?</h2>
   <p>Start with your own rules, or load the demo project to see every page filled in.</p>
   <div class="hero-buttons">
-    <a class="btn primary big" href="/requirements">Start New Project</a>
+    <a class="btn primary big" href="/requirements">Get started</a>
     <a class="btn big" href="/quick-try">Try a quick rule</a>
   </div>
 </div>

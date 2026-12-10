@@ -13,6 +13,7 @@ async function loadRequirements() {
   limits = answer.limits;
   exampleText = answer.example;
   $("#list-title").textContent = `Requirements (${requirements.length})`;
+  $("#clear-all").hidden = requirements.length === 0;
   $("#req-list").innerHTML = requirements.length
     ? requirements.map(requirementCard).join("")
     : UI.empty("No requirements yet", "No requirements yet. Add one using the form on the left.");

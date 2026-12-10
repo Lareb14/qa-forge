@@ -1,4 +1,4 @@
-# `web/static/js/export.js` (71 lines)
+# `web/static/js/export.js` (82 lines)
 
 Export page: choose the sections and download the Excel workbook.
 
@@ -22,6 +22,7 @@ async function loadExportPage() {
   }
   $("#export-box").hidden = false;
   $("#export-file").textContent = `File name: ${answer.file_name}`;
+  $("#export-name").value = answer.project_name;
 
   // One tick box per section; a section without data cannot be ticked.
   $("#export-sections").innerHTML = answer.sections.map((section) => `
@@ -35,6 +36,16 @@ async function loadExportPage() {
   showWebsiteChoice();
   if (answer.exported) $("#export-done").innerHTML = UI.alert("success", DONE_TEXT);
 }
+
+// Save button or the Enter key: keep the typed project name and show the new file name.
+$("#export-name-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const answer = await api("POST", "/api/project/name", { name: $("#export-name").value });
+  if (!answer.ok) { UI.toast(answer.errors[0], "error"); return; }
+  UI.toast(answer.message);
+  const info = await api("GET", "/api/export");
+  $("#export-file").textContent = `File name: ${info.file_name}`;
+});
 
 function tickedSections() {
   return $$("#export-sections input:checked").map((box) => box.value);

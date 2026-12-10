@@ -1,6 +1,6 @@
 # `web/routes/project.py` (118 lines)
 
-Project menu (name, New, Load Demo) and the Quick Try page.
+The whole project (name, clear everything, load the demo) and the Quick Try page.
 
 | Name | Kind | What it does |
 |---|---|---|
@@ -17,7 +17,7 @@ Project menu (name, New, Load Demo) and the Quick Try page.
 ## Code
 
 ```python
-"""Project menu (name, New, Load Demo) and the Quick Try page."""
+"""The whole project (name, clear everything, load the demo) and the Quick Try page."""
 from __future__ import annotations
 
 from flask import Blueprint, request

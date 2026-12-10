@@ -1,12 +1,12 @@
-# `web/templates/base.html` (89 lines)
+# `web/templates/base.html` (70 lines)
 
-Shared frame of every page: top bar, Project menu, page title and workflow bar.
+Shared frame of every page: top bar, page title and workflow bar.
 
 ## Code
 
 ```html
 <!DOCTYPE html>
-<!-- Shared frame of every page: top bar, Project menu, page title and workflow bar. -->
+<!-- Shared frame of every page: top bar, page title and workflow bar. -->
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
@@ -36,25 +36,6 @@ Shared frame of every page: top bar, Project menu, page title and workflow bar.
       <a href="{{ address }}" class="{{ 'on' if page in pages else '' }}">{{ label }}</a>
       {% endfor %}
     </nav>
-    <div class="project-menu">
-      <button class="project-btn" id="project-button" type="button">
-        <span class="atg-ico" aria-hidden="true">folder</span>
-        <span class="project-label" id="project-label">{{ project_name }}</span>
-        <span class="atg-ico" aria-hidden="true">expand_more</span>
-      </button>
-      <div class="popover" id="project-popover" hidden>
-        <form id="project-form">
-          <label class="field"><span>Project name</span>
-            <input type="text" id="project-name" value="{{ project_name }}" maxlength="60">
-          </label>
-          <button class="btn primary" type="submit">Save</button>
-        </form>
-        <p class="hint">Your work is saved automatically as you go.</p>
-        <button class="btn" id="project-new" type="button">New project</button>
-        <button class="btn" id="project-demo" type="button">Load Demo</button>
-        <div id="project-messages"></div>
-      </div>
-    </div>
     <button class="mode-btn" id="mode-toggle" type="button" aria-label="Switch colour mode"></button>
   </div>
 </header>

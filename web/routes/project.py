@@ -1,4 +1,4 @@
-"""Project menu (name, New, Load Demo) and the Quick Try page."""
+"""The whole project (name, clear everything, load the demo) and the Quick Try page."""
 from __future__ import annotations
 
 from flask import Blueprint, request

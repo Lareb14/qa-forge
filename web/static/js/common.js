@@ -1,7 +1,7 @@
 /* Shared JavaScript of every page:
    - api():   talk to the Flask backend (JSON in, JSON out)
    - UI.*:    small helpers that build HTML (tables, badges, messages ...)
-   - top bar: light / dark mode and the Project menu */
+   - top bar: light / dark mode; buttons that load the demo or clear everything */
 
 // ---------------------------------------------------------------- helpers
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -245,47 +245,26 @@ function setupTheme() {
   paint();
 }
 
-function setupProjectMenu() {
-  const menu = $("#project-popover");
-  const messages = $("#project-messages");
-  $("#project-button").addEventListener("click", (event) => {
-    event.stopPropagation();
-    menu.hidden = !menu.hidden;
-  });
-  document.addEventListener("click", (event) => {
-    if (!menu.hidden && !menu.contains(event.target)) menu.hidden = true;
-  });
-
-  /** Run New / Load Demo and reload the page so every part shows the new project. */
-  async function replaceProject(question, request) {
+/** Buttons that replace the whole project: data-project="demo" (load the demo project)
+    or "new" (clear everything). data-go is the page to open afterwards. */
+function setupProjectButtons() {
+  $$("[data-project]").forEach((button) => button.addEventListener("click", async () => {
+    const demo = button.dataset.project === "demo";
+    const messages = $("#project-messages");
     const info = await api("GET", "/api/project");
-    if (info.has_data && !(await UI.confirm(messages, question))) return;
-    const answer = await request();
-    if (!UI.showErrors(messages, answer)) return;
-    toastAfterReload(answer.message);
-    window.location.reload();
-  }
-
-  // Save button or the Enter key: keep the typed project name.
-  $("#project-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const answer = await api("POST", "/api/project/name", { name: $("#project-name").value });
-    if (!UI.showErrors(messages, answer)) return;
-    $("#project-label").textContent = answer.name;
-    menu.hidden = true;
-    UI.toast(answer.message);
-  });
-  $("#project-new").addEventListener("click", () => replaceProject(
-    "Start a new project? Unsaved changes will be lost.",
-    () => api("POST", "/api/project/new")));
-  $("#project-demo").addEventListener("click", () => replaceProject(
-    "Load the demo project? It replaces the current project.",
-    () => api("POST", "/api/project/demo")));
+    const question = demo ? "Load the demo project? It replaces everything you have now."
+      : "Clear everything? All requirements, test cases and results will be removed.";
+    if (info.has_data && messages && !(await UI.confirm(messages, question))) return;
+    const answer = await api("POST", demo ? "/api/project/demo" : "/api/project/new");
+    if (!answer.ok) { UI.toast(answer.errors[0], "error"); return; }
+    toastAfterReload(demo ? answer.message : "Everything cleared");
+    if (button.dataset.go) window.location.href = button.dataset.go; else window.location.reload();
+  }));
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   setupTheme();
-  setupProjectMenu();
+  setupProjectButtons();
   setupTabs();
   const waiting = sessionStorage.getItem("qa-forge-toast");
   if (waiting) {
