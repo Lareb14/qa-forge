@@ -1,4 +1,4 @@
-# `server.py` (145 lines)
+# `server.py` (147 lines)
 
 QA Forge web server (Flask).
 
@@ -37,6 +37,8 @@ PAGES = {
     "requirements": ("/requirements", "requirements.html", "Requirements",
                      "Add the rules you want to test: with a form, in plain English or as a "
                      "decision table.", "edit_note", 1),
+    "quick_try": ("/quick-try", "quick_try.html", "Quick Try",
+                  "Type one rule and see its summary and test cases straight away.", "bolt", 0),
     "analysis": ("/analysis", "analysis.html", "Analysis",
                  "See the edge values, groups and rules behind every requirement, each with a "
                  "plain reason.", "analytics", 2),
@@ -57,7 +59,7 @@ PAGES = {
 # Top bar links: (label, address, pages that light the link up)
 NAV = (
     ("Home", "/", ("home",)),
-    ("Test Generator", "/requirements", ("requirements", "analysis", "test_cases")),
+    ("Test Generator", "/requirements", ("requirements", "analysis", "test_cases", "quick_try")),
     ("Gap Checker", "/gap-checker", ("gap_checker",)),
     ("Website Checker", "/website-checker", ("website_checker",)),
     ("Export", "/export", ("export",)),

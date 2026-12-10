@@ -26,7 +26,7 @@ def post(client, url, body=None):
     return client.post(url, json=body or {}).get_json()
 
 
-@pytest.mark.parametrize("address", ["/", "/requirements", "/analysis", "/test-cases",
+@pytest.mark.parametrize("address", ["/", "/quick-try", "/requirements", "/analysis", "/test-cases",
                                      "/gap-checker", "/website-checker", "/export", "/help"])
 def test_every_page_opens(client, address):
     response = client.get(address)

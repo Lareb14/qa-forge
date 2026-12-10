@@ -10,7 +10,7 @@ page first**, tick the result, and then fill in the ratings at the end.
 
 | # | Task | Expected result | Done? (Yes / No) | Time taken | Comments |
 |---|---|---|---|---|---|
-| 1 | On the Home page, type `Marks: 0 to 100` in **See it in action** and generate test cases. | Summary lines and edge values -1, 0, 1, 99, 100, 101 with reasons. | | | |
+| 1 | On the Quick Try page (Home → Try a quick rule), type `Marks: 0 to 100` and generate test cases. | Summary lines and edge values -1, 0, 1, 99, 100, 101 with reasons. | | | |
 | 2 | Open the **Project** menu, click **Load Demo** and find out how many test cases it has. | 57 test cases. | | | |
 | 3 | On Requirements, add a rule in plain English: "Username must be 5 to 12 characters". | A new requirement card appears. | | | |
 | 4 | On Analysis, open the Age requirement and name the two invalid edge values. | 17 and 61, shown in red on the number line. | | | |

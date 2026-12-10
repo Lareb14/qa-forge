@@ -1,12 +1,12 @@
-# `web/templates/home.html` (82 lines)
+# `web/templates/home.html` (58 lines)
 
-Home page: hero, the live demo box, three facts and the feature cards.
+Home page: hero, three facts, the project numbers and the feature cards.
 
 ## Code
 
 ```html
 {% extends "base.html" %}
-<!-- Home page: hero, the live demo box, three facts and the feature cards. -->
+<!-- Home page: hero, three facts, the project numbers and the feature cards. -->
 {% block content %}
 
 <!-- Hero: centred headline with the two main buttons -->
@@ -17,29 +17,9 @@ Home page: hero, the live demo box, three facts and the feature cards.
     Then check your own tests and your website.</p>
   <div class="hero-buttons">
     <a class="btn primary big" href="/requirements">Start New Project</a>
-    <a class="btn big" href="#try">See how it works</a>
+    <a class="btn big" href="/quick-try">Try a quick rule</a>
   </div>
 </section>
-
-<!-- Live demo: one rule in, test cases out -->
-<div class="showcase reveal" id="try">
-  <div class="showcase-bar"><i></i><i></i><i></i><span>Try it: type a rule and press Generate</span></div>
-  <div class="showcase-body">
-    <form class="try-row" id="try-form">
-      <input type="text" id="try-text" value="Age: 18 to 60" aria-label="Rule"
-             placeholder="For example: Age: 18 to 60">
-      <button class="btn primary" type="submit">Generate</button>
-    </form>
-    <div class="try-examples">
-      <span class="atg-try-label">Try an example</span>
-      {% for example in ["Age: 18 to 60", "Password must be 8 to 16 characters",
-                         "CGPA: 0.00 to 4.00", "Email must be a valid email"] %}
-      <button class="btn chip" type="button" data-example="{{ example }}">{{ example }}</button>
-      {% endfor %}
-    </div>
-    <div id="try-result" style="margin-top:22px"></div>
-  </div>
-</div>
 
 <!-- Three short facts -->
 <div class="facts reveal">
@@ -81,9 +61,5 @@ Home page: hero, the live demo box, three facts and the feature cards.
   </a>
   {% endfor %}
 </div>
-{% endblock %}
-
-{% block scripts %}
-<script src="{{ url_for('static', filename='js/home.js') }}"></script>
 {% endblock %}
 ```

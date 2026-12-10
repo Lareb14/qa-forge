@@ -258,7 +258,7 @@ function setupProjectMenu() {
 /** Soft light that follows the mouse over a card (CSS reads --mx and --my). */
 function setupSpotlight() {
   document.addEventListener("pointermove", (event) => {
-    const card = event.target.closest(".box, .atg-card, .showcase");
+    const card = event.target.closest(".box, .atg-card");
     if (!card) return;
     const edge = card.getBoundingClientRect();
     card.style.setProperty("--mx", `${event.clientX - edge.left}px`);

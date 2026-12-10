@@ -1,5 +1,5 @@
 /* QA Forge premium effects: glowing background, glass cards, glowing buttons,
-   the Home page hero and demo box, and the scroll-in animation.
+   the Home page hero, and the scroll-in animation.
    Loaded after theme.css and app.css, so these rules win. */
 
 :root {
@@ -92,25 +92,8 @@ html[data-theme="light"] .atg-hero h1 span.hl {
 .hero-buttons { display:flex; justify-content:center; flex-wrap:wrap; gap:16px;
   animation:atg-rise .7s .24s ease both; }
 
-/* ---- Home: live demo box with a glowing frame ---- */
-.showcase { position:relative; max-width:1040px; margin:0 auto; border-radius:24px;
-  background:var(--glass); border:1px solid var(--line2);
-  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
-  box-shadow:var(--glass-shadow), 0 60px 140px -50px rgba(var(--accent-rgb),.75); }
-.showcase::before { content:""; position:absolute; inset:-1px; border-radius:inherit; padding:1px;
-  pointer-events:none; background:linear-gradient(135deg, rgba(96,165,250,.9), rgba(167,139,250,.15) 40%,
-    rgba(167,139,250,.1) 60%, rgba(240,171,252,.7));
-  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor; mask-composite:exclude; }
-.showcase-bar { display:flex; align-items:center; gap:8px; padding:16px 24px;
-  border-bottom:1px solid var(--line); font-size:13.5px; color:var(--muted); }
-.showcase-bar i { width:11px; height:11px; border-radius:50%; background:var(--line2); }
-.showcase-bar span { margin-left:10px; }
-.showcase-body { padding:32px 36px 36px; text-align:left; }
-.showcase .atg-card { background:transparent; box-shadow:none; }
-
 /* ---- Home: three facts ---- */
-.facts { display:grid; grid-template-columns:repeat(3,1fr); max-width:1040px; margin:72px auto 0;
+.facts { display:grid; grid-template-columns:repeat(3,1fr); max-width:1040px; margin:16px auto 0;
   border:1px solid var(--line); border-radius:20px; background:var(--glass); }
 .facts div { padding:34px 24px; text-align:center; border-left:1px solid var(--line); }
 .facts div:first-child { border-left:0; }
@@ -129,7 +112,6 @@ html[data-theme="light"] .atg-hero h1 span.hl {
   .hero { padding:56px 0 40px; }
   .atg-hero h1 { font-size:42px; }
   .atg-hero p { font-size:17px; }
-  .showcase-body { padding:22px 18px; }
   .facts { grid-template-columns:1fr; }
   .facts div { border-left:0; border-top:1px solid var(--line); }
   .facts div:first-child { border-top:0; }

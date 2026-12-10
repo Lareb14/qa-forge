@@ -1,11 +1,11 @@
-# `web/static/js/home.js` (46 lines)
+# `web/static/js/quick_try.js` (44 lines)
 
-Home page: the live demo box.
+Quick Try page: one rule in, summary and test cases out.
 
 ## Code
 
 ```javascript
-/* Home page: the live demo box. */
+/* Quick Try page: one rule in, summary and test cases out. */
 
 const tryText = $("#try-text");
 const tryResult = $("#try-result");
@@ -23,8 +23,9 @@ async function showTestCases() {
     + `<p class="atg-caption">${result.count} test cases, each with its expected result and reason:</p>`
     + UI.table(result.table, { wide: ["Reason"] })));
   tryResult.innerHTML = UI.errors(answer.warnings) + parts.join("")
-    + '<div class="row" style="margin-top:14px">'
-    + '<button class="btn" id="try-add" type="button">Add to my project</button></div>';
+    + '<div class="row" style="margin-top:20px">'
+    + '<button class="btn primary" id="try-add" type="button">Add to my project</button>'
+    + '<a class="btn" href="/requirements">Go to Requirements</a></div>';
 }
 
 $("#try-form").addEventListener("submit", (event) => {
@@ -47,7 +48,4 @@ tryResult.addEventListener("click", async (event) => {
   if (answer.ok) UI.toast(answer.message);
   else UI.toast(answer.errors[0], "error");
 });
-
-// Show the result of the first example straight away, so the demo box is never empty.
-showTestCases();
 ```

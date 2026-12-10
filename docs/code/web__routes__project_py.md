@@ -1,6 +1,6 @@
 # `web/routes/project.py` (109 lines)
 
-Project menu (name, New, Load Demo) and the Home page 'See it in action' box.
+Project menu (name, New, Load Demo) and the Quick Try page.
 
 | Name | Kind | What it does |
 |---|---|---|
@@ -16,7 +16,7 @@ Project menu (name, New, Load Demo) and the Home page 'See it in action' box.
 ## Code
 
 ```python
-"""Project menu (name, New, Load Demo) and the Home page 'See it in action' box."""
+"""Project menu (name, New, Load Demo) and the Quick Try page."""
 from __future__ import annotations
 
 from flask import Blueprint, request
@@ -65,7 +65,7 @@ def load_demo():
     return store.ok(message="Demo project loaded")
 
 
-# ------------------------------------------------------------------ Home: "See it in action"
+# ------------------------------------------------------------------ Quick Try page
 def _read_rules(text: str):
     """Parse the typed rules. Returns (fields, sentences, errors)."""
     errors = validate_english_text(text)

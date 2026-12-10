@@ -80,7 +80,7 @@ The main workflow has 5 steps, shown as a stepper at the top of each workflow pa
 `① Requirements → ② Analysis → ③ Test Cases → ④ Gap Check → ⑤ Export`
 
 **Quick start:** open the **Project** menu (top right) and click **Load Demo** (Student Registration System),
-or type a rule in **See it in action** and click Generate.
+or click **Try a quick rule** on the Home page, type a rule and click Generate.
 
 1. **Requirements** – add rules in one of three ways: the **Form Builder** (title, field, type,
    limits), **Plain English** (type one rule per line, click *Understand Requirements*, fix the
@@ -286,7 +286,7 @@ The full outputs are in `docs/evidence/` (`pytest_output.txt`, `pylint_output.tx
 
 | ID | Scenario | Steps | Expected |
 |---|---|---|---|
-| ST-01 | Home quick try | Home → See it in action → Generate with "Age: 18 to 60" | Summary lines and 12 test cases with reasons |
+| ST-01 | Quick try | Home → Try a quick rule → Generate with "Age: 18 to 60" | Summary lines and 12 test cases with reasons |
 | ST-02 | Add integer requirement | Form: Age, Integer, 18, 60 → Add | REQ card appears, toast shown |
 | ST-03 | Min > Max error | Form: Min 60, Max 18 → Add | V6 message, nothing added |
 | ST-04 | Parse English + short form | Try example → Understand → Confirm | 5 requirements added |
@@ -343,7 +343,7 @@ autotestgen/
 │   ├── view.py                 # Status texts and table helpers
 │   ├── texts.py                # Help texts (Markdown)
 │   ├── routes/                 # BACKEND API (Flask), one file per page
-│   │   ├── project.py          # Project menu + Home "See it in action"
+│   │   ├── project.py          # Project menu + Quick Try page
 │   │   ├── requirements.py
 │   │   ├── analysis.py
 │   │   ├── test_cases.py
@@ -395,9 +395,9 @@ Where the specification was silent, the simplest behaviour that fits the rest wa
   "Website Issues". The check can be turned off under Options.
 - **Look and name (user request).** The app is shown as **QA Forge** (the project-file id stays
   `AutoTestGen` so older saved projects still open). The UI departs from the look described in
-  spec Section 12: a deep navy and orange "forge" theme (built from a reference landing page the user supplied)
-  with off-white text, one orange-red accent, flat dark cards, a heavy display font, monospace
-  labels, pill buttons and gentle motion (rise-in, button sheen, moving word strip on Home), a
+  spec Section 12: a dark slate theme with a blue to violet accent,
+  glass cards on a softly glowing background, large headings, pill buttons and gentle motion
+  (rise-in, button sheen, parts that fade in on scroll; see `web/static/css/effects.css`), a
   dark / light mode switch (round button at the right of the top bar; every CSS colour is a
   variable in `web/static/css/theme.css`), a
   navigation bar at the top instead of a sidebar (project actions are in the Project
