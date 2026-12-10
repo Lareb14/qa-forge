@@ -146,8 +146,8 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
   border-color:rgba(248,113,113,.4); }
 .alert.success { color:var(--ok-text); background:rgba(52,211,153,.10);
   border-color:rgba(52,211,153,.4); }
-.alert.warning { color:var(--warn-text); background:rgba(251,191,36,.10);
-  border-color:rgba(251,191,36,.4); }
+.alert.warning { color:var(--warn-text); background:rgba(251,146,60,.10);
+  border-color:rgba(251,146,60,.4); }
 .alert.info { color:var(--ink2); background:rgba(var(--tint),.05);
   border-color:rgba(var(--tint),.16); }
 .toasts { position:fixed; right:22px; bottom:22px; z-index:100; display:flex;
@@ -161,7 +161,7 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
   border-top-color:var(--accent); animation:atg-orbit .8s linear infinite; flex:none; }
 .busy { display:flex; align-items:center; gap:10px; color:var(--muted); padding:10px 0; }
 .confirm { padding:12px 16px; border-radius:14px; margin:8px 0; color:var(--warn-text);
-  background:rgba(251,191,36,.10); border:1px solid rgba(251,191,36,.4); }
+  background:rgba(251,146,60,.10); border:1px solid rgba(251,146,60,.4); }
 .confirm .row { margin-top:10px; }
 
 /* ---- Data tables ---- */
@@ -177,7 +177,7 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
   font-size:13px; }
 .cell.valid { background:rgba(34,197,94,.16); color:var(--ok-text); }
 .cell.invalid { background:rgba(239,68,68,.16); color:var(--bad-text); }
-.cell.warn { background:rgba(245,158,11,.16); color:var(--warn-text); }
+.cell.warn { background:rgba(251,146,60,.16); color:var(--warn-text); }
 .cell.muted { background:rgba(128,128,128,.14); color:var(--muted); }
 .atg-table td input, .atg-table td select { min-height:36px; padding:5px 9px; font-size:14px; }
 .atg-table.data td.wide { min-width:160px; white-space:normal; }

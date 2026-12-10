@@ -1,67 +1,67 @@
-/* QA Forge theme (graphite with an emerald accent): colours, cards, badges, hero graphic and animations.
+/* QA Forge theme (black with a gold accent): colours, cards, badges, hero graphic and animations.
    Dark mode is the default; <html data-theme="light"> switches to light mode. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=block');
 
 :root {
-  --heading:#F2F5F3;
-  --bg:#08090A;
-  --bar:rgba(8,9,10,.76);
-  --card:#111314;
-  --card2:#0D0F10;
-  --line:rgba(214,226,220,.10);
-  --line2:rgba(214,226,220,.18);
-  --ink:#F2F5F3;
-  --on-ink:#08090A;
-  --ink2:#CBD3CF;
-  --muted:#8B9590;
-  --faint:#646D69;
-  --tint:214,226,220;
-  --shadow:rgba(0,0,0,.7);
-  --accent:#34D399;
-  --accent-rgb:52,211,153;
-  --accent-text:#6EE7B7;
-  --accent-soft:#A7F3D0;
-  --accent-deep:#10B981;
-  --accent-light:#A3E635;
-  --on-accent:#04130D;
-  --accent-grad:linear-gradient(135deg,#10B981 0%,#34D399 55%,#A3E635 100%);
+  --heading:#F7F3E8;
+  --bg:#070605;
+  --bar:rgba(7,6,5,.78);
+  --card:#12100C;
+  --card2:#0D0B08;
+  --line:rgba(236,220,180,.10);
+  --line2:rgba(236,220,180,.19);
+  --ink:#F7F3E8;
+  --on-ink:#070605;
+  --ink2:#D8D0BD;
+  --muted:#9A917D;
+  --faint:#6F6858;
+  --tint:236,220,180;
+  --shadow:rgba(0,0,0,.75);
+  --accent:#E3B341;
+  --accent-rgb:227,179,65;
+  --accent-text:#F2CD6B;
+  --accent-soft:#F8E2A0;
+  --accent-deep:#C9962A;
+  --accent-light:#F6DC8C;
+  --on-accent:#1A1203;
+  --accent-grad:linear-gradient(135deg,#B8862B 0%,#E3B341 50%,#F6DC8C 100%);
   --ok:#4ADE80;
   --ok-text:#86EFAC;
   --bad:#F87171;
   --bad-text:#FCA5A5;
-  --warn:#FBBF24;
-  --warn-text:#FCD34D;
+  --warn:#FB923C;
+  --warn-text:#FDBA74;
 }
 html[data-theme="light"] {
-  --heading:#0F1512;
-  --bg:#F6F8F7;
+  --heading:#17130A;
+  --bg:#FAF8F2;
   --bar:rgba(255,255,255,.9);
   --card:#FFFFFF;
-  --card2:#F6F8F7;
-  --line:#E3E8E5;
-  --line2:#D2DAD6;
-  --ink:#0F1512;
+  --card2:#FAF8F2;
+  --line:#EAE4D5;
+  --line2:#DCD3BE;
+  --ink:#17130A;
   --on-ink:#FFFFFF;
-  --ink2:#2A332F;
-  --muted:#5F6B66;
-  --faint:#929C97;
-  --tint:30,60,48;
-  --shadow:rgba(15,40,30,.14);
-  --accent:#059669;
-  --accent-rgb:5,150,105;
-  --accent-text:#047857;
-  --accent-soft:#065F46;
-  --accent-deep:#059669;
-  --accent-light:#65A30D;
+  --ink2:#3A3323;
+  --muted:#6F6753;
+  --faint:#A0977F;
+  --tint:70,55,20;
+  --shadow:rgba(50,38,10,.14);
+  --accent:#B07D12;
+  --accent-rgb:176,125,18;
+  --accent-text:#8A610B;
+  --accent-soft:#6E4D08;
+  --accent-deep:#B07D12;
+  --accent-light:#D4A82F;
   --on-accent:#FFFFFF;
-  --accent-grad:linear-gradient(135deg,#047857 0%,#059669 55%,#10B981 100%);
+  --accent-grad:linear-gradient(135deg,#8A610B 0%,#B07D12 55%,#D4A82F 100%);
   --ok:#16A34A;
   --ok-text:#166534;
   --bad:#DC2626;
   --bad-text:#991B1B;
-  --warn:#D97706;
-  --warn-text:#92400E;
+  --warn:#EA580C;
+  --warn-text:#9A3412;
 }
 
 html, body {
@@ -200,7 +200,7 @@ a.atg-step:hover { color:var(--ink); }
   background:rgba(52,211,153,.10); }
 .atg-badge.atg-invalid { color:var(--bad-text); border-color:rgba(248,113,113,.4);
   background:rgba(248,113,113,.10); }
-.atg-badge.atg-warn { color:var(--warn-text); border-color:rgba(251,191,36,.4);
+.atg-badge.atg-warn { color:var(--warn-text); border-color:rgba(251,146,60,.4);
   background:rgba(var(--accent-rgb),.10); }
 .atg-badge.atg-muted { color:var(--muted); }
 .atg-badge.atg-primary { color:var(--accent-text); border-color:rgba(var(--accent-rgb),.4);
@@ -213,7 +213,7 @@ a.atg-step:hover { color:var(--ink); }
   border-color:rgba(52,211,153,.4); }
 .atg-chip.invalid { background:rgba(248,113,113,.12); color:var(--bad-text);
   border-color:rgba(248,113,113,.4); }
-.atg-chip.warn { background:rgba(251,191,36,.12); color:var(--warn-text);
+.atg-chip.warn { background:rgba(251,146,60,.12); color:var(--warn-text);
   border-color:rgba(var(--accent-rgb),.4); }
 .atg-chip.muted { color:var(--muted); }
 .atg-pill { font-family:'JetBrains Mono',Consolas,monospace; font-size:13px;

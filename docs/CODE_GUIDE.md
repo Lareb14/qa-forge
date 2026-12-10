@@ -675,7 +675,7 @@ Home page only: "How it works" steps, the feature grid with small moving samples
 
 ### `web/static/css/theme.css` (362 lines)
 
-QA Forge theme (graphite with an emerald accent): colours, cards, badges, hero graphic and animations.
+QA Forge theme (black with a gold accent): colours, cards, badges, hero graphic and animations.
 
 ## Frontend: JavaScript (web/static/js/)
 
