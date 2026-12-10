@@ -1,12 +1,12 @@
-# `web/static/css/effects.css` (260 lines)
+# `web/static/css/effects.css` (273 lines)
 
-QA Forge premium effects: glowing background, glass cards, glowing buttons, the Home page hero, and the animations (page open, table rows, the 3D scene on Home, cards that lean in 3D), and the scroll-in animation.
+QA Forge premium effects: glowing background, glass cards, glowing buttons, the Home page hero, and the animations (page open, table rows, the 3D scene on Home, 3D cards on every page), and the scroll-in animation.
 
 ## Code
 
 ```css
 /* QA Forge premium effects: glowing background, glass cards, glowing buttons,
-   the Home page hero, and the animations (page open, table rows, the 3D scene on Home, cards that lean in 3D), and the scroll-in animation.
+   the Home page hero, and the animations (page open, table rows, the 3D scene on Home, 3D cards on every page), and the scroll-in animation.
    Loaded after theme.css and app.css, so these rules win. */
 
 :root {
@@ -51,8 +51,7 @@ body::after { content:""; position:fixed; inset:0; z-index:0; pointer-events:non
     rgba(var(--accent-rgb),.13), rgba(0,0,0,0) 62%); }
 .box:hover::before, .atg-card:hover::before { opacity:1; }
 .box > *, .atg-card > * { position:relative; }
-.atg-grid .atg-card:hover { transform:translateY(-6px);
-  box-shadow:var(--glass-shadow), 0 30px 70px -36px rgba(var(--accent-rgb),.75); }
+.atg-card:hover { box-shadow:var(--glass-shadow), 0 34px 70px -38px rgba(var(--accent-rgb),.8); }
 
 /* ---- Top bar ---- */
 .topbar { -webkit-backdrop-filter:blur(22px) saturate(160%); backdrop-filter:blur(22px) saturate(160%); }
@@ -220,21 +219,35 @@ section:not([hidden]):not(.hero) { animation:atg-rise .35s ease both; }
 @keyframes atg-breathe { from { transform:scale(.9); opacity:.65; } to { transform:scale(1.08); opacity:1; } }
 @keyframes floater-in { from { opacity:0; scale:.8; } to { opacity:1; scale:1; } }
 
-/* ---- Cards lean in 3D towards the mouse (effects.js sets --rx and --ry) ---- */
-.bento, .atg-metrics, .steps { perspective:1400px; }
-.bento-card, .atg-grid.atg-metrics .atg-metric, .atg-grid.atg-metrics .atg-metric:hover {
-  transform:rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style:preserve-3d;
-  -webkit-backdrop-filter:none; backdrop-filter:none;
-  /* the rise-in animation must let go of 'transform' when it ends, or the card cannot lean */
-  animation-fill-mode:backwards;
-  transition:transform .25s ease, box-shadow .3s ease, border-color .3s ease; }
-.bento-card:hover { box-shadow:var(--glass-shadow), 0 40px 80px -40px rgba(var(--accent-rgb),.8); }
-/* on hover the text and the sample lift off the card surface */
-.bento-card > *, .atg-metric > * { transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+/* ---- Every card is a 3D object ----
+   It flips in when it appears, and leans towards the mouse while the mouse is on it
+   (effects.js sets --rx and --ry; --lift raises it a little on hover). */
+.atg-card, .atg-grid .atg-card, .atg-grid .atg-card:hover, .box.req-card, .box.req-card:hover {
+  transform:perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translateY(var(--lift, 0px));
+  transform-style:preserve-3d; -webkit-backdrop-filter:none; backdrop-filter:none;
+  /* "backwards": the flip-in lets go of 'transform' when it ends, so the card can lean */
+  animation:card-flip .7s cubic-bezier(.2,.8,.2,1) backwards;
+  transition:transform .25s ease, box-shadow .3s ease, border-color .3s ease, background-color .35s ease; }
+.atg-card:hover, .box.req-card:hover { --lift:-4px; }
+.req-card:nth-child(2) { animation-delay:.06s; }
+.req-card:nth-child(3) { animation-delay:.12s; }
+.req-card:nth-child(n+4) { animation-delay:.18s; }
+@keyframes card-flip {
+  from { opacity:0; transform:perspective(1100px) rotateX(-28deg) translateY(34px) scale(.96); }
+  to { opacity:1; transform:perspective(1100px) rotateX(0deg) translateY(0) scale(1); } }
+.atg-grid .atg-card:nth-child(5) { animation-delay:.24s; }
+.atg-grid .atg-card:nth-child(n+6) { animation-delay:.3s; }
+.bento-card:nth-child(2) { animation-delay:.08s; }
+.bento-card:nth-child(3) { animation-delay:.16s; }
+.bento-card:nth-child(4) { animation-delay:.24s; }
+/* on hover the parts of a card lift off its surface */
+.atg-card > * { transition:transform .35s cubic-bezier(.2,.8,.2,1); }
 .bento-card:hover > h3, .bento-card:hover > p, .bento-card:hover > .open { transform:translateZ(22px); }
 .bento-card:hover > .sample { transform:translateZ(36px); }
 .atg-metric:hover > .tile { transform:translateZ(34px); }
 .atg-metric:hover > .body { transform:translateZ(20px); }
+.atg-card:hover > .atg-card-title { transform:translateZ(18px); }
 .step .num { transform-style:preserve-3d; }
 .step:hover .num { transform:translateY(-8px) rotateY(360deg); transition-duration:.8s; }
 

@@ -1,4 +1,4 @@
-# `web/static/js/effects.js` (92 lines)
+# `web/static/js/effects.js` (89 lines)
 
 Small visual effects used on every page.
 
@@ -8,15 +8,31 @@ Small visual effects used on every page.
 /* Small visual effects used on every page. None of them changes data:
    if this file is removed the app still works, it only looks plainer. */
 
-/** Soft light that follows the mouse over a card (CSS reads --mx and --my). */
-function setupSpotlight() {
+/** Cards react to the mouse: a soft light follows it (--mx, --my) and the card leans
+    towards it in 3D (--rx, --ry). One listener on the page covers every card, also the
+    ones a page script draws later. Wide cards lean less so their text stays easy to read. */
+function setupCards() {
+  let leaning = null;
+  const straighten = (card) => {
+    card.style.setProperty("--rx", "0deg");
+    card.style.setProperty("--ry", "0deg");
+  };
   document.addEventListener("pointermove", (event) => {
     const card = event.target.closest(".box, .atg-card");
+    if (leaning && leaning !== card) { straighten(leaning); leaning = null; }
     if (!card) return;
     const edge = card.getBoundingClientRect();
     card.style.setProperty("--mx", `${event.clientX - edge.left}px`);
     card.style.setProperty("--my", `${event.clientY - edge.top}px`);
+    if (!card.matches(".atg-card, .req-card")) return;   // forms (.box) stay flat
+    const x = (event.clientX - edge.left) / edge.width - 0.5;
+    const y = (event.clientY - edge.top) / edge.height - 0.5;
+    const most = edge.width > 900 ? 2.5 : edge.width > 600 ? 5 : 10;
+    card.style.setProperty("--ry", `${x * most}deg`);
+    card.style.setProperty("--rx", `${-y * most}deg`);
+    leaning = card;
   });
+  document.addEventListener("pointerleave", () => { if (leaning) straighten(leaning); });
 }
 
 /** Fade parts with class "reveal" in when they scroll into view. */
@@ -50,24 +66,6 @@ function countUp(root) {
   });
 }
 
-/** Cards lean in 3D towards the mouse (CSS reads --rx and --ry). Wide cards lean less. */
-function setupTilt() {
-  $$(".bento-card, .atg-metric").forEach((card) => {
-    card.addEventListener("pointermove", (event) => {
-      const edge = card.getBoundingClientRect();
-      const x = (event.clientX - edge.left) / edge.width - 0.5;
-      const y = (event.clientY - edge.top) / edge.height - 0.5;
-      const most = edge.width > 600 ? 6 : 11;
-      card.style.setProperty("--ry", `${x * most}deg`);
-      card.style.setProperty("--rx", `${-y * most}deg`);
-    });
-    card.addEventListener("pointerleave", () => {
-      card.style.setProperty("--ry", "0deg");
-      card.style.setProperty("--rx", "0deg");
-    });
-  });
-}
-
 /** Thin line at the very top that grows as the page is scrolled. */
 function setupScrollLine() {
   const line = $("#scroll-line");
@@ -90,9 +88,8 @@ function setupHeroDrift() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  setupSpotlight();
+  setupCards();
   setupReveal();
-  setupTilt();
   setupScrollLine();
   setupHeroDrift();
 });
