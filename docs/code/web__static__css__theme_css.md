@@ -1,70 +1,70 @@
 # `web/static/css/theme.css` (362 lines)
 
-QA Forge theme (black with a purple accent): colours, cards, badges, hero graphic and animations.
+QA Forge theme (Neon Grid: black with a neon lime accent): colours, cards, badges, hero graphic and animations.
 
 ## Code
 
 ```css
-/* QA Forge theme (black with a purple accent): colours, cards, badges, hero graphic and animations.
+/* QA Forge theme (Neon Grid: black with a neon lime accent): colours, cards, badges, hero graphic and animations.
    Dark mode is the default; <html data-theme="light"> switches to light mode. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=block');
 
 :root {
-  --heading:#F5F2FA;
-  --bg:#07060A;
-  --bar:rgba(7,6,10,.78);
-  --card:#110F16;
-  --card2:#0C0B11;
-  --line:rgba(222,210,245,.10);
-  --line2:rgba(222,210,245,.19);
-  --ink:#F5F2FA;
-  --on-ink:#07060A;
-  --ink2:#D2CBDF;
-  --muted:#948CA6;
-  --faint:#6A637A;
-  --tint:222,210,245;
-  --shadow:rgba(0,0,0,.75);
-  --accent:#A855F7;
-  --accent-rgb:168,85,247;
-  --accent-text:#C9A2FB;
-  --accent-soft:#E2CCFE;
-  --accent-deep:#7C3AED;
-  --accent-light:#D8B4FE;
-  --on-accent:#FFFFFF;
-  --accent-grad:linear-gradient(135deg,#6D28D9 0%,#9333EA 50%,#C084FC 100%);
-  --ok:#4ADE80;
-  --ok-text:#86EFAC;
+  --heading:#F4F7F5;
+  --bg:#030304;
+  --bar:rgba(3,3,4,.8);
+  --card:#0B0D0C;
+  --card2:#070908;
+  --line:rgba(205,225,200,.10);
+  --line2:rgba(205,225,200,.20);
+  --ink:#F4F7F5;
+  --on-ink:#030304;
+  --ink2:#C9CFCB;
+  --muted:#8A928D;
+  --faint:#626A65;
+  --tint:205,225,200;
+  --shadow:rgba(0,0,0,.8);
+  --accent:#C6FF4D;
+  --accent-rgb:198,255,77;
+  --accent-text:#C6FF4D;
+  --accent-soft:#E0FF9C;
+  --accent-deep:#A6E22E;
+  --accent-light:#E0FF9C;
+  --on-accent:#0A0F02;
+  --accent-grad:linear-gradient(135deg,#B6F23C 0%,#C6FF4D 55%,#DFFF8A 100%);
+  --ok:#34D399;
+  --ok-text:#6EE7B7;
   --bad:#F87171;
   --bad-text:#FCA5A5;
   --warn:#FB923C;
   --warn-text:#FDBA74;
 }
 html[data-theme="light"] {
-  --heading:#140F1F;
-  --bg:#F8F6FC;
-  --bar:rgba(255,255,255,.9);
+  --heading:#0D100B;
+  --bg:#F6F8F2;
+  --bar:rgba(255,255,255,.92);
   --card:#FFFFFF;
-  --card2:#F8F6FC;
-  --line:#E7E2F0;
-  --line2:#D6CEE6;
-  --ink:#140F1F;
+  --card2:#F6F8F2;
+  --line:#E2E7DA;
+  --line2:#CFD7C4;
+  --ink:#0D100B;
   --on-ink:#FFFFFF;
-  --ink2:#2F2940;
-  --muted:#655D78;
-  --faint:#9990AB;
-  --tint:60,40,110;
-  --shadow:rgba(40,20,90,.14);
-  --accent:#7C3AED;
-  --accent-rgb:124,58,237;
-  --accent-text:#6D28D9;
-  --accent-soft:#5B21B6;
-  --accent-deep:#7C3AED;
-  --accent-light:#A855F7;
+  --ink2:#2C3326;
+  --muted:#626B59;
+  --faint:#949C8A;
+  --tint:40,60,20;
+  --shadow:rgba(30,50,10,.14);
+  --accent:#4D7C0F;
+  --accent-rgb:77,124,15;
+  --accent-text:#3F6212;
+  --accent-soft:#365314;
+  --accent-deep:#4D7C0F;
+  --accent-light:#65A30D;
   --on-accent:#FFFFFF;
-  --accent-grad:linear-gradient(135deg,#6D28D9 0%,#7C3AED 55%,#A855F7 100%);
-  --ok:#16A34A;
-  --ok-text:#166534;
+  --accent-grad:linear-gradient(135deg,#3F6212 0%,#4D7C0F 55%,#65A30D 100%);
+  --ok:#059669;
+  --ok-text:#065F46;
   --bad:#DC2626;
   --bad-text:#991B1B;
   --warn:#EA580C;
@@ -109,11 +109,11 @@ textarea, .atg-mono { font-family:'JetBrains Mono',Consolas,monospace !important
   box-shadow:0 1px 0 rgba(var(--tint),.04) inset, 0 28px 54px -26px rgba(var(--accent-rgb),.55); }
 .atg-logo { display:flex; align-items:center; gap:11px; padding:0 6px 0 2px; }
 .atg-logo .mark { flex:none; width:38px; height:38px; border-radius:12px; display:flex;
-  align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif;
+  align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif;
   font-size:16px; font-weight:700; color:var(--on-accent); letter-spacing:-.04em;
   background:var(--accent-grad);
   box-shadow:0 10px 24px -8px rgba(var(--accent-rgb),.35); }
-.atg-logo .name { font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; font-weight:700;
+.atg-logo .name { font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:700;
   color:var(--ink); line-height:1.1; white-space:nowrap; }
 .atg-logo .tag { display:none; }
 .atg-hero { background:none; padding:0; }
@@ -159,7 +159,7 @@ textarea, .atg-mono { font-family:'JetBrains Mono',Consolas,monospace !important
   background:linear-gradient(135deg, rgba(var(--accent-rgb),.30), rgba(var(--accent-rgb),.12));
   border:1px solid rgba(var(--accent-rgb),.45); box-shadow:0 14px 30px -14px rgba(var(--accent-rgb),.35); }
 .atg-feature .tile .atg-ico { font-size:27px; vertical-align:middle; }
-.atg-feature .atg-card-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; }
+.atg-feature .atg-card-title { font-family:'Space Grotesk',sans-serif; font-size:18px; }
 .atg-feature .atg-caption { font-size:14.5px; line-height:1.55; }
 .atg-num { display:inline-flex; align-items:center; justify-content:center; width:28px;
   height:28px; border-radius:50%; background:rgba(var(--accent-rgb),.2); color:var(--accent-text);
@@ -191,7 +191,7 @@ a.atg-step:hover { color:var(--ink); }
 .atg-metric .tile .atg-ico { font-size:28px; vertical-align:middle; }
 .atg-metric .body { min-width:0; }
 .atg-metric .label { font-size:13.5px; font-weight:500; color:var(--muted); }
-.atg-metric .value { font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:36px;
+.atg-metric .value { font-family:'Space Grotesk','Inter',sans-serif; font-size:36px;
   font-weight:700; color:var(--ink); line-height:1.15; letter-spacing:-.02em; white-space:nowrap;
   overflow:hidden; text-overflow:ellipsis; }
 .atg-metric .sub { font-size:12.5px; color:var(--muted); }
@@ -251,7 +251,7 @@ a.atg-step:hover { color:var(--ink); }
   background:linear-gradient(135deg, rgba(var(--accent-rgb),.30), rgba(var(--accent-rgb),.10));
   border:1px solid rgba(var(--accent-rgb),.45); box-shadow:0 24px 50px -20px rgba(var(--accent-rgb),.9); }
 .atg-empty .icon .atg-ico { font-size:42px; vertical-align:middle; }
-.atg-empty .title { font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; font-weight:600;
+.atg-empty .title { font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:600;
   color:var(--ink); }
 .atg-empty .text { font-size:16px; color:var(--muted); margin-top:6px; }
 .atg-summary { font-size:15.5px; line-height:2.2; }
@@ -313,7 +313,7 @@ a.atg-step:hover { color:var(--ink); }
 .atg-feature:hover::after { left:140%; }
 .atg-try-head { display:flex; align-items:baseline; justify-content:space-between; gap:16px;
   flex-wrap:wrap; margin-bottom:4px; }
-.atg-try-head .atg-card-title { font-family:'Plus Jakarta Sans','Inter',sans-serif;
+.atg-try-head .atg-card-title { font-family:'Space Grotesk','Inter',sans-serif;
   font-size:20px; font-weight:700; margin:0; letter-spacing:-.02em; }
 .atg-try-label { font-family:'JetBrains Mono',Consolas,monospace; font-size:11px;
   text-transform:uppercase; letter-spacing:.1em; color:var(--faint); white-space:nowrap; }

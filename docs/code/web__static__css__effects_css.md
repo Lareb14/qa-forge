@@ -1,4 +1,4 @@
-# `web/static/css/effects.css` (273 lines)
+# `web/static/css/effects.css` (340 lines)
 
 QA Forge premium effects: glowing background, glass cards, glowing buttons, the Home page hero, and the animations (page open, table rows, the 3D scene on Home, 3D cards on every page), and the scroll-in animation.
 
@@ -10,20 +10,22 @@ QA Forge premium effects: glowing background, glass cards, glowing buttons, the 
    Loaded after theme.css and app.css, so these rules win. */
 
 :root {
-  --glass:linear-gradient(180deg, rgba(222,210,245,.065), rgba(222,210,245,.02));
-  --glass-shadow:0 1px 0 rgba(240,230,255,.06) inset, 0 40px 80px -48px rgba(0,0,0,.9);
-  --glow-1:rgba(147,51,234,.26);
-  --glow-2:rgba(109,40,217,.20);
-  --glow-3:rgba(192,132,252,.10);
-  --dots:rgba(222,210,245,.09);
+  --glass:linear-gradient(180deg, #0C0F0D, #090B0A);
+  --glass-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 40px 80px -48px rgba(0,0,0,.9);
+  --glow-1:rgba(198,255,77,.10);
+  --glow-2:rgba(198,255,77,.05);
+  --glow-3:rgba(0,0,0,0);
+  --dots:rgba(205,225,200,.08);
+  --grid:rgba(198,255,77,.34);
 }
 html[data-theme="light"] {
   --glass:linear-gradient(180deg, #FFFFFF, #FFFFFF);
-  --glass-shadow:0 1px 2px rgba(40,20,90,.05), 0 30px 60px -40px rgba(70,30,150,.26);
-  --glow-1:rgba(147,51,234,.16);
-  --glow-2:rgba(124,58,237,.12);
-  --glow-3:rgba(192,132,252,.14);
-  --dots:rgba(60,40,110,.09);
+  --glass-shadow:0 1px 2px rgba(30,50,10,.05), 0 30px 60px -40px rgba(50,80,10,.26);
+  --glow-1:rgba(132,204,22,.16);
+  --glow-2:rgba(132,204,22,.10);
+  --glow-3:rgba(0,0,0,0);
+  --dots:rgba(40,60,20,.09);
+  --grid:rgba(77,124,15,.30);
 }
 
 /* ---- Background: three soft lights that drift slowly, and a fading dot pattern ---- */
@@ -89,10 +91,10 @@ body::after { content:""; position:fixed; inset:0; z-index:0; pointer-events:non
   box-shadow:0 0 12px rgba(var(--accent-rgb),1); }
 .atg-hero h1 { font-size:62px; line-height:1.06; letter-spacing:-.035em;
   animation:atg-rise .7s .08s ease both; }
-.atg-hero h1 span.hl { background:linear-gradient(100deg, #A855F7, #E2CCFE, #8B5CF6, #A855F7);
+.atg-hero h1 span.hl { background:linear-gradient(100deg, #C6FF4D, #E6FFA3, #A6E22E, #C6FF4D);
   background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent; }
 html[data-theme="light"] .atg-hero h1 span.hl {
-  background-image:linear-gradient(100deg, #6D28D9, #A855F7, #7C3AED, #6D28D9); }
+  background-image:linear-gradient(100deg, #3F6212, #65A30D, #4D7C0F, #3F6212); }
 .atg-hero p { max-width:540px; margin:26px 0 38px; font-size:19px;
   animation:atg-rise .7s .16s ease both; }
 .hero-buttons { display:flex; flex-wrap:wrap; gap:16px;
@@ -103,7 +105,7 @@ html[data-theme="light"] .atg-hero h1 span.hl {
   border:1px solid var(--line); border-radius:20px; background:var(--glass); }
 .facts div { padding:34px 24px; text-align:center; border-left:1px solid var(--line); }
 .facts div:first-child { border-left:0; }
-.facts b { display:block; font-family:'Plus Jakarta Sans',sans-serif; font-size:34px; font-weight:800;
+.facts b { display:block; font-family:'Space Grotesk',sans-serif; font-size:34px; font-weight:800;
   letter-spacing:-.03em; background:var(--accent-grad); -webkit-background-clip:text;
   background-clip:text; color:transparent; }
 .facts span { display:block; margin-top:6px; font-size:15px; color:var(--muted); }
@@ -190,8 +192,8 @@ section:not([hidden]):not(.hero) { animation:atg-rise .35s ease both; }
 .cube { position:absolute; left:50%; top:50%; width:136px; height:136px; margin:-68px 0 0 -68px;
   transform-style:preserve-3d; animation:cube-turn 16s linear infinite; }
 .cube b { position:absolute; inset:0; display:grid; place-items:center; border-radius:18px;
-  font-family:'Plus Jakarta Sans',sans-serif; font-size:30px; font-weight:800; color:#fff;
-  letter-spacing:-.02em; background:linear-gradient(135deg, #6D28D9, #9333EA 50%, #C084FC);
+  font-family:'Space Grotesk',sans-serif; font-size:30px; font-weight:700; color:#0A0F02;
+  letter-spacing:-.02em; background:linear-gradient(135deg, #A6E22E, #C6FF4D 55%, #E6FFA3);
   -webkit-backface-visibility:hidden; backface-visibility:hidden;
   border:1px solid rgba(255,255,255,.45);
   box-shadow:inset 0 0 30px rgba(255,255,255,.22), 0 0 40px rgba(var(--accent-rgb),.55); }
@@ -277,4 +279,69 @@ section:not([hidden]):not(.hero) { animation:atg-rise .35s ease both; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity:1; transform:none; }
 }
+
+
+/* ============================ Neon Grid look ============================
+   Sharper corners, neon edges, a wire globe around the cube and a moving
+   3D grid floor under the Home hero. These rules come last, so they win. */
+h1, h2, h3, .atg-section-title, .atg-card-title, .atg-logo .name { font-family:'Space Grotesk',sans-serif; }
+.btn, .btn.small { border-radius:10px; font-family:'Space Grotesk',sans-serif; letter-spacing:.01em; }
+.btn.round { border-radius:50%; }
+.btn.primary { box-shadow:0 0 0 1px rgba(var(--accent-rgb),.55), 0 0 34px -6px rgba(var(--accent-rgb),.65); }
+.btn.primary:hover { box-shadow:0 0 0 1px rgba(var(--accent-rgb),.9), 0 0 46px -4px rgba(var(--accent-rgb),.9); }
+.box, .atg-card, .atg-stepper, .atg-table-wrap, details.fold, .tabs, .download-bar, .atg-banner,
+.facts, .how > div, .guide-tip, .snippet, .group { border-radius:14px; }
+.tab { border-radius:9px; }
+input, select, textarea { border-radius:10px !important; }
+.atg-badge, .atg-chip, .atg-pill, .atg-table .cell, .guide-nav a { border-radius:7px; }
+.atg-logo .mark, .atg-page-icon, .mode-btn, .how b, .guide-num { border-radius:10px; }
+.atg-card:hover, .box.req-card:hover { border-color:rgba(var(--accent-rgb),.55);
+  box-shadow:var(--glass-shadow), 0 0 0 1px rgba(var(--accent-rgb),.18), 0 0 44px -14px rgba(var(--accent-rgb),.55); }
+.nav a.on { background:transparent; color:var(--accent-text); }
+html:not([data-theme="light"]) .atg-hero h1 span.hl { filter:drop-shadow(0 0 26px rgba(198,255,77,.42)); }
+.atg-hero .eyebrow { border-radius:0; border:1px solid var(--accent); background:transparent;
+  color:var(--accent-text); font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:13px;
+  letter-spacing:.09em; text-transform:uppercase; }
+.atg-hero .eyebrow::before { display:none; }
+.atg-hero .eyebrow i { border-radius:0; }
+
+/* Home only: the 3D grid floor that runs towards the viewer */
+.hero { position:relative; }
+/* .grid-floor is exactly as wide as the window and cuts off the tilted plane inside it */
+.grid-floor { position:absolute; z-index:-1; left:calc(50% - 50vw); width:100vw; bottom:-150px;
+  height:520px; overflow:hidden; pointer-events:none; }
+.grid-floor::before { content:""; position:absolute; left:-60%; right:-60%; bottom:-40px; height:560px;
+  transform:perspective(520px) rotateX(64deg);
+  background-image:linear-gradient(var(--grid) 1.5px, rgba(0,0,0,0) 1.5px),
+    linear-gradient(90deg, var(--grid) 1.5px, rgba(0,0,0,0) 1.5px);
+  background-size:64px 64px; animation:grid-run 2.6s linear infinite;
+  -webkit-mask-image:linear-gradient(to top, #000 8%, rgba(0,0,0,0) 82%);
+  mask-image:linear-gradient(to top, #000 8%, rgba(0,0,0,0) 82%); }
+@keyframes grid-run { to { background-position:0 64px, 0 0; } }
+
+/* the wire globe turns one way, the cube inside it the other way */
+.globe { position:absolute; left:50%; top:50%; width:330px; height:330px; margin:-165px 0 0 -165px;
+  transform-style:preserve-3d; animation:globe-turn 18s linear infinite; }
+.globe > span { position:absolute; inset:0; border-radius:50%; border:1.5px solid rgba(var(--accent-rgb),.7);
+  box-shadow:0 0 18px rgba(var(--accent-rgb),.3); }
+.globe > span:nth-child(1) { transform:rotateY(0deg); }
+.globe > span:nth-child(2) { transform:rotateY(30deg); }
+.globe > span:nth-child(3) { transform:rotateY(60deg); }
+.globe > span:nth-child(4) { transform:rotateY(90deg); }
+.globe > span:nth-child(5) { transform:rotateY(120deg); }
+.globe > span:nth-child(6) { transform:rotateY(150deg); }
+.globe > span:nth-child(7) { transform:rotateX(90deg); }
+.globe > span:nth-child(8) { transform:rotateX(90deg) translateZ(110px) scale(.74); }
+.globe > span:nth-child(9) { transform:rotateX(90deg) translateZ(-110px) scale(.74); }
+@keyframes globe-turn { from { transform:rotateX(-14deg) rotateY(0deg); }
+  to { transform:rotateX(-14deg) rotateY(360deg); } }
+.core { position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d;
+  transform:scale3d(.62,.62,.62); }
+.core .cube { animation-direction:reverse; animation-duration:11s; }
+.scene3d .tag { border-radius:0; border-color:var(--accent); background:var(--bg);
+  font-family:'Space Grotesk',sans-serif; color:var(--accent-text); letter-spacing:.04em; }
+.scene3d .tag .atg-ico { color:var(--accent-text); }
+.scene3d .t1 { top:4%; left:-6%; }
+.scene3d .t2 { top:58%; right:-12%; }
+.scene3d .t3 { bottom:0; left:0; --z:150px; }
 ```

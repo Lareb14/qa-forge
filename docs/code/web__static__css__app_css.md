@@ -18,7 +18,7 @@ body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:no
 .wrap { position:relative; z-index:1; max-width:1240px; margin:0 auto; padding:0 40px 96px; }
 a { color:var(--accent-text); }
 p { margin:0 0 10px; }
-h1, h2, h3, h4 { font-family:'Plus Jakarta Sans','Inter',sans-serif; }
+h1, h2, h3, h4 { font-family:'Space Grotesk','Inter',sans-serif; }
 [hidden] { display:none !important; }
 
 /* ---- Top bar ---- */
@@ -41,11 +41,11 @@ h1, h2, h3, h4 { font-family:'Plus Jakarta Sans','Inter',sans-serif; }
 .mode-btn:hover .atg-ico { animation:atg-spin .6s cubic-bezier(.2,.8,.2,1); }
 
 /* ---- Headings ---- */
-.atg-page-title { font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:40px;
+.atg-page-title { font-family:'Space Grotesk','Inter',sans-serif; font-size:40px;
   font-weight:800; color:var(--heading); margin:0; line-height:1.15; letter-spacing:-.025em; }
 .atg-page-subtitle { font-size:17px; color:var(--muted); margin:8px 0 0; }
 .atg-section-title { display:flex; align-items:center; gap:12px; color:var(--heading);
-  font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:24px; font-weight:700;
+  font-family:'Space Grotesk','Inter',sans-serif; font-size:24px; font-weight:700;
   letter-spacing:-.02em; margin:64px 0 22px; }
 .atg-card-title { font-size:17.5px; font-weight:600; color:var(--heading); margin:0 0 10px; }
 .atg-caption { font-size:14.5px; color:var(--muted); line-height:1.6; }
@@ -206,7 +206,7 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
 /* ---- Home ---- */
 .hero { display:grid; grid-template-columns:1.4fr 1fr; gap:56px; align-items:center;
   padding:96px 0 72px; }
-.atg-hero h1 { font-family:'Plus Jakarta Sans','Inter',sans-serif; font-weight:800;
+.atg-hero h1 { font-family:'Space Grotesk','Inter',sans-serif; font-weight:800;
   font-size:58px; line-height:1.08; letter-spacing:-.03em; color:var(--heading); margin:0; }
 .atg-hero h1 span.hl { white-space:nowrap; }
 .atg-hero h1 span.hl { background:linear-gradient(100deg,var(--accent-deep),var(--accent-light),
@@ -249,7 +249,7 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
 .donut svg { width:100%; height:auto; display:block; transform:rotate(-90deg); }
 .donut .mid { position:absolute; inset:0; display:flex; flex-direction:column;
   align-items:center; justify-content:center; }
-.donut .mid b { font-family:'Plus Jakarta Sans',sans-serif; font-size:34px; font-weight:800;
+.donut .mid b { font-family:'Space Grotesk',sans-serif; font-size:34px; font-weight:800;
   color:var(--accent); line-height:1; }
 .donut .mid span { font-size:12.5px; color:var(--muted); margin-top:4px; }
 .legend { display:flex; justify-content:center; gap:18px; margin-top:12px; font-size:13.5px;

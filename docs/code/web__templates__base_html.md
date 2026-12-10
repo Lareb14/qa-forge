@@ -12,7 +12,7 @@ Shared frame of every page: top bar, page title and workflow bar.
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }} · QA Forge</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%239333EA%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2715%27 font-weight=%27700%27 font-family=%27Arial%27 text-anchor=%27middle%27 fill=%27%23FFFFFF%27%3EQA%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23C6FF4D%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2715%27 font-weight=%27700%27 font-family=%27Arial%27 text-anchor=%27middle%27 fill=%27%230A0F02%27%3EQA%3C/text%3E%3C/svg%3E">
   <!-- Use the saved colour mode before the page is drawn (no flash). -->
   <script>
     document.documentElement.dataset.theme = localStorage.getItem("qa-forge-theme") || "dark";
@@ -22,7 +22,7 @@ Shared frame of every page: top bar, page title and workflow bar.
   <link rel="stylesheet" href="{{ url_for('static', filename='css/effects.css') }}">
   {% block styles %}{% endblock %}
 </head>
-<body>
+<body class="page-{{ page }}">
 <div class="scroll-line" id="scroll-line" aria-hidden="true"></div>
   <!-- Top bar: logo, page links, Project menu, light / dark button -->
 <header class="topbar">
