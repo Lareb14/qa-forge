@@ -1,4 +1,4 @@
-# `web/templates/gap_checker.html` (64 lines)
+# `web/templates/gap_checker.html` (67 lines)
 
 Gap Checker page: paste or upload your own tests, choose what to compare with, and see the result.
 
@@ -45,6 +45,10 @@ Gap Checker page: paste or upload your own tests, choose what to compare with, a
     </details>
   </div>
 
+  <!-- What the tool understood from the pasted or uploaded test cases -->
+  <div id="gap-read-messages"></div>
+  <div id="gap-preview"></div>
+
   <!-- 2. What to compare with -->
   <div class="box">
     <p class="atg-card-title">2 · Compare with</p>
@@ -58,7 +62,6 @@ Gap Checker page: paste or upload your own tests, choose what to compare with, a
     <button class="btn primary big" type="button" id="gap-check">Check for Gaps</button>
   </div>
   <div id="gap-messages"></div>
-  <div id="gap-preview"></div>
   <div id="gap-result"></div>
 </div>
 

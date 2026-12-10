@@ -1,12 +1,12 @@
-# `web/static/css/effects.css` (124 lines)
+# `web/static/css/effects.css` (214 lines)
 
-QA Forge premium effects: glowing background, glass cards, glowing buttons, the Home page hero, and the scroll-in animation.
+QA Forge premium effects: glowing background, glass cards, glowing buttons, the Home page hero, and the animations (page open, table rows, floating chips), and the scroll-in animation.
 
 ## Code
 
 ```css
 /* QA Forge premium effects: glowing background, glass cards, glowing buttons,
-   the Home page hero, and the scroll-in animation.
+   the Home page hero, and the animations (page open, table rows, floating chips), and the scroll-in animation.
    Loaded after theme.css and app.css, so these rules win. */
 
 :root {
@@ -59,8 +59,7 @@ body::after { content:""; position:fixed; inset:0; z-index:0; pointer-events:non
 .atg-logo .mark { box-shadow:0 0 0 1px rgba(255,255,255,.14) inset, 0 10px 30px -8px rgba(var(--accent-rgb),.9); }
 .nav a { position:relative; }
 .nav a.on { background:transparent; color:var(--ink); }
-.nav a.on::after { content:""; position:absolute; left:16px; right:16px; bottom:-17px; height:2px;
-  border-radius:2px; background:var(--accent-grad); box-shadow:0 0 14px rgba(var(--accent-rgb),.9); }
+.nav a.on::after { box-shadow:0 0 14px rgba(var(--accent-rgb),.9); }
 
 /* ---- Buttons: pills with a glow and a light sweep ---- */
 .btn { border-radius:999px; position:relative; overflow:hidden; }
@@ -114,7 +113,98 @@ html[data-theme="light"] .atg-hero h1 span.hl {
   transition:opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
 .reveal.shown { opacity:1; transform:none; }
 
+/* ---- Page opens: the parts come in one after another ---- */
+main > :nth-child(2) { animation-delay:.07s; }
+main > :nth-child(3) { animation-delay:.14s; }
+main > :nth-child(4) { animation-delay:.21s; }
+main > :nth-child(5) { animation-delay:.28s; }
+main > :nth-child(n+6) { animation-delay:.35s; }
+section:not([hidden]):not(.hero) { animation:atg-rise .35s ease both; }
+
+/* ---- Table rows slide in one after another ---- */
+.atg-table tbody tr { animation:row-in .45s cubic-bezier(.2,.8,.2,1) both; }
+.atg-table tbody tr:nth-child(2) { animation-delay:.04s; }
+.atg-table tbody tr:nth-child(3) { animation-delay:.08s; }
+.atg-table tbody tr:nth-child(4) { animation-delay:.12s; }
+.atg-table tbody tr:nth-child(5) { animation-delay:.16s; }
+.atg-table tbody tr:nth-child(6) { animation-delay:.20s; }
+.atg-table tbody tr:nth-child(7) { animation-delay:.24s; }
+.atg-table tbody tr:nth-child(n+8) { animation-delay:.28s; }
+@keyframes row-in { from { opacity:0; transform:translateX(-14px); } to { opacity:1; transform:none; } }
+
+/* ---- Scroll line at the top of the window ---- */
+.scroll-line { position:fixed; left:0; top:0; z-index:60; width:100%; height:3px;
+  transform:scaleX(0); transform-origin:left; background:var(--accent-grad);
+  box-shadow:0 0 12px rgba(var(--accent-rgb),.9); }
+
+/* ---- Top bar links: a line grows under the link on hover ---- */
+.nav a::after { content:""; position:absolute; left:16px; right:16px; bottom:-17px; height:2px;
+  border-radius:2px; background:var(--accent-grad); transform:scaleX(0);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1); }
+.nav a:hover::after, .nav a.on::after { transform:scaleX(1); }
+.atg-logo .mark { transition:transform .5s cubic-bezier(.2,.8,.2,1); }
+.atg-logo:hover .mark { transform:rotate(-8deg) scale(1.08); }
+
+/* ---- Buttons press in when clicked ---- */
+.btn:active { transform:scale(.96); transition-duration:.08s; }
+
+/* ---- Home: headline comes into focus, a light runs round the small label ---- */
+.atg-hero h1 { animation:focus-in .9s .08s cubic-bezier(.2,.8,.2,1) both, atg-shine 6s linear infinite; }
+.atg-hero h1 span.hl { animation:atg-shine 6s linear infinite; }
+@keyframes focus-in { from { opacity:0; filter:blur(14px); transform:translateY(18px) scale(.97); }
+  to { opacity:1; filter:none; transform:none; } }
+@property --turn { syntax:"<angle>"; initial-value:0deg; inherits:false; }
+.atg-hero .eyebrow { position:relative; border-color:rgba(0,0,0,0); }
+.atg-hero .eyebrow::before { content:""; display:block; position:absolute; inset:0; width:auto;
+  height:auto; border-radius:inherit; padding:1px; box-shadow:none;
+  background:conic-gradient(from var(--turn), rgba(var(--accent-rgb),.15), #A78BFA, #60A5FA,
+    rgba(var(--accent-rgb),.15) 40%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude; animation:turn 4s linear infinite; }
+@keyframes turn { to { --turn:360deg; } }
+
+/* ---- Home: floating sample results (they drift, and move a little against the mouse) ---- */
+.hero { position:relative; }
+.floaters { position:absolute; inset:0; pointer-events:none; }
+.floater { position:absolute; display:inline-flex; align-items:center; gap:10px; padding:11px 16px;
+  border-radius:14px; background:var(--glass); border:1px solid var(--line2);
+  box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  font-size:14px; font-weight:600; color:var(--ink); white-space:nowrap;
+  translate:calc(var(--px, 0) * var(--depth, 20) * -1px) calc(var(--py, 0) * var(--depth, 20) * -1px);
+  transition:translate .5s cubic-bezier(.2,.8,.2,1);
+  animation:floater-in .9s cubic-bezier(.2,.8,.2,1) both, atg-float 5s ease-in-out infinite alternate; }
+.floater b { font-family:'JetBrains Mono',Consolas,monospace; font-weight:600; }
+.floater .atg-ico { color:var(--ok); font-size:19px; vertical-align:middle; }
+.floater .cell { padding:2px 10px; border-radius:999px; font-size:12.5px; }
+.f1 { left:1%; top:22%; --depth:34; animation-delay:.5s, -1s; }
+.f2 { left:6%; top:58%; --depth:18; animation-delay:.7s, -2.4s; }
+.f3 { left:0; top:82%; --depth:46; animation-delay:.9s, -3.6s; }
+.f4 { right:0; top:20%; --depth:40; animation-delay:.6s, -1.8s; }
+.f5 { right:7%; top:55%; --depth:22; animation-delay:.8s, -3s; }
+.f6 { right:1%; top:84%; --depth:50; animation-delay:1s, -4.2s; }
+@keyframes floater-in { from { opacity:0; scale:.7; } to { opacity:1; scale:1; } }
+.atg-hero > :not(.floaters) { position:relative; }
+
+/* ---- Home: feature cards lean towards the mouse (effects.js sets --rx and --ry) ---- */
+.feature-link { perspective:900px; }
+.atg-grid .atg-feature, .atg-grid .atg-feature:hover {
+  transform:rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition:transform .25s ease,
+    box-shadow .3s ease, border-color .3s ease, background .3s ease; }
+.atg-feature .tile { animation:atg-float 4s ease-in-out infinite alternate; }
+.feature-link:nth-child(2) .tile { animation-delay:-1s; }
+.feature-link:nth-child(3) .tile { animation-delay:-2s; }
+.feature-link:nth-child(4) .tile { animation-delay:-3s; }
+
+/* ---- Page icon: a soft ring pulses once the page is open ---- */
+.atg-page-icon { position:relative; }
+.atg-page-icon::after { content:""; position:absolute; inset:0; border-radius:inherit;
+  border:2px solid rgba(var(--accent-rgb),.6); animation:ring 2.6s ease-out infinite; }
+@keyframes ring { from { transform:scale(1); opacity:.7; } to { transform:scale(1.55); opacity:0; } }
+
 /* ---- Small screens ---- */
+@media (max-width: 1250px) {
+  .floaters { display:none; }
+}
 @media (max-width: 900px) {
   .hero { padding:56px 0 40px; }
   .atg-hero h1 { font-size:42px; }
@@ -123,7 +213,7 @@ html[data-theme="light"] .atg-hero h1 span.hl {
   .facts div { border-left:0; border-top:1px solid var(--line); }
   .facts div:first-child { border-top:0; }
   .atg-section-title { font-size:24px; margin:56px 0 20px; }
-  .nav a.on::after { bottom:-4px; }
+  .nav a::after { bottom:-4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity:1; transform:none; }

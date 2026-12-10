@@ -1,4 +1,4 @@
-# `web/templates/base.html` (86 lines)
+# `web/templates/base.html` (88 lines)
 
 Shared frame of every page: top bar, Project menu, page title and workflow bar.
 
@@ -22,6 +22,7 @@ Shared frame of every page: top bar, Project menu, page title and workflow bar.
   <link rel="stylesheet" href="{{ url_for('static', filename='css/effects.css') }}">
 </head>
 <body>
+<div class="scroll-line" id="scroll-line" aria-hidden="true"></div>
   <!-- Top bar: logo, page links, Project menu, light / dark button -->
 <header class="topbar">
   <div class="topbar-in">
@@ -87,6 +88,7 @@ Shared frame of every page: top bar, Project menu, page title and workflow bar.
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/effects.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

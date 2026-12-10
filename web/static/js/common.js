@@ -255,31 +255,8 @@ function setupProjectMenu() {
     () => api("POST", "/api/project/demo")));
 }
 
-/** Soft light that follows the mouse over a card (CSS reads --mx and --my). */
-function setupSpotlight() {
-  document.addEventListener("pointermove", (event) => {
-    const card = event.target.closest(".box, .atg-card");
-    if (!card) return;
-    const edge = card.getBoundingClientRect();
-    card.style.setProperty("--mx", `${event.clientX - edge.left}px`);
-    card.style.setProperty("--my", `${event.clientY - edge.top}px`);
-  });
-}
-
-/** Fade parts with class "reveal" in when they scroll into view. */
-function setupReveal() {
-  const watcher = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) { entry.target.classList.add("shown"); watcher.unobserve(entry.target); }
-    });
-  }, { threshold: 0.12 });
-  $$(".reveal").forEach((part) => watcher.observe(part));
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   setupTheme();
-  setupSpotlight();
-  setupReveal();
   setupProjectMenu();
   setupTabs();
   const waiting = sessionStorage.getItem("qa-forge-toast");

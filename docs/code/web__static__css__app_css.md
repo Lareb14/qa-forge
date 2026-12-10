@@ -1,4 +1,4 @@
-# `web/static/css/app.css` (311 lines)
+# `web/static/css/app.css` (313 lines)
 
 QA Forge layout and controls: page frame, top bar, buttons, forms, tabs, tables, messages and the small charts.
 
@@ -202,6 +202,8 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
 .atg-table td[contenteditable]:hover { box-shadow:inset 0 0 0 1px var(--line2); }
 .atg-table td[contenteditable]:focus { box-shadow:inset 0 0 0 2px var(--accent); }
 .url { word-break:break-all; }
+/* leave room for the fixed top bar when the page scrolls to a result */
+#gap-preview, #gap-result { scroll-margin-top:96px; }
 
 /* ---- Rendered Markdown (help texts) ---- */
 .md { font-size:15px; color:var(--ink2); line-height:1.65; }

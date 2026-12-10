@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/effects.css') }}">
 </head>
 <body>
+<div class="scroll-line" id="scroll-line" aria-hidden="true"></div>
   <!-- Top bar: logo, page links, Project menu, light / dark button -->
 <header class="topbar">
   <div class="topbar-in">
@@ -80,6 +81,7 @@
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/effects.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

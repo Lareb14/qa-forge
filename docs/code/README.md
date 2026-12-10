@@ -64,6 +64,7 @@ One Markdown file per code file: what it is for and its full code.
 
 - [web/static/js/analysis.js](web__static__js__analysis_js.md)
 - [web/static/js/common.js](web__static__js__common_js.md)
+- [web/static/js/effects.js](web__static__js__effects_js.md)
 - [web/static/js/export.js](web__static__js__export_js.md)
 - [web/static/js/gap_checker.js](web__static__js__gap_checker_js.md)
 - [web/static/js/quick_try.js](web__static__js__quick_try_js.md)
