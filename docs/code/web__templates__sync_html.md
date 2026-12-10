@@ -14,8 +14,8 @@ Shown for a moment when this server copy must get the project back from the brow
 <title>QA Forge</title>
 <link rel="icon" href="data:,">
 <style>
-  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#030304;
-    color:#8A928D; font:16px/1.5 system-ui, sans-serif; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#0A1428;
+    color:#8E9BB8; font:16px/1.5 system-ui, sans-serif; }
 </style>
 </head>
 <body>

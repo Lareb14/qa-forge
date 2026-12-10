@@ -11,10 +11,10 @@
 .steps { position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:28px; }
 .steps::before { content:""; position:absolute; left:16%; right:16%; top:38px; height:2px;
   background:linear-gradient(90deg, rgba(var(--accent-rgb),0), rgba(var(--accent-rgb),.8),
-    rgba(167,139,250,.8), rgba(var(--accent-rgb),0)); }
+    rgba(110,150,255,.8), rgba(var(--accent-rgb),0)); }
 .step { position:relative; text-align:center; padding:0 18px; }
 .step .num { position:relative; width:76px; height:76px; margin:0 auto 26px; border-radius:24px;
-  display:grid; place-items:center; font-family:'Space Grotesk',sans-serif; font-size:26px;
+  display:grid; place-items:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:26px;
   font-weight:800; color:var(--on-accent); background:var(--accent-grad);
   box-shadow:0 0 0 8px var(--bg), 0 20px 44px -12px rgba(var(--accent-rgb),.9);
   transition:transform .4s cubic-bezier(.2,.8,.2,1); }
@@ -61,7 +61,7 @@
   place-items:center; background:conic-gradient(var(--ok) calc(var(--fill) * 1%),
     rgba(var(--tint),.10) 0); animation:ring-fill 4.5s ease-in-out infinite alternate; }
 .mini-ring div { width:112px; height:112px; border-radius:50%; background:var(--card);
-  display:grid; place-items:center; font-family:'Space Grotesk',sans-serif; font-size:15px;
+  display:grid; place-items:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:15px;
   font-weight:700; color:var(--heading); }
 @keyframes ring-fill { from { --fill:22; } to { --fill:88; } }
 
@@ -112,7 +112,3 @@
   .bento-card { min-height:0; padding:24px; }
   .cta { margin-top:72px; padding:48px 20px; }
 }
-
-/* Neon Grid look on Home */
-.bento-card, .cta, .mini-sheet, .mini-rows > *, .sample { border-radius:14px; }
-.step .num { border-radius:12px; box-shadow:0 0 34px -6px rgba(var(--accent-rgb),.7); }
