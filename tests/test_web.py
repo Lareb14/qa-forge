@@ -240,3 +240,11 @@ def test_a_request_that_changes_nothing_keeps_the_revision(client):
     answer = post(client, "/api/requirements/describe", {"name": "Age", "type": "INTEGER"})
     assert "_state" not in answer
     assert client.get_cookie(store.REVISION_COOKIE).value == first
+
+
+def test_test_cases_page_gets_the_equivalence_groups_of_every_field(client):
+    post(client, "/api/project/demo")
+    groups = client.get("/api/test-cases").get_json()["groups"]
+    age = next(group for group in groups if "Age" in group["title"])
+    assert [item["range"] for item in age["valid"]] == ["18 ≤ Age ≤ 60"]
+    assert {"Age < 18", "Age > 60"} <= {item["range"] for item in age["invalid"]}

@@ -313,3 +313,18 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
   border:1px solid rgba(var(--tint),.09); font-family:'JetBrains Mono',Consolas,monospace;
   font-size:13px; color:var(--ink); white-space:pre-wrap; overflow-wrap:anywhere; }
 @media (max-width: 700px) { .issue-part { grid-template-columns:1fr; gap:2px; } }
+
+/* ---- Test Cases: equivalence groups of every field (valid / invalid) ---- */
+.group-row { display:grid; grid-template-columns:200px 240px 1fr; gap:18px 26px; padding:18px 0;
+  border-top:1px solid rgba(var(--tint),.08); align-items:start; }
+.group-field { display:flex; flex-direction:column; align-items:flex-start; gap:8px; font-size:15px; }
+.group-label { margin:0 0 8px; font-size:12.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+.group-label.valid { color:var(--ok-text); }
+.group-label.invalid { color:var(--bad-text); }
+.group-list { display:flex; flex-wrap:wrap; gap:8px; }
+.group { display:inline-flex; flex-direction:column; gap:2px; padding:9px 14px; border-radius:12px;
+  font-size:13.5px; line-height:1.4; border:1px solid; }
+.group span { font-family:'JetBrains Mono',Consolas,monospace; font-size:12.5px; color:var(--ink2); }
+.group.valid { border-color:rgba(52,211,153,.4); background:rgba(52,211,153,.09); }
+.group.invalid { border-color:rgba(248,113,113,.4); background:rgba(248,113,113,.08); }
+@media (max-width: 900px) { .group-row { grid-template-columns:1fr; } }

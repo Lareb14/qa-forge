@@ -5,11 +5,11 @@ from typing import Any
 
 from flask import Blueprint, request
 
-from core import bva
+from core import bva, ep
 from core.models import Expected, Priority, Project, Technique, TestCase, TestType
 from core.test_import import parse_expected
 from core.testcase_generator import (GenerationOptions, add_manual_test_case, apply_generation,
-                                     count_summary, format_test_data)
+                                     count_summary, field_type_chip, format_test_data)
 from core.validators import validate_can_generate
 from web import store, view
 
@@ -35,6 +35,24 @@ def _case_json(case: TestCase) -> dict[str, Any]:
     }
 
 
+def _ep_groups(project: Project) -> list[dict[str, Any]]:
+    """For every field: the group of values that is valid and the groups that are not."""
+    groups = []
+    for requirement in project.requirements:
+        if requirement.decision_table is not None:
+            continue
+        for spec in requirement.fields:
+            classes = ep.generate_ep(spec)
+            pick = lambda kind, found=classes: [  # pylint: disable=unnecessary-lambda-assignment
+                {"id": item.id, "name": item.name, "range": item.range_text}
+                for item in found if (item.kind == ep.KIND_VALID) == kind]
+            if classes:
+                groups.append({"title": f"{requirement.id} · {spec.name}",
+                               "chip": field_type_chip(spec),
+                               "valid": pick(True), "invalid": pick(False)})
+    return groups
+
+
 @bp.get("/test-cases")
 def list_cases():
     """Generation options, summary chips and every test case."""
@@ -49,6 +67,7 @@ def list_cases():
         chips=[[f"{label}: {count}", CHIP_KINDS.get(label, "")]
                for label, count in count_summary(project.test_cases).items()],
         types=[item.value for item in TestType], priorities=[item.value for item in Priority],
+        groups=_ep_groups(project),
         cases=[_case_json(case) for case in project.test_cases])
 
 
