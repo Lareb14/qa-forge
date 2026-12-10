@@ -1,4 +1,4 @@
-# `web/static/css/app.css` (307 lines)
+# `web/static/css/app.css` (311 lines)
 
 QA Forge layout and controls: page frame, top bar, buttons, forms, tabs, tables, messages and the small charts.
 
@@ -78,6 +78,10 @@ h1, h2, h3, h4 { font-family:'Plus Jakarta Sans','Inter',sans-serif; }
 .row.between { justify-content:space-between; }
 .next-row { display:flex; justify-content:flex-end; margin-top:40px; }
 .stack > * + * { margin-top:20px; }
+/* A select, a group of tick boxes and a button on one line, all lined up at the bottom */
+.option-row { display:flex; flex-wrap:wrap; align-items:flex-end; gap:24px 32px; }
+.option-row > .btn { margin-left:auto; }
+.checks { display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; min-height:48px; }
 
 /* ---- Buttons ---- */
 .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px;

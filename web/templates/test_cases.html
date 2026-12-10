@@ -5,12 +5,15 @@
 <!-- Generate -->
 <div class="box">
   <p class="atg-card-title">Generate test cases</p>
-  <div class="row between">
-    <div class="row">
-      <label class="field" style="min-width:230px"><span>BVA mode</span><select id="tc-mode"></select></label>
-      <label class="check"><input type="checkbox" id="tc-ep"> Include EP</label>
-      <label class="check"><input type="checkbox" id="tc-dedupe"> Remove duplicates</label>
-      <label class="check"><input type="checkbox" id="tc-simplified"> Simplified decision tables</label>
+  <!-- BVA mode on the left, the options in the middle, the button on the right -->
+  <div class="option-row">
+    <label class="field" style="width:230px"><span>BVA mode</span><select id="tc-mode"></select></label>
+    <div class="field"><span>Options</span>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="tc-ep"> Include EP</label>
+        <label class="check"><input type="checkbox" id="tc-dedupe"> Remove duplicates</label>
+        <label class="check"><input type="checkbox" id="tc-simplified"> Simplified decision tables</label>
+      </div>
     </div>
     <button class="btn primary" type="button" id="tc-generate">Generate Test Cases</button>
   </div>
