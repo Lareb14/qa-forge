@@ -1,4 +1,4 @@
-# `web/store.py` (147 lines)
+# `web/store.py` (155 lines)
 
 Keeps one project per browser (session) and small helpers for JSON answers.
 
@@ -8,7 +8,7 @@ Keeps one project per browser (session) and small helpers for JSON answers.
 | `_file_of` | function | Return the file that stores the project of one browser. |
 | `project_of` | function | Return the project of the browser ``sid`` (memory, then file, then a new one). |
 | `get_project` | function | Return the project of the current browser. |
-| `save_project` | function | Write the project to its file (called after every change). |
+| `save_project` | function | Write the project to its file and give it a new revision, if it really changed. |
 | `_write_file` | function | Write the project of ``sid`` to its file; without a disk it stays in memory. |
 | `revision` | function | Return the revision this server copy has of the project of ``sid`` ("" = none). |
 | `is_behind` | function | Is the project of this server copy older than revision ``newest`` of the browser? |
@@ -58,6 +58,7 @@ STEP_NAMES = ["Requirements", "Analysis", "Test Cases", "Gap Check", "Export"]
 _PROJECTS: dict[str, Project] = {}
 _EXTRAS: dict[str, dict[str, Any]] = {}
 _REVISIONS: dict[str, str] = {}
+_SAVED: dict[str, str] = {}   # the project text that was saved last, to notice real changes
 REVISION_COOKIE = "qf_rev"
 
 
@@ -82,6 +83,7 @@ def project_of(sid: str) -> Project:
             _PROJECTS[sid] = project_io.load(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             _PROJECTS[sid] = project_io.new_project()
+        _SAVED[sid] = project_io.save(_PROJECTS[sid])
     return _PROJECTS[sid]
 
 
@@ -91,10 +93,14 @@ def get_project() -> Project:
 
 
 def save_project(sid: str | None = None) -> None:
-    """Write the project to its file (called after every change)."""
+    """Write the project to its file and give it a new revision, if it really changed."""
     sid = sid or session_id()
     if sid not in _PROJECTS:
         return
+    text = project_io.save(_PROJECTS[sid])
+    if text == _SAVED.get(sid):
+        return
+    _SAVED[sid] = text
     _REVISIONS[sid] = str(time.time_ns())
     _write_file(sid)
 
@@ -136,6 +142,7 @@ def restore(sid: str, data: dict[str, Any]) -> bool:
     _PROJECTS[sid] = project
     _EXTRAS[sid] = {"exported": bool(data.get("exported"))}
     _REVISIONS[sid] = str(data.get("rev", ""))
+    _SAVED[sid] = project_io.save(project)
     _write_file(sid)
     return True
 
@@ -145,6 +152,7 @@ def set_project(project: Project) -> None:
     sid = session_id()
     _PROJECTS[sid] = project
     _EXTRAS[sid] = {}
+    _SAVED.pop(sid, None)
     save_project(sid)
 
 

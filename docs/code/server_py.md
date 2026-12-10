@@ -1,4 +1,4 @@
-# `server.py` (179 lines)
+# `server.py` (181 lines)
 
 QA Forge web server (Flask).
 
@@ -162,6 +162,8 @@ def create_app() -> Flask:
     def save_after_change(response):
         """Save after every change and give the browser its copy of the changed project."""
         is_api = request.path.startswith("/api/")
+        if not request.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "no-store"
         if g.get("behind") or request.path == SYNC_ADDRESS:
             return response
         if request.method != "GET" and is_api:

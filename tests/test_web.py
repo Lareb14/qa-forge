@@ -201,7 +201,7 @@ def test_project_survives_a_server_restart(client):
 # ---------------------------------------------------------------- several server copies
 def forget_everything(tmp_path):
     """Make this server look like a fresh copy that never saw the project."""
-    for memory in (store._PROJECTS, store._EXTRAS, store._REVISIONS):  # pylint: disable=protected-access
+    for memory in (store._PROJECTS, store._EXTRAS, store._REVISIONS, store._SAVED):  # pylint: disable=protected-access
         memory.clear()
     for file in (tmp_path / "sessions").glob("*.json"):
         file.unlink()
@@ -233,3 +233,10 @@ def test_a_fresh_server_copy_asks_for_the_project_and_gets_it_back(client, tmp_p
 
 def test_sync_rejects_an_unusable_copy(client):
     assert not post(client, "/api/project/sync", {"rev": "1", "project": "not a project"})["ok"]
+
+
+def test_a_request_that_changes_nothing_keeps_the_revision(client):
+    first = post(client, "/api/project/demo")["_state"]["rev"]
+    answer = post(client, "/api/requirements/describe", {"name": "Age", "type": "INTEGER"})
+    assert "_state" not in answer
+    assert client.get_cookie(store.REVISION_COOKIE).value == first

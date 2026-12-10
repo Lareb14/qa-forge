@@ -1,4 +1,4 @@
-# `web/static/js/common.js` (294 lines)
+# `web/static/js/common.js` (296 lines)
 
 Shared JavaScript of every page: - api(): talk to the Flask backend (JSON in, JSON out) - UI.*: small helpers that build HTML (tables, badges, messages ...) - top bar: light / dark mode and the Project menu.
 
@@ -31,7 +31,9 @@ async function apiFetch(url, options = {}) {
     if (response.status !== 409 || !response.headers.get("X-Need-Project")) return response;
     const newest = (document.cookie.match(/(?:^|; )qf_rev=([^;]*)/) || [])[1] || "";
     const saved = localStorage.getItem(STATE_KEY);
-    if (saved && saved.includes(`"rev": "${newest}"`) && turn < 11) {
+    let kept = null;
+    try { kept = JSON.parse(saved); } catch (error) { kept = null; }
+    if (kept && kept.rev === newest && turn < 11) {
       await fetch("/api/project/sync", { method: "POST",
         headers: { "Content-Type": "application/json" }, body: saved });
     } else {
