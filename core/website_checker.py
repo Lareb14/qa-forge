@@ -475,6 +475,32 @@ def verdict_for(problems: list[str], warnings: list[str]) -> Verdict:
     return Verdict.WARNING if warnings else Verdict.GOOD
 
 
+SNIPPET_LENGTH = 170
+
+
+def source_snippet(lines: list[str], line: int, hint: str = "") -> str:
+    """Return the HTML at ``line`` (counted from 1); a long line is cut around ``hint``."""
+    if not 0 < line <= len(lines):
+        return ""
+    text = " ".join(lines[line - 1].split())
+    if len(text) <= SNIPPET_LENGTH:
+        return text
+    start = max(text.find(hint) - 50, 0) if hint and hint in text else 0
+    piece = text[start:start + SNIPPET_LENGTH]
+    return ("… " if start else "") + piece + (" …" if start + SNIPPET_LENGTH < len(text) else "")
+
+
+def _add_snippets(check: WebsiteCheck, html: str) -> None:
+    """Give every link, image and issue the HTML it was found in."""
+    lines = html.splitlines()
+    for link in check.links:
+        link.snippet = source_snippet(lines, link.line, link.url.rstrip("/").rsplit("/", 1)[-1])
+    for image in check.images:
+        image.snippet = source_snippet(lines, image.line, image.src.rsplit("/", 1)[-1])
+    for issue in check.issues:
+        issue.snippet = source_snippet(lines, issue.line)
+
+
 def check_website(url: str, options: dict[str, Any] | None = None,
                   fetcher: Fetcher = default_fetcher,
                   progress: Progress | None = None) -> WebsiteCheck:
@@ -521,6 +547,7 @@ def check_website(url: str, options: dict[str, Any] | None = None,
             image.category = categorize(response.status_code, image.src,
                                         response.final_url or image.src)
     check.issues = page_audit.sort_issues(quality.issues + _resource_issues(resources, responses))
+    _add_snippets(check, html)
     check.problems, check.warnings = collect_findings(check)
     check.verdict = verdict_for(["x"] * total_problems(check), ["x"] * total_warnings(check))
     check.summary = build_summary(check) + quality_sentence(check)

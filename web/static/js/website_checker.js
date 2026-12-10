@@ -47,7 +47,7 @@ async function startCheck(useTestPage) {
   const answer = await api("POST", "/api/website/check", {
     url: $("#web-url").value, test_page: useTestPage, options: readOptions() });
   if (!UI.showErrors(messages, answer)) return;
-  if (useTestPage) $("#web-url").value = answer.url;
+  if (useTestPage) $("#web-url").value = "";
   setButtons(true);
   watchProgress(answer.info);
 }
@@ -82,10 +82,20 @@ async function watchProgress(info = "") {
 }
 
 // ---------------------------------------------------------------------- result
+/** One issue: what is wrong, exactly where it is on the page, and how to fix it. */
 function issueLine(item) {
-  return `<div class="atg-list-item">${UI.badge(item.badge, item.kind)}
-    ${item.target ? UI.pill(item.target) : ""} <span class="atg-caption">${esc(item.where)}</span><br>
-    ${esc(item.detail)}${item.fix ? `<br><span class="atg-caption">Fix: ${esc(item.fix)}</span>` : ""}</div>`;
+  const where = [];
+  if (item.target) where.push(`<span class="atg-pill">${esc(item.target)}</span>`);
+  if (item.text) where.push(esc(item.text));
+  if (item.line) where.push(`line ${item.line} of the page's HTML`);
+  const part = (label, html) => (html ? `<div class="issue-part"><span>${label}</span><div>${html}</div></div>` : "");
+  return `<div class="issue">
+    <div class="issue-head">${UI.badge(item.badge, item.kind)}<span class="atg-caption">${esc(item.area)}</span></div>
+    <p class="issue-what">${esc(item.detail)}</p>
+    ${part("Where", where.join(" · "))}
+    ${part("Element", item.snippet ? `<code class="snippet">${esc(item.snippet)}</code>` : "")}
+    ${part("How to fix", esc(item.fix))}
+  </div>`;
 }
 
 function issuesTab(issues) {

@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import threading
 from typing import Any
+from urllib.parse import urlsplit
 
 from flask import Blueprint, Response, request
 
@@ -35,6 +36,22 @@ def _short(url: str) -> str:
     return url if len(url) <= MAX_URL_SHOWN else url[:MAX_URL_SHOWN - 1] + "…"
 
 
+TEST_PAGE_NAME = "Built-in test page"
+
+
+def _shown(check: WebsiteCheck, text: str) -> str:
+    """Hide the local address of the built-in test page: show 'test-page/…' instead."""
+    if not check.is_test_page:
+        return text
+    parts = urlsplit(check.url)
+    return text.replace(f"{parts.scheme}://{parts.netloc}", "test-page")
+
+
+def shown_address(check: WebsiteCheck) -> str:
+    """The address of a check as the user should see it."""
+    return TEST_PAGE_NAME if check.is_test_page else check.url
+
+
 def _category_text(category, status_code, final_url, error) -> str:
     """Category description of the core without emoji."""
     return view.plain(website_checker.describe_category(category, status_code, final_url, error))
@@ -48,15 +65,16 @@ def _test_page_url() -> str:
         return _TEST_SERVER["server"].url
 
 
-def _run_job(sid: str, url: str, options: dict[str, Any]) -> None:
+def _run_job(sid: str, url: str, options: dict[str, Any], test_page: bool = False) -> None:
     """Background thread: run the check and store the result in the project."""
     job = _JOBS[sid]
 
     def report(done: int, total: int, current_url: str) -> None:
-        job.update(done=done, total=total, text=f"Checking link {done} of {total}: "
-                                                f"{_short(current_url)}")
+        shown = "" if test_page else f": {_short(current_url)}"
+        job.update(done=done, total=total, text=f"Checking link {done} of {total}{shown}")
     try:
         check = website_checker.check_website(url, options, progress=report)
+        check.is_test_page = test_page
         project = store.project_of(sid)
         project.add_website_check(check)
         store.save_project(sid)
@@ -75,7 +93,8 @@ def start_check():
     if _JOBS.get(sid, {}).get("state") == "running":
         return store.fail("A website check is already running. Please wait for it to finish.")
     info = ""
-    if data.get("test_page"):
+    test_page = bool(data.get("test_page"))
+    if test_page:
         try:
             url = _test_page_url()
         except Exception as error:  # pylint: disable=broad-exception-caught
@@ -88,12 +107,13 @@ def start_check():
     options = {**website_checker.DEFAULT_OPTIONS, "load_runs": DEFAULT_LOAD_RUNS,
                **(data.get("options") or {})}
     store.get_project()  # make sure the project of this browser is loaded
-    _JOBS[sid] = {"state": "running", "done": 0, "total": 0, "text": f"Opening {_short(url)} …"}
+    opening = "the built-in test page" if test_page else _short(url)
+    _JOBS[sid] = {"state": "running", "done": 0, "total": 0, "text": f"Opening {opening} …"}
     if os.environ.get("VERCEL"):
-        _run_job(sid, url, options)   # Vercel stops background work, so finish it right here
+        _run_job(sid, url, options, test_page)   # Vercel stops background work: finish it here
     else:
-        threading.Thread(target=_run_job, args=(sid, url, options), daemon=True).start()
-    return store.ok(url=url, info=info)
+        threading.Thread(target=_run_job, args=(sid, url, options, test_page), daemon=True).start()
+    return store.ok(url="" if test_page else url, info=info)
 
 
 @bp.get("/website/progress")
@@ -104,42 +124,67 @@ def progress():
 
 
 # ----------------------------------------------------------------------------------- result
-def _problem(kind: str, target: str, line: int, message: str, badge: str) -> dict[str, Any]:
-    """One row of the 'All issues' tab that belongs to a link or an image."""
-    return {"badge": kind, "kind": badge, "target": target, "where": f"line {line}",
-            "detail": message, "fix": ""}
+def _row(check: WebsiteCheck, **values: Any) -> dict[str, Any]:
+    """One row of the 'All issues' tab: what is wrong, where it is and how to fix it."""
+    row = {"badge": "", "kind": "", "area": "", "detail": "", "target": "", "text": "",
+           "line": 0, "snippet": "", "fix": ""}
+    row.update(values)
+    for key in ("detail", "target", "snippet"):
+        row[key] = _shown(check, str(row[key]))
+    return row
 
 
 def _issues(check: WebsiteCheck, severity: str, badge: str) -> list[dict[str, Any]]:
     """Page-quality issues of one severity."""
-    return [{"badge": issue.title, "kind": badge, "target": "",
-             "where": (f"line {issue.line} · " if issue.line else "") + issue.area,
-             "detail": issue.detail, "fix": issue.fix}
+    return [_row(check, badge=issue.title, kind=badge, area=issue.area, detail=issue.detail,
+                 line=issue.line, snippet=issue.snippet, fix=issue.fix)
             for issue in check.issues if issue.severity == severity]
+
+
+def _link_rows(check: WebsiteCheck) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Problems and warnings that belong to links."""
+    problems, warnings = [], []
+    for link in check.links:
+        row = {"area": "Links", "target": link.url, "line": link.line, "snippet": link.snippet,
+               "text": f"Link text: \u201c{link.text}\u201d" if link.text else "Link without text",
+               "detail": _category_text(link.category, link.status_code, link.final_url, link.error)}
+        if link.category in website_checker.PROBLEM_CATEGORIES:
+            problems.append(_row(check, badge="Broken link", kind="invalid", **row,
+                                 fix="Correct the address in href, or remove the link."))
+        elif link.category == LinkCategory.BLOCKED:
+            warnings.append(_row(check, badge="Blocked link", kind="warn", **row,
+                                 fix="Open the link in a browser to see if it really works."))
+    return problems, warnings
+
+
+def _image_rows(check: WebsiteCheck) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Problems and warnings that belong to images."""
+    problems, warnings = [], []
+    for image in check.images:
+        row = {"area": "Images", "target": image.src, "line": image.line, "snippet": image.snippet}
+        alt_text = website_checker.describe_alt(image.alt_status, image.line)
+        if image.category in website_checker.PROBLEM_CATEGORIES:
+            problems.append(_row(check, badge="Broken image", kind="invalid", **row,
+                                 detail="The image does not load: " + _category_text(
+                                     image.category, image.status_code, image.src, image.error),
+                                 fix="Upload the image file or correct the address in src."))
+        if image.alt_status == AltStatus.MISSING:
+            problems.append(_row(check, badge="Missing alt text", kind="invalid", **row,
+                                 detail=alt_text,
+                                 fix='Add alt="…" with a few words that describe the image.'))
+        elif image.alt_status == AltStatus.EMPTY:
+            warnings.append(_row(check, badge="Empty alt text", kind="warn", **row, detail=alt_text,
+                                 fix="Describe the image in alt, unless it is only decoration."))
+    return problems, warnings
 
 
 def _all_issues(check: WebsiteCheck) -> dict[str, Any]:
     """Problems, warnings and suggestions of the 'All issues' tab."""
-    bad = website_checker.PROBLEM_CATEGORIES
-    problems, warnings = [], []
-    for link in check.links:
-        text = _category_text(link.category, link.status_code, link.final_url, link.error)
-        if link.category in bad:
-            problems.append(_problem("Broken link", link.url, link.line, text, "invalid"))
-        elif link.category == LinkCategory.BLOCKED:
-            warnings.append(_problem("Blocked link", link.url, link.line, text, "warn"))
-    for image in check.images:
-        alt_text = website_checker.describe_alt(image.alt_status, image.line)
-        if image.category in bad:
-            problems.append(_problem("Broken image", image.src, image.line, _category_text(
-                image.category, image.status_code, image.src, image.error), "invalid"))
-        if image.alt_status == AltStatus.MISSING:
-            problems.append(_problem("Missing alt text", image.src, image.line, alt_text, "invalid"))
-        elif image.alt_status == AltStatus.EMPTY:
-            warnings.append(_problem("Empty alt text", image.src, image.line, alt_text, "warn"))
-    problems += _issues(check, page_audit.SEVERITY_PROBLEM, "invalid")
-    warnings += _issues(check, page_audit.SEVERITY_WARNING, "warn")
-    other = [text for text in check.warnings
+    link_problems, link_warnings = _link_rows(check)
+    image_problems, image_warnings = _image_rows(check)
+    problems = link_problems + image_problems + _issues(check, page_audit.SEVERITY_PROBLEM, "invalid")
+    warnings = link_warnings + image_warnings + _issues(check, page_audit.SEVERITY_WARNING, "warn")
+    other = [_shown(check, text) for text in check.warnings
              if not text.startswith(("Blocked", "Empty alt"))] + list(check.notes)
     return {"problems": problems, "problems_total": website_checker.total_problems(check),
             "warnings": warnings, "warnings_total": website_checker.total_warnings(check),
@@ -148,11 +193,12 @@ def _all_issues(check: WebsiteCheck) -> dict[str, Any]:
 
 def _links(check: WebsiteCheck) -> dict[str, Any]:
     """Links table; the browser filters it by category, search text and 'skipped'."""
-    rows = [{"url": link.url, "text": link.text, "line": link.line,
+    rows = [{"url": _shown(check, link.url), "text": link.text, "line": link.line,
              "external": "Yes" if link.is_external else "No",
              "status": "" if link.status_code is None else str(link.status_code),
              "category": view.status_text(link.category),
-             "detail": _category_text(link.category, link.status_code, link.final_url, link.error),
+             "detail": _shown(check, _category_text(link.category, link.status_code,
+                                                    link.final_url, link.error)),
              "ms": link.response_ms} for link in check.links]
     present = [view.status_text(category) for category in LinkCategory
                if any(link.category == category for link in check.links)]
@@ -161,9 +207,10 @@ def _links(check: WebsiteCheck) -> dict[str, Any]:
 
 def _images(check: WebsiteCheck) -> dict[str, Any]:
     """Images table and the notes about alt text."""
-    rows = [[image.src, "(no alt attribute)" if image.alt is None else image.alt,
+    rows = [[_shown(check, image.src), "(no alt attribute)" if image.alt is None else image.alt,
              view.status_text(image.alt_status), image.line,
-             _category_text(image.category, image.status_code, image.src, image.error)]
+             _shown(check, _category_text(image.category, image.status_code, image.src,
+                                          image.error))]
             for image in check.images]
     notes = [("Problem: " if image.alt_status == AltStatus.MISSING else "Notice: ")
              + website_checker.describe_alt(image.alt_status, image.line)
@@ -179,7 +226,7 @@ def check_json(check: WebsiteCheck) -> dict[str, Any]:
     warnings = website_checker.total_warnings(check)
     checked = sum(1 for link in check.links if link.category != LinkCategory.SKIPPED)
     return {
-        "caption": f"{check.url} · checked {check.checked_at.replace('T', ' ')}",
+        "caption": f"{shown_address(check)} · checked {check.checked_at.replace('T', ' ')}",
         "verdict": check.verdict.value, "banner": website_checker.BANNERS[check.verdict],
         "metrics": [
             {"label": "Problems", "value": problems, "icon": "error",
@@ -208,7 +255,7 @@ def website_page():
     project = store.get_project()
     checks = project.website_checks
     index = min(max(request.args.get("index", 0, type=int), 0), max(len(checks) - 1, 0))
-    history = [{"index": number, "verdict": view.badge(check.verdict), "url": _short(check.url),
+    history = [{"index": number, "verdict": view.badge(check.verdict), "url": _short(shown_address(check)),
                 "caption": f"{check.checked_at.replace('T', ' ')} · "
                            f"{website_checker.total_problems(check)} problems · avg load "
                            f"{check.timing.average_ms / 1000:.2f} s"}

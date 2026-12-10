@@ -6,6 +6,7 @@ from flask import Blueprint, Response, request
 from core import exporter_excel
 from core.validators import MSG_V23
 from web import store
+from web.routes import website
 
 bp = Blueprint("export", __name__, url_prefix="/api")
 
@@ -29,7 +30,7 @@ def export_page():
                  "caption": sheets if available.get(section) else missing}
                 for section, label, sheets, missing in SECTIONS]
     checks = [{"index": index,
-               "label": f"{'Latest · ' if index == 0 else ''}{check.url} · "
+               "label": f"{'Latest · ' if index == 0 else ''}{website.shown_address(check)} · "
                         f"{check.checked_at.replace('T', ' ')} · {check.verdict.value}"}
               for index, check in enumerate(project.website_checks)]
     return store.ok(sections=sections, checks=checks, any=any(available.values()),

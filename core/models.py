@@ -372,6 +372,7 @@ class LinkResult(Model):
     response_ms: int = 0
     error: str = ""
     occurrences: int = 1
+    snippet: str = ""   # the HTML of the link, so the user can find it on the page
 
 
 @dataclass
@@ -385,6 +386,7 @@ class ImageResult(Model):
     status_code: int | None = None
     category: LinkCategory = LinkCategory.SKIPPED
     error: str = ""
+    snippet: str = ""   # the HTML of the image
 
 
 @dataclass
@@ -410,6 +412,7 @@ class PageIssue(Model):
     detail: str = ""
     fix: str = ""
     line: int = 0
+    snippet: str = ""   # the HTML at that line
 
 
 @dataclass
@@ -430,6 +433,7 @@ class WebsiteCheck(Model):
     options: dict[str, Any] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    is_test_page: bool = False   # the built-in practice page (its address is not shown)
     issues: list[PageIssue] = field(default_factory=list)
 
 
