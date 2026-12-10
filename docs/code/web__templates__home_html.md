@@ -1,17 +1,18 @@
-# `web/templates/home.html` (90 lines)
+# `web/templates/home.html` (79 lines)
 
-Home page: hero, moving word strip, the 'See it in action' box and the feature cards.
+Home page: hero, the 'See it in action' box and the feature cards.
 
 ## Code
 
 ```html
 {% extends "base.html" %}
-<!-- Home page: hero, moving word strip, the 'See it in action' box and the feature cards. -->
+<!-- Home page: hero, the 'See it in action' box and the feature cards. -->
 {% block content %}
 
 <!-- Hero: headline on the left, animated graphic on the right -->
 <section class="hero">
   <div class="atg-hero">
+    <span class="eyebrow">Software testing made simple</span>
     <h1>Type a rule.<br><span class="hl">Get your test cases.</span></h1>
     <p>Type a rule and get edge values, groups and ready-to-use test cases, then check your own
       tests and your website.</p>
@@ -26,18 +27,6 @@ Home page: hero, moving word strip, the 'See it in action' box and the feature c
     <div class="tag t3"><span class="atg-ico">check_circle</span>Decision tables</div>
   </div>
 </section>
-
-<!-- Moving strip with the techniques -->
-{% set words = ["Boundary values", "Equivalence classes", "Decision tables", "Gap checker",
-                "Website checker", "Excel export"] %}
-<div class="atg-marquee" aria-hidden="true">
-  <div class="track">
-    {% for copy in range(2) %}{% for word in words %}
-    <span class="{{ 'ghost' if loop.index0 % 2 else 'solid' }}">{{ word }}</span>
-    {% if loop.index0 % 3 == 2 %}<span class="star">*</span>{% endif %}
-    {% endfor %}{% endfor %}
-  </div>
-</div>
 
 <!-- See it in action: one rule in, test cases out -->
 <p class="atg-section-title">See it in action</p>

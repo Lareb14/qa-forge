@@ -1,4 +1,4 @@
-# `web/templates/base.html` (83 lines)
+# `web/templates/base.html` (85 lines)
 
 Shared frame of every page: top bar, Project menu, page title and workflow bar.
 
@@ -12,7 +12,7 @@ Shared frame of every page: top bar, Project menu, page title and workflow bar.
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }} · QA Forge</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23FF6B2C%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2715%27 font-weight=%27700%27 font-family=%27Arial%27 text-anchor=%27middle%27 fill=%27%230A1128%27%3EQA%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234F6BF6%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2715%27 font-weight=%27700%27 font-family=%27Arial%27 text-anchor=%27middle%27 fill=%27%23FFFFFF%27%3EQA%3C/text%3E%3C/svg%3E">
   <!-- Use the saved colour mode before the page is drawn (no flash). -->
   <script>
     document.documentElement.dataset.theme = localStorage.getItem("qa-forge-theme") || "dark";
@@ -21,17 +21,16 @@ Shared frame of every page: top bar, Project menu, page title and workflow bar.
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
-<div class="wrap">
-
   <!-- Top bar: logo, page links, Project menu, light / dark button -->
-  <header class="topbar">
+<header class="topbar">
+  <div class="topbar-in">
     <a class="atg-logo" href="/">
       <div class="mark">QA</div>
       <div class="name">QA Forge</div>
     </a>
     <nav class="nav" aria-label="Pages">
-      {% for name, address, label in nav %}
-      <a href="{{ address }}" class="{{ 'on' if name == page else '' }}">{{ label }}</a>
+      {% for label, address, pages in nav %}
+      <a href="{{ address }}" class="{{ 'on' if page in pages else '' }}">{{ label }}</a>
       {% endfor %}
     </nav>
     <div class="project-menu">
@@ -54,7 +53,10 @@ Shared frame of every page: top bar, Project menu, page title and workflow bar.
       </div>
     </div>
     <button class="mode-btn" id="mode-toggle" type="button" aria-label="Switch colour mode"></button>
-  </header>
+  </div>
+</header>
+
+<div class="wrap">
 
   <main>
     {% if page != "home" %}
@@ -71,9 +73,9 @@ Shared frame of every page: top bar, Project menu, page title and workflow bar.
     <!-- Workflow bar: Requirements > Analysis > Test Cases > Gap Check > Export -->
     <div class="atg-stepper">
       {% for step in steps %}
-      <div class="atg-step {{ step.state }}">
+      <a class="atg-step {{ step.state }}" href="{{ step.address }}">
         <span class="dot">{{ "✓" if step.state == "done" else step.number }}</span>{{ step.name }}
-      </div>
+      </a>
       {% endfor %}
     </div>
     {% endif %}

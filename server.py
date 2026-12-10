@@ -40,15 +40,23 @@ PAGES = {
     "help": ("/help", "help.html", "Help",
              "How the techniques, the rule formats and the checkers work.", "help", 0),
 }
-NAV_ORDER = ("home", "requirements", "analysis", "test_cases", "gap_checker", "website_checker",
-             "export", "help")
+# Top bar links: (label, address, pages that light the link up)
+NAV = (
+    ("Home", "/", ("home",)),
+    ("Test Generator", "/requirements", ("requirements", "analysis", "test_cases")),
+    ("Gap Checker", "/gap-checker", ("gap_checker",)),
+    ("Website Checker", "/website-checker", ("website_checker",)),
+    ("Export", "/export", ("export",)),
+    ("Help", "/help", ("help",)),
+)
+STEP_ADDRESSES = ("/requirements", "/analysis", "/test-cases", "/gap-checker?flow=1", "/export")
 VERDICT_KINDS = {"GOOD": "valid", "WARNING": "warn", "BAD": "invalid"}
 
 
 def stepper(current: int) -> list[dict]:
     """The five workflow steps: finished steps before ``current`` get a tick."""
     done = store.steps_done()
-    return [{"number": number, "name": name,
+    return [{"number": number, "name": name, "address": STEP_ADDRESSES[number - 1],
              "state": "done" if number < current and done[number - 1]
              else "active" if number == current else ""}
             for number, name in enumerate(store.STEP_NAMES, start=1)]
@@ -108,7 +116,7 @@ def create_app() -> Flask:
     flask_app.secret_key = os.environ.get("QA_FORGE_SECRET", "qa-forge-local-secret")
     flask_app.permanent_session_lifetime = timedelta(days=30)
     flask_app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
-    flask_app.jinja_env.globals["nav"] = [(name, PAGES[name][0], PAGES[name][2]) for name in NAV_ORDER]
+    flask_app.jinja_env.globals["nav"] = NAV
 
     for name, (address, *_rest) in PAGES.items():
         flask_app.add_url_rule(address, endpoint=name, view_func=make_page(name))
