@@ -1,4 +1,4 @@
-# `web/templates/home.html` (67 lines)
+# `web/templates/home.html` (69 lines)
 
 Home page: hero, three facts, the project numbers and the feature cards.
 
@@ -9,24 +9,26 @@ Home page: hero, three facts, the project numbers and the feature cards.
 <!-- Home page: hero, three facts, the project numbers and the feature cards. -->
 {% block content %}
 
-<!-- Hero: centred headline with the two main buttons -->
-<section class="hero atg-hero">
-  <!-- Floating sample results around the headline (decoration only) -->
-  <div class="floaters" aria-hidden="true">
-    <span class="floater f1"><b>17</b><span class="cell invalid">Invalid</span></span>
-    <span class="floater f2"><b>18</b><span class="cell valid">Valid</span></span>
-    <span class="floater f3"><span class="atg-ico">check_circle</span>Boundary values</span>
-    <span class="floater f4"><span class="atg-ico">check_circle</span>Equivalence groups</span>
-    <span class="floater f5"><b>61</b><span class="cell invalid">Invalid</span></span>
-    <span class="floater f6"><span class="atg-ico">check_circle</span>Decision tables</span>
+<!-- Hero: headline and buttons on the left, the round animated graphic on the right -->
+<section class="hero">
+  <div class="atg-hero">
+    <span class="eyebrow"><i></i>BVA, EP and decision tables in one place</span>
+    <h1>Type a rule.<br><span class="hl">Get your test cases.</span></h1>
+    <p>Write a rule like "Age: 18 to 60" and get edge values, groups and ready-to-use test cases.
+      Then check your own tests and your website.</p>
+    <div class="hero-buttons">
+      <a class="btn primary big" href="/requirements">Start New Project</a>
+      <a class="btn big" href="/quick-try">Try a quick rule</a>
+    </div>
   </div>
-  <span class="eyebrow"><i></i>BVA, EP and decision tables in one place</span>
-  <h1>Type a rule.<br><span class="hl">Get your test cases.</span></h1>
-  <p>Write a rule like "Age: 18 to 60" and get edge values, groups and ready-to-use test cases.
-    Then check your own tests and your website.</p>
-  <div class="hero-buttons">
-    <a class="btn primary big" href="/requirements">Start New Project</a>
-    <a class="btn big" href="/quick-try">Try a quick rule</a>
+  <!-- Rings that turn around a tick, with three floating labels (decoration only) -->
+  <div class="atg-art" aria-hidden="true">
+    <div class="glow"></div>
+    <div class="ring r3"></div><div class="ring r2"></div><div class="ring r1"></div>
+    <div class="core"><i></i><i></i><b><span class="atg-ico">check</span></b></div>
+    <div class="tag t1"><span class="atg-ico">check_circle</span>Boundary values</div>
+    <div class="tag t2"><span class="atg-ico">check_circle</span>Equivalence groups</div>
+    <div class="tag t3"><span class="atg-ico">check_circle</span>Decision tables</div>
   </div>
 </section>
 

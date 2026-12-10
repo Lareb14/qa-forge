@@ -281,6 +281,7 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
 @media (max-width: 1150px) {
   .atg-hero h1 { font-size:46px; }
   .topbar-in { gap:18px; padding:14px 24px; }
+  .mode-btn { margin-left:-8px; }
   .nav a { padding:8px 11px; font-size:14.5px; }
   .wrap { padding:0 24px 80px; }
 }

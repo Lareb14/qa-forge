@@ -78,7 +78,7 @@ function setupScrollLine() {
   update();
 }
 
-/** Home page: the floating chips move a little against the mouse (CSS reads --px and --py). */
+/** Home page: the round graphic moves a little against the mouse (CSS reads --px and --py). */
 function setupHeroDrift() {
   const hero = $(".hero");
   if (!hero) return;
