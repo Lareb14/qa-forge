@@ -1,4 +1,4 @@
-# `web/static/js/effects.js` (89 lines)
+# `web/static/js/effects.js` (92 lines)
 
 Small visual effects used on every page.
 
@@ -10,7 +10,8 @@ Small visual effects used on every page.
 
 /** Cards react to the mouse: a soft light follows it (--mx, --my) and the card leans
     towards it in 3D (--rx, --ry). One listener on the page covers every card, also the
-    ones a page script draws later. Wide cards lean less so their text stays easy to read. */
+    ones a page script draws later. Wide cards lean less so their text stays easy to read.
+    Cards that hold buttons do not lean. */
 function setupCards() {
   let leaning = null;
   const straighten = (card) => {
@@ -25,6 +26,8 @@ function setupCards() {
     card.style.setProperty("--mx", `${event.clientX - edge.left}px`);
     card.style.setProperty("--my", `${event.clientY - edge.top}px`);
     if (!card.matches(".atg-card, .req-card")) return;   // forms (.box) stay flat
+    // a card with buttons inside stays still, so a click never slips off a moving button
+    if (card.querySelector("button, input, select, textarea")) return;
     const x = (event.clientX - edge.left) / edge.width - 0.5;
     const y = (event.clientY - edge.top) / edge.height - 0.5;
     const most = edge.width > 900 ? 2.5 : edge.width > 600 ? 5 : 10;
