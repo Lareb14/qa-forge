@@ -273,6 +273,8 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
 .download-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
   gap:16px; padding:22px 28px; border-radius:16px; margin:8px 0 28px; background:var(--card);
   border:1px solid rgba(var(--accent-rgb),.45); }
+.download-bar > div { min-width:0; }
+#export-file { overflow-wrap:anywhere; }
 .history-row { display:flex; align-items:center; justify-content:space-between; gap:12px;
   padding:10px 0; border-bottom:1px solid rgba(var(--tint),.08); }
 .history-row:last-child { border-bottom:0; }
