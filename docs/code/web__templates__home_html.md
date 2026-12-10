@@ -1,54 +1,57 @@
-# `web/templates/home.html` (79 lines)
+# `web/templates/home.html` (82 lines)
 
-Home page: hero, the 'See it in action' box and the feature cards.
+Home page: hero, the live demo box, three facts and the feature cards.
 
 ## Code
 
 ```html
 {% extends "base.html" %}
-<!-- Home page: hero, the 'See it in action' box and the feature cards. -->
+<!-- Home page: hero, the live demo box, three facts and the feature cards. -->
 {% block content %}
 
-<!-- Hero: headline on the left, animated graphic on the right -->
-<section class="hero">
-  <div class="atg-hero">
-    <span class="eyebrow">Software testing made simple</span>
-    <h1>Type a rule.<br><span class="hl">Get your test cases.</span></h1>
-    <p>Type a rule and get edge values, groups and ready-to-use test cases, then check your own
-      tests and your website.</p>
+<!-- Hero: centred headline with the two main buttons -->
+<section class="hero atg-hero">
+  <span class="eyebrow"><i></i>BVA, EP and decision tables in one place</span>
+  <h1>Type a rule.<br><span class="hl">Get your test cases.</span></h1>
+  <p>Write a rule like "Age: 18 to 60" and get edge values, groups and ready-to-use test cases.
+    Then check your own tests and your website.</p>
+  <div class="hero-buttons">
     <a class="btn primary big" href="/requirements">Start New Project</a>
-  </div>
-  <div class="atg-art" aria-hidden="true">
-    <div class="glow"></div>
-    <div class="ring r3"></div><div class="ring r2"></div><div class="ring r1"></div>
-    <div class="core"><i></i><i></i><b><span class="atg-ico">check</span></b></div>
-    <div class="tag t1"><span class="atg-ico">check_circle</span>Boundary values</div>
-    <div class="tag t2"><span class="atg-ico">check_circle</span>Equivalence classes</div>
-    <div class="tag t3"><span class="atg-ico">check_circle</span>Decision tables</div>
+    <a class="btn big" href="#try">See how it works</a>
   </div>
 </section>
 
-<!-- See it in action: one rule in, test cases out -->
-<p class="atg-section-title">See it in action</p>
-<div class="box">
-  <form class="try-row" id="try-form">
-    <input type="text" id="try-text" value="Age: 18 to 60" aria-label="Rule"
-           placeholder="For example: Age: 18 to 60">
-    <button class="btn primary" type="submit">Generate</button>
-  </form>
-  <div class="try-examples">
-    <span class="atg-try-label">Try an example</span>
-    {% for example in ["Age: 18 to 60", "Password must be 8 to 16 characters",
-                       "CGPA: 0.00 to 4.00", "Email must be a valid email"] %}
-    <button class="btn chip" type="button" data-example="{{ example }}">{{ example }}</button>
-    {% endfor %}
+<!-- Live demo: one rule in, test cases out -->
+<div class="showcase reveal" id="try">
+  <div class="showcase-bar"><i></i><i></i><i></i><span>Try it: type a rule and press Generate</span></div>
+  <div class="showcase-body">
+    <form class="try-row" id="try-form">
+      <input type="text" id="try-text" value="Age: 18 to 60" aria-label="Rule"
+             placeholder="For example: Age: 18 to 60">
+      <button class="btn primary" type="submit">Generate</button>
+    </form>
+    <div class="try-examples">
+      <span class="atg-try-label">Try an example</span>
+      {% for example in ["Age: 18 to 60", "Password must be 8 to 16 characters",
+                         "CGPA: 0.00 to 4.00", "Email must be a valid email"] %}
+      <button class="btn chip" type="button" data-example="{{ example }}">{{ example }}</button>
+      {% endfor %}
+    </div>
+    <div id="try-result" style="margin-top:22px"></div>
   </div>
-  <div id="try-result" style="margin-top:16px"></div>
+</div>
+
+<!-- Three short facts -->
+<div class="facts reveal">
+  {% for number, text in [("3", "test design techniques"), ("1 click", "to a formatted Excel file"),
+                          ("Every value", "comes with a plain reason")] %}
+  <div><b>{{ number }}</b><span>{{ text }}</span></div>
+  {% endfor %}
 </div>
 
 {% if glance %}
 <p class="atg-section-title">Your project at a glance</p>
-<div class="atg-grid cols-4 atg-metrics">
+<div class="atg-grid cols-4 atg-metrics reveal">
   {% for card in glance %}
   <div class="atg-card atg-metric">
     <div class="tile {{ 'metric-' ~ card.kind if card.kind }}"><span class="atg-ico">{{ card.icon }}</span></div>
@@ -63,7 +66,7 @@ Home page: hero, the 'See it in action' box and the feature cards.
 
 <!-- Feature cards: the whole card is a link -->
 <p class="atg-section-title">What you can do</p>
-<div class="atg-grid cols-4">
+<div class="atg-grid cols-4 reveal">
   {% for icon, name, text, address in [
       ("bolt", "Test case generator", "Edge values, groups and decision-table rules from one rule.", "/requirements"),
       ("troubleshoot", "Gap checker", "Compare your own tests and see which values you missed.", "/gap-checker"),

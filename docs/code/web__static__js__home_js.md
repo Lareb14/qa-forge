@@ -1,11 +1,11 @@
-# `web/static/js/home.js` (43 lines)
+# `web/static/js/home.js` (46 lines)
 
-Home page: the "See it in action" box.
+Home page: the live demo box.
 
 ## Code
 
 ```javascript
-/* Home page: the "See it in action" box. */
+/* Home page: the live demo box. */
 
 const tryText = $("#try-text");
 const tryResult = $("#try-result");
@@ -47,4 +47,7 @@ tryResult.addEventListener("click", async (event) => {
   if (answer.ok) UI.toast(answer.message);
   else UI.toast(answer.errors[0], "error");
 });
+
+// Show the result of the first example straight away, so the demo box is never empty.
+showTestCases();
 ```

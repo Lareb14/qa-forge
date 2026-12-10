@@ -1,4 +1,4 @@
-# `web/templates/base.html` (85 lines)
+# `web/templates/base.html` (86 lines)
 
 Shared frame of every page: top bar, Project menu, page title and workflow bar.
 
@@ -19,6 +19,7 @@ Shared frame of every page: top bar, Project menu, page title and workflow bar.
   </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/effects.css') }}">
 </head>
 <body>
   <!-- Top bar: logo, page links, Project menu, light / dark button -->

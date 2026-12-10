@@ -56,6 +56,7 @@ One Markdown file per code file: what it is for and its full code.
 ## Frontend: CSS (web/static/css/)
 
 - [web/static/css/app.css](web__static__css__app_css.md)
+- [web/static/css/effects.css](web__static__css__effects_css.md)
 - [web/static/css/theme.css](web__static__css__theme_css.md)
 
 ## Frontend: JavaScript (web/static/js/)
