@@ -1,4 +1,4 @@
-# `web/static/js/common.js` (268 lines)
+# `web/static/js/common.js` (294 lines)
 
 Shared JavaScript of every page: - api(): talk to the Flask backend (JSON in, JSON out) - UI.*: small helpers that build HTML (tables, badges, messages ...) - top bar: light / dark mode and the Project menu.
 
@@ -20,6 +20,27 @@ function esc(value) {
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 }
 
+// The browser keeps a copy of the project (see web/store.py). A server copy that fell
+// behind answers 409 "need project": give it the copy and ask again.
+const STATE_KEY = "qa-forge-state";
+sessionStorage.removeItem("qf-sync");
+
+async function apiFetch(url, options = {}) {
+  for (let turn = 0; turn < 12; turn += 1) {
+    const response = await fetch(url, options);
+    if (response.status !== 409 || !response.headers.get("X-Need-Project")) return response;
+    const newest = (document.cookie.match(/(?:^|; )qf_rev=([^;]*)/) || [])[1] || "";
+    const saved = localStorage.getItem(STATE_KEY);
+    if (saved && saved.includes(`"rev": "${newest}"`) && turn < 11) {
+      await fetch("/api/project/sync", { method: "POST",
+        headers: { "Content-Type": "application/json" }, body: saved });
+    } else {
+      document.cookie = "qf_rev=; Max-Age=0; path=/";   // nothing to give: use the server's
+    }
+  }
+  return fetch(url, options);
+}
+
 /**
  * Call the backend. `body` may be a plain object (sent as JSON) or FormData
  * (used for file uploads). Returns the JSON answer; on an error the answer
@@ -34,8 +55,13 @@ async function api(method, url, body) {
     options.body = JSON.stringify(body);
   }
   try {
-    const response = await fetch(url, options);
-    return await response.json();
+    const response = await apiFetch(url, options);
+    const answer = await response.json();
+    if (answer && answer._state) {      // the project changed: keep the new copy
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(answer._state)); } catch (error) { /* full */ }
+      delete answer._state;
+    }
+    return answer;
   } catch (error) {
     return { ok: false, errors: ["Could not reach the server. Is it still running?"] };
   }

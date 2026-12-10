@@ -1,10 +1,11 @@
-# `web/routes/project.py` (109 lines)
+# `web/routes/project.py` (118 lines)
 
 Project menu (name, New, Load Demo) and the Quick Try page.
 
 | Name | Kind | What it does |
 |---|---|---|
 | `project_info` | function | Name of the project and whether it has any data. |
+| `sync_project` | function | A server copy that fell behind gets the project back from the browser. |
 | `rename_project` | function | Change the project name. |
 | `new_project` | function | Start a new, empty project. |
 | `load_demo` | function | Load the Student Registration System demo project. |
@@ -37,6 +38,15 @@ def project_info():
     """Name of the project and whether it has any data."""
     project = store.get_project()
     return store.ok(name=project.name, has_data=project.has_data())
+
+
+@bp.post("/project/sync")
+def sync_project():
+    """A server copy that fell behind gets the project back from the browser."""
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict) or not store.restore(store.session_id(), data):
+        return store.fail("The saved project could not be read.")
+    return store.ok()
 
 
 @bp.post("/project/name")

@@ -9,10 +9,11 @@ Run with:  python server.py      then open  http://localhost:5000
 """
 from __future__ import annotations
 
+import json
 import os
 from datetime import timedelta
 
-from flask import Flask, render_template, request
+from flask import Flask, g, jsonify, render_template, request, session
 
 from web import store, texts, view
 from web.routes import analysis, export, gap, project, requirements, test_cases, website
@@ -112,6 +113,9 @@ def make_page(name: str):
     return page
 
 
+SYNC_ADDRESS = "/api/project/sync"
+
+
 def create_app() -> Flask:
     """Build the Flask application: pages, JSON API and the save-after-change hook."""
     flask_app = Flask(__name__, template_folder="web/templates", static_folder="web/static")
@@ -125,11 +129,39 @@ def create_app() -> Flask:
     for module in (project, requirements, analysis, test_cases, gap, website, export):
         flask_app.register_blueprint(module.bp)
 
+    @flask_app.before_request
+    def ask_for_project():
+        """This server copy has an older project than the browser: ask the browser for it."""
+        if request.path.startswith("/static/") or request.path == SYNC_ADDRESS:
+            return None
+        newest = request.cookies.get(store.REVISION_COOKIE)
+        if not newest or "sid" not in session or not store.is_behind(session["sid"], newest):
+            return None
+        g.behind = True
+        if request.path.startswith("/api/"):
+            answer = jsonify(ok=False, errors=["Loading your project, please try again."])
+            answer.headers["X-Need-Project"] = "1"
+            return answer, 409
+        return render_template("sync.html") if request.method == "GET" else None
+
     @flask_app.after_request
     def save_after_change(response):
-        """Write the project to disk after every request that may have changed it."""
-        if request.method != "GET" and request.path.startswith("/api/"):
+        """Save after every change and give the browser its copy of the changed project."""
+        is_api = request.path.startswith("/api/")
+        if g.get("behind") or request.path == SYNC_ADDRESS:
+            return response
+        if request.method != "GET" and is_api:
             store.save_project()
+        sid = session.get("sid")
+        revision = store.revision(sid)
+        if is_api and response.is_json and revision \
+                and request.cookies.get(store.REVISION_COOKIE) != revision:
+            answer = response.get_json()
+            if isinstance(answer, dict):
+                answer["_state"] = store.snapshot(sid)
+                response.set_data(json.dumps(answer))
+                response.set_cookie(store.REVISION_COOKIE, revision, samesite="Lax",
+                                    max_age=int(flask_app.permanent_session_lifetime.total_seconds()))
         return response
 
     @flask_app.errorhandler(413)

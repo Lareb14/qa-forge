@@ -1,4 +1,4 @@
-# `web/store.py` (101 lines)
+# `web/store.py` (147 lines)
 
 Keeps one project per browser (session) and small helpers for JSON answers.
 
@@ -9,6 +9,11 @@ Keeps one project per browser (session) and small helpers for JSON answers.
 | `project_of` | function | Return the project of the browser ``sid`` (memory, then file, then a new one). |
 | `get_project` | function | Return the project of the current browser. |
 | `save_project` | function | Write the project to its file (called after every change). |
+| `_write_file` | function | Write the project of ``sid`` to its file; without a disk it stays in memory. |
+| `revision` | function | Return the revision this server copy has of the project of ``sid`` ("" = none). |
+| `is_behind` | function | Is the project of this server copy older than revision ``newest`` of the browser? |
+| `snapshot` | function | Return everything the browser must keep to give the project back later. |
+| `restore` | function | Take the project back from the copy the browser kept; False if it is unusable. |
 | `set_project` | function | Replace the project of the current browser (New, Load Demo, Open). |
 | `extra` | function | Return small per-browser values that are not part of the project file. |
 | `steps_done` | function | Return, for the five workflow steps, whether each one really has a result. |
@@ -23,11 +28,17 @@ Keeps one project per browser (session) and small helpers for JSON answers.
 Every browser gets a random id in a cookie.  The project of that browser lives
 in memory and is also written to ``instance/sessions/<id>.json`` after every
 change, so a page refresh or a server restart does not lose the work.
+
+Some hosts (Vercel) run several copies of the server that do not share memory or
+files.  So the browser also keeps a copy of the project: every change gets a new
+revision number, the browser remembers the newest one in a cookie, and a server
+copy that has an older revision asks the browser to send the project back.
 """
 from __future__ import annotations
 
 import os
 import tempfile
+import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -46,6 +57,8 @@ STEP_NAMES = ["Requirements", "Analysis", "Test Cases", "Gap Check", "Export"]
 
 _PROJECTS: dict[str, Project] = {}
 _EXTRAS: dict[str, dict[str, Any]] = {}
+_REVISIONS: dict[str, str] = {}
+REVISION_COOKIE = "qf_rev"
 
 
 def session_id() -> str:
@@ -82,11 +95,49 @@ def save_project(sid: str | None = None) -> None:
     sid = sid or session_id()
     if sid not in _PROJECTS:
         return
+    _REVISIONS[sid] = str(time.time_ns())
+    _write_file(sid)
+
+
+def _write_file(sid: str) -> None:
+    """Write the project of ``sid`` to its file; without a disk it stays in memory."""
     try:
         SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
         _file_of(sid).write_text(project_io.save(_PROJECTS[sid]), encoding="utf-8")
     except OSError:
         pass  # the project still lives in memory
+
+
+def revision(sid: str | None) -> str:
+    """Return the revision this server copy has of the project of ``sid`` ("" = none)."""
+    return _REVISIONS.get(sid or "", "")
+
+
+def is_behind(sid: str, newest: str) -> bool:
+    """Is the project of this server copy older than revision ``newest`` of the browser?"""
+    try:
+        return int(revision(sid) or 0) < int(newest)
+    except ValueError:
+        return False
+
+
+def snapshot(sid: str) -> dict[str, Any]:
+    """Return everything the browser must keep to give the project back later."""
+    return {"rev": revision(sid), "project": project_io.save(project_of(sid)),
+            "exported": bool(_EXTRAS.get(sid, {}).get("exported"))}
+
+
+def restore(sid: str, data: dict[str, Any]) -> bool:
+    """Take the project back from the copy the browser kept; False if it is unusable."""
+    try:
+        project = project_io.load(str(data.get("project", "")))
+    except ValueError:
+        return False
+    _PROJECTS[sid] = project
+    _EXTRAS[sid] = {"exported": bool(data.get("exported"))}
+    _REVISIONS[sid] = str(data.get("rev", ""))
+    _write_file(sid)
+    return True
 
 
 def set_project(project: Project) -> None:

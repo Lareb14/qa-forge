@@ -51,6 +51,7 @@ One Markdown file per code file: what it is for and its full code.
 - [web/templates/home.html](web__templates__home_html.md)
 - [web/templates/quick_try.html](web__templates__quick_try_html.md)
 - [web/templates/requirements.html](web__templates__requirements_html.md)
+- [web/templates/sync.html](web__templates__sync_html.md)
 - [web/templates/test_cases.html](web__templates__test_cases_html.md)
 - [web/templates/website_checker.html](web__templates__website_checker_html.md)
 
@@ -70,6 +71,7 @@ One Markdown file per code file: what it is for and its full code.
 - [web/static/js/gap_checker.js](web__static__js__gap_checker_js.md)
 - [web/static/js/quick_try.js](web__static__js__quick_try_js.md)
 - [web/static/js/requirements.js](web__static__js__requirements_js.md)
+- [web/static/js/sync.js](web__static__js__sync_js.md)
 - [web/static/js/test_cases.js](web__static__js__test_cases_js.md)
 - [web/static/js/website_checker.js](web__static__js__website_checker_js.md)
 

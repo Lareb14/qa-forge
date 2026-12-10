@@ -6,6 +6,7 @@ GET /api/website/progress every half second until it is finished.
 """
 from __future__ import annotations
 
+import os
 import threading
 from typing import Any
 
@@ -88,7 +89,10 @@ def start_check():
                **(data.get("options") or {})}
     store.get_project()  # make sure the project of this browser is loaded
     _JOBS[sid] = {"state": "running", "done": 0, "total": 0, "text": f"Opening {_short(url)} …"}
-    threading.Thread(target=_run_job, args=(sid, url, options), daemon=True).start()
+    if os.environ.get("VERCEL"):
+        _run_job(sid, url, options)   # Vercel stops background work, so finish it right here
+    else:
+        threading.Thread(target=_run_job, args=(sid, url, options), daemon=True).start()
     return store.ok(url=url, info=info)
 
 

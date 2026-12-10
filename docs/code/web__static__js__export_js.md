@@ -55,7 +55,7 @@ $("#export-download").addEventListener("click", async () => {
   }
   messages.innerHTML = UI.busy("Building the Excel workbook…");
   const query = new URLSearchParams({ sections: sections.join(","), website: $("#export-website").value || 0 });
-  const response = await fetch(`/api/export/download?${query}`);
+  const response = await apiFetch(`/api/export/download?${query}`);
   if (!response.ok) {
     const answer = await response.json();
     messages.innerHTML = UI.errors(answer.errors);

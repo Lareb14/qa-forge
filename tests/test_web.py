@@ -196,3 +196,40 @@ def test_project_survives_a_server_restart(client):
     post(client, "/api/try/add", {"text": "Age: 18 to 60"})
     store._PROJECTS.clear()  # pylint: disable=protected-access
     assert len(client.get("/api/requirements").get_json()["requirements"]) == 1
+
+
+# ---------------------------------------------------------------- several server copies
+def forget_everything(tmp_path):
+    """Make this server look like a fresh copy that never saw the project."""
+    for memory in (store._PROJECTS, store._EXTRAS, store._REVISIONS):  # pylint: disable=protected-access
+        memory.clear()
+    for file in (tmp_path / "sessions").glob("*.json"):
+        file.unlink()
+
+
+def test_a_change_gives_the_browser_a_copy_of_the_project(client):
+    answer = post(client, "/api/project/demo")
+    assert answer["_state"]["rev"]
+    assert "Student" in answer["_state"]["project"]
+    assert client.get_cookie(store.REVISION_COOKIE).value == answer["_state"]["rev"]
+    assert "_state" not in client.get("/api/requirements").get_json()
+
+
+def test_a_fresh_server_copy_asks_for_the_project_and_gets_it_back(client, tmp_path):
+    kept = post(client, "/api/project/demo")["_state"]
+    count = len(client.get("/api/requirements").get_json()["requirements"])
+    forget_everything(tmp_path)
+
+    response = client.get("/api/requirements")
+    assert response.status_code == 409 and response.headers["X-Need-Project"] == "1"
+    assert b"sync.js" in client.get("/requirements").data
+    assert client.get("/static/js/sync.js").status_code == 200
+
+    assert post(client, "/api/project/sync", kept)["ok"]
+    answer = client.get("/api/requirements").get_json()
+    assert len(answer["requirements"]) == count and "_state" not in answer
+    assert b"sync.js" not in client.get("/requirements").data
+
+
+def test_sync_rejects_an_unusable_copy(client):
+    assert not post(client, "/api/project/sync", {"rev": "1", "project": "not a project"})["ok"]

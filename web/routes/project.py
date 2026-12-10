@@ -21,6 +21,15 @@ def project_info():
     return store.ok(name=project.name, has_data=project.has_data())
 
 
+@bp.post("/project/sync")
+def sync_project():
+    """A server copy that fell behind gets the project back from the browser."""
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict) or not store.restore(store.session_id(), data):
+        return store.fail("The saved project could not be read.")
+    return store.ok()
+
+
 @bp.post("/project/name")
 def rename_project():
     """Change the project name."""
