@@ -7,3 +7,4 @@ htmlcov/
 .vscode/
 *.xlsx
 !samples/*.xlsx
+instance/

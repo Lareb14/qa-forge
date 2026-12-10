@@ -1,0 +1,115 @@
+# `web/store.py` (95 lines)
+
+Keeps one project per browser (session) and small helpers for JSON answers.
+
+| Name | Kind | What it does |
+|---|---|---|
+| `session_id` | function | Return the id of this browser (created on the first visit). |
+| `_file_of` | function | Return the file that stores the project of one browser. |
+| `project_of` | function | Return the project of the browser ``sid`` (memory, then file, then a new one). |
+| `get_project` | function | Return the project of the current browser. |
+| `save_project` | function | Write the project to its file (called after every change). |
+| `set_project` | function | Replace the project of the current browser (New, Load Demo, Open). |
+| `extra` | function | Return small per-browser values that are not part of the project file. |
+| `steps_done` | function | Return, for the five workflow steps, whether each one really has a result. |
+| `ok` | function | Return a successful JSON answer. |
+| `fail` | function | Return a JSON answer with one or more error messages. |
+
+## Code
+
+```python
+"""Keeps one project per browser (session) and small helpers for JSON answers.
+
+Every browser gets a random id in a cookie.  The project of that browser lives
+in memory and is also written to ``instance/sessions/<id>.json`` after every
+change, so a page refresh or a server restart does not lose the work.
+"""
+from __future__ import annotations
+
+import uuid
+from pathlib import Path
+from typing import Any
+
+from flask import jsonify, session
+
+from core import project_io
+from core.models import Project
+
+SESSIONS_DIR = Path(__file__).resolve().parent.parent / "instance" / "sessions"
+STEP_NAMES = ["Requirements", "Analysis", "Test Cases", "Gap Check", "Export"]
+
+_PROJECTS: dict[str, Project] = {}
+_EXTRAS: dict[str, dict[str, Any]] = {}
+
+
+def session_id() -> str:
+    """Return the id of this browser (created on the first visit)."""
+    if "sid" not in session:
+        session["sid"] = uuid.uuid4().hex
+        session.permanent = True
+    return session["sid"]
+
+
+def _file_of(sid: str) -> Path:
+    """Return the file that stores the project of one browser."""
+    return SESSIONS_DIR / f"{sid}.json"
+
+
+def project_of(sid: str) -> Project:
+    """Return the project of the browser ``sid`` (memory, then file, then a new one)."""
+    if sid not in _PROJECTS:
+        path = _file_of(sid)
+        try:
+            _PROJECTS[sid] = project_io.load(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            _PROJECTS[sid] = project_io.new_project()
+    return _PROJECTS[sid]
+
+
+def get_project() -> Project:
+    """Return the project of the current browser."""
+    return project_of(session_id())
+
+
+def save_project(sid: str | None = None) -> None:
+    """Write the project to its file (called after every change)."""
+    sid = sid or session_id()
+    if sid not in _PROJECTS:
+        return
+    try:
+        SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
+        _file_of(sid).write_text(project_io.save(_PROJECTS[sid]), encoding="utf-8")
+    except OSError:
+        pass  # the project still lives in memory
+
+
+def set_project(project: Project) -> None:
+    """Replace the project of the current browser (New, Load Demo, Open)."""
+    sid = session_id()
+    _PROJECTS[sid] = project
+    _EXTRAS[sid] = {}
+    save_project(sid)
+
+
+def extra() -> dict[str, Any]:
+    """Return small per-browser values that are not part of the project file."""
+    return _EXTRAS.setdefault(session_id(), {})
+
+
+def steps_done() -> list[bool]:
+    """Return, for the five workflow steps, whether each one really has a result."""
+    project = get_project()
+    return [bool(project.requirements), bool(project.requirements), bool(project.test_cases),
+            project.gap_result is not None, bool(extra().get("exported"))]
+
+
+def ok(**data: Any):
+    """Return a successful JSON answer."""
+    return jsonify({"ok": True, **data})
+
+
+def fail(errors: list[str] | str, status: int = 400):
+    """Return a JSON answer with one or more error messages."""
+    messages = [errors] if isinstance(errors, str) else list(errors)
+    return jsonify({"ok": False, "errors": messages}), status
+```

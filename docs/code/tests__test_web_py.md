@@ -1,0 +1,201 @@
+# `tests/test_web.py` (192 lines)
+
+Tests of the Flask web layer: every page opens and the JSON API works end to end.
+
+18 test functions.
+
+## Code
+
+```python
+"""Tests of the Flask web layer: every page opens and the JSON API works end to end."""
+from __future__ import annotations
+
+import io
+import json
+import time
+
+import pytest
+
+from core import project_io
+from web import store
+
+
+@pytest.fixture(name="client")
+def client_fixture(tmp_path, monkeypatch):
+    """A browser-like test client with its own empty session folder."""
+    monkeypatch.setattr(store, "SESSIONS_DIR", tmp_path / "sessions")
+    from server import app  # pylint: disable=import-outside-toplevel
+    app.config["TESTING"] = True
+    with app.test_client() as client:
+        yield client
+
+
+def post(client, url, body=None):
+    """POST JSON and return the decoded answer."""
+    return client.post(url, json=body or {}).get_json()
+
+
+@pytest.mark.parametrize("address", ["/", "/requirements", "/analysis", "/test-cases",
+                                     "/gap-checker", "/website-checker", "/export", "/help"])
+def test_every_page_opens(client, address):
+    response = client.get(address)
+    assert response.status_code == 200
+    assert b"QA Forge" in response.data
+
+
+def test_gap_checker_shows_steps_only_in_the_workflow(client):
+    assert b"atg-stepper" not in client.get("/gap-checker").data
+    assert b"atg-stepper" in client.get("/gap-checker?flow=1").data
+    assert b"atg-stepper" not in client.get("/website-checker").data
+
+
+def test_try_rule_returns_test_cases(client):
+    answer = post(client, "/api/try", {"text": "Age: 18 to 60"})
+    assert answer["ok"] and answer["results"][0]["count"] > 0
+    assert answer["results"][0]["table"]["columns"][0] == "ID"
+
+
+def test_try_rule_rejects_reversed_range(client):
+    answer = post(client, "/api/try", {"text": "Age: 60 to 18"})
+    assert not answer["ok"] and answer["errors"]
+
+
+def test_add_tried_rule_skips_duplicates(client):
+    assert post(client, "/api/try/add", {"text": "Age: 18 to 60"})["added"] == 1
+    assert post(client, "/api/try/add", {"text": "Age: 18 to 60"})["added"] == 0
+    assert len(client.get("/api/requirements").get_json()["requirements"]) == 1
+
+
+def test_form_requirement_add_edit_delete(client):
+    field = {"name": "Age", "data_type": "INTEGER", "min_value": "18", "max_value": "60",
+             "required": True}
+    assert post(client, "/api/requirements", {"title": "Age rule", "field": field})["ok"]
+    listed = client.get("/api/requirements").get_json()["requirements"]
+    assert listed[0]["field"]["min_value"] == 18
+    field["max_value"] = "65"
+    edited = post(client, "/api/requirements", {"title": "Age rule", "field": field,
+                                                "edit_id": listed[0]["id"]})
+    assert edited["ok"] and "updated" in edited["message"]
+    assert client.delete(f"/api/requirements/{listed[0]['id']}").get_json()["ok"]
+    assert client.get("/api/requirements").get_json()["requirements"] == []
+
+
+def test_form_requirement_shows_validation_errors(client):
+    field = {"name": "Age", "data_type": "INTEGER", "min_value": "60", "max_value": "18"}
+    answer = client.post("/api/requirements", json={"title": "", "field": field})
+    assert answer.status_code == 400 and len(answer.get_json()["errors"]) >= 2
+
+
+def test_plain_english_parse_and_confirm(client):
+    parsed = post(client, "/api/requirements/parse",
+                  {"text": "Age: 18 to 60\nEmail must be a valid email"})
+    assert parsed["ok"] and len(parsed["rows"]) == 2
+    assert post(client, "/api/requirements/confirm", {"rows": parsed["rows"]})["ok"]
+    assert len(client.get("/api/requirements").get_json()["requirements"]) == 2
+
+
+def test_decision_table_flow(client):
+    body = {"name": "Login", "conditions": ["Valid Username", "Valid Password"],
+            "actions": ["Login Success", "Show Error"]}
+    rules = post(client, "/api/decision-table/rules", body)
+    assert rules["ok"] and len(rules["rules"]) == 4
+    body["rule_actions"] = ["Login Success", "Show Error", "Show Error", "Show Error"]
+    assert post(client, "/api/decision-table/preview", body)["ready"]
+    assert post(client, "/api/decision-table", body)["ok"]
+    listed = client.get("/api/requirements").get_json()["requirements"]
+    assert listed[0]["is_table"] and listed[0]["table"]["rule_actions"][0] == "Login Success"
+
+
+def test_demo_project_analysis_and_test_cases(client):
+    assert post(client, "/api/project/demo")["ok"]
+    analysis = client.get("/api/analysis").get_json()
+    assert not analysis["empty"] and analysis["bva"]["line"]["points"]
+    for requirement in analysis["requirements"]:
+        answer = client.get(f"/api/analysis?requirement={requirement['id']}").get_json()
+        assert answer["ok"] and answer["requirement"] == requirement["id"]
+    assert post(client, "/api/test-cases/generate", {"bva_mode": "robust"})["ok"]
+    cases = client.get("/api/test-cases").get_json()["cases"]
+    assert cases
+    edited = client.patch(f"/api/test-cases/{cases[0]['id']}", json={"reason": "Checked"})
+    assert edited.get_json()["case"]["reason"] == "Checked"
+    manual = post(client, "/api/test-cases/manual", {
+        "requirement_id": cases[0]["requirement_id"], "scenario": "By hand", "expected": "Valid"})
+    assert manual["ok"]
+    assert post(client, "/api/test-cases/delete", {"ids": [cases[0]["id"]]})["ok"]
+    assert len(client.get("/api/test-cases").get_json()["cases"]) == len(cases)
+
+
+def test_manual_test_case_needs_a_scenario(client):
+    post(client, "/api/project/demo")
+    assert not post(client, "/api/test-cases/manual", {"requirement_id": "REQ-001"})["ok"]
+
+
+def test_gap_check_with_the_sample_file(client):
+    post(client, "/api/project/demo")
+    sample = client.get("/api/gap/sample").get_json()
+    requirements = [item["id"] for item in client.get("/api/gap").get_json()["requirements"]]
+    form = {"text": sample["text"], "source": sample["name"], "mode": "robust",
+            "requirements": json.dumps(requirements)}
+    assert client.post("/api/gap/read", data=form).get_json()["preview"]["table"]["rows"]
+    answer = client.post("/api/gap/check", data=form).get_json()
+    assert answer["ok"] and answer["result"]["missing"] > 0
+    assert client.get("/api/gap/download").data[:2] == b"PK"   # an .xlsx file is a zip file
+
+
+def test_gap_check_reads_an_uploaded_file(client):
+    post(client, "/api/project/demo")
+    data = {"file": (io.BytesIO(b"Test ID,Field,Value,Expected\nT1,Age,17,Invalid\n"), "mine.csv"),
+            "requirements": "[]", "mode": "robust"}
+    answer = client.post("/api/gap/check", data=data, content_type="multipart/form-data").get_json()
+    assert answer["ok"] and "mine.csv" in answer["result"]["caption"]
+
+
+def test_website_check_of_the_built_in_test_page(client):
+    assert post(client, "/api/website/check", {"test_page": True, "options": {"load_runs": 1}})["ok"]
+    for _ in range(120):
+        job = client.get("/api/website/progress").get_json()
+        if job["state"] != "running":
+            break
+        time.sleep(0.25)
+    assert job["state"] == "done"
+    page = client.get("/api/website").get_json()
+    assert page["result"]["verdict"] == "BAD" and len(page["result"]["load"]["runs"]) == 1
+    assert page["defaults"]["load_runs"] == 1
+    assert client.get("/api/website/download?index=0").data[:2] == b"PK"
+
+
+def test_website_check_rejects_a_bad_address(client):
+    answer = client.post("/api/website/check", json={"url": "not a url!!"})
+    assert answer.status_code == 400 and answer.get_json()["errors"]
+
+
+def test_export_download_marks_the_last_step(client):
+    assert not client.get("/api/export").get_json()["any"]
+    post(client, "/api/project/demo")
+    info = client.get("/api/export").get_json()
+    assert info["any"] and not info["exported"]
+    assert client.get("/api/export/download?sections=").status_code == 400
+    assert client.get("/api/export/download?sections=test_cases,gap").data[:2] == b"PK"
+    assert client.get("/api/export").get_json()["exported"]
+
+
+def test_project_save_open_and_rename(client):
+    post(client, "/api/project/demo")
+    assert post(client, "/api/project/name", {"name": "My Project"})["name"] == "My Project"
+    saved = client.get("/api/project/save").data
+    assert project_io.load(saved.decode("utf-8")).name == "My Project"
+    assert post(client, "/api/project/new")["ok"]
+    assert not client.get("/api/project").get_json()["has_data"]
+    opened = client.post("/api/project/open", data={"file": (io.BytesIO(saved), "p.json")},
+                         content_type="multipart/form-data").get_json()
+    assert opened["ok"] and client.get("/api/project").get_json()["name"] == "My Project"
+    bad = client.post("/api/project/open", data={"file": (io.BytesIO(b"not json"), "p.json")},
+                      content_type="multipart/form-data")
+    assert bad.status_code == 400
+
+
+def test_project_survives_a_server_restart(client):
+    post(client, "/api/try/add", {"text": "Age: 18 to 60"})
+    store._PROJECTS.clear()  # pylint: disable=protected-access
+    assert len(client.get("/api/requirements").get_json()["requirements"]) == 1
+```

@@ -2,7 +2,7 @@
 
 > **Type a rule. Get your test cases.**
 
-QA Forge is a local Python web app (Streamlit) for software testers and students of
+QA Forge is a web app (Python + Flask backend, HTML / CSS / JavaScript frontend) for software testers and students of
 Software Verification & Validation. You type a rule such as `Age: 18 to 60` and the tool works
 out the test values for you with Boundary Value Analysis (BVA), Equivalence Partitioning (EP)
 and Decision Table Testing, each with a short reason. It can then compare your own test cases
@@ -56,22 +56,22 @@ Python 3.10 or newer is required.
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-streamlit run app.py
+python server.py
 
 # macOS / Linux
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-streamlit run app.py
+python3 server.py
 
 # Tests
 pytest -v
 pytest --cov=core --cov-report=html
-pylint core ui
+pylint core web server.py
 ```
 
-The app opens in your browser (usually http://localhost:8501). It runs locally: no database,
-no login and no cloud service.
+Then open http://localhost:5000 in your browser (on Windows you can simply double-click
+`run.bat`). It runs locally: no database, no login and no cloud service.
 
 ## How to use
 
@@ -99,7 +99,7 @@ or type a rule in **See it in action** and click Generate.
 **🌐 Check Website**, or click **🧪 Try the built-in test page** to check a small local page
 with deliberate problems (no internet needed). Its results also go into the Excel export.
 
-**Projects:** use the sidebar buttons 🆕 New, 📂 Open (.json), 💾 Save (.json) and 🎓 Load Demo.
+**Projects:** open the **Project** menu (top right): New, Load Demo, Save (.json) and Open (.json).
 
 ## Supported rule formats
 
@@ -267,7 +267,7 @@ pylint core ui
 |---|---|
 | PyTest | 444 passed, 0 failed (no internet used) |
 | Coverage of `core/` | 99% (target: 85%) |
-| Pylint (`pylint core ui`) | 10.00/10 (target: 8.5) |
+| Pylint (`pylint core web server.py`) | 10.00/10 (target: 8.5) |
 
 The full outputs are in `docs/evidence/` (`pytest_output.txt`, `pylint_output.txt`, `coverage_html/`).
 
@@ -275,7 +275,7 @@ The full outputs are in `docs/evidence/` (`pytest_output.txt`, `pylint_output.tx
 
 - [ ] Naming: modules, functions and variables have clear, consistent names.
 - [ ] Docstrings: every public function and class has one; type hints are used everywhere.
-- [ ] No Streamlit import inside `core/`.
+- [ ] No Flask import inside `core/` (the logic knows nothing about the web).
 - [ ] No duplicated logic: the classifier is the single source of expected results.
 - [ ] Error handling: user-triggered actions are wrapped and show a friendly message.
 - [ ] Timeouts on all network calls.
@@ -315,14 +315,13 @@ The full outputs are in `docs/evidence/` (`pytest_output.txt`, `pylint_output.tx
 
 ```
 autotestgen/
-├── app.py                      # Entry point: page config, theme CSS, navigation
+├── server.py                   # Flask app: serves the pages, registers the API routes
+├── run.bat                     # Windows: double-click to install and start
 ├── requirements.txt
 ├── README.md
 ├── pytest.ini                  # testpaths = tests ; markers = network
 ├── .pylintrc                   # max-line-length = 110
-├── .streamlit/
-│   └── config.toml             # Theme
-├── core/                       # Pure Python logic - NO streamlit imports
+├── core/                       # Pure Python testing logic (no web code)
 │   ├── __init__.py
 │   ├── models.py               # Dataclasses
 │   ├── validators.py           # Input validation + error messages
@@ -339,20 +338,22 @@ autotestgen/
 │   ├── test_site_server.py     # Local test website for demo + tests
 │   ├── exporter_excel.py       # Excel export
 │   └── project_io.py           # JSON save/load, demo project
-├── ui/
-│   ├── __init__.py
-│   ├── styles.py               # Global CSS string
-│   ├── components.py           # Reusable UI widgets
-│   ├── state.py                # Session-state helpers
-│   └── pages/
-│       ├── home.py
-│       ├── requirements.py
-│       ├── analysis.py
-│       ├── test_cases.py
-│       ├── gap_checker.py
-│       ├── website_checker.py
-│       ├── export.py
-│       └── help.py
+├── web/                        # Web layer
+│   ├── store.py                # One project per browser + JSON answer helpers
+│   ├── view.py                 # Status texts and table helpers
+│   ├── texts.py                # Help texts (Markdown)
+│   ├── routes/                 # BACKEND API (Flask), one file per page
+│   │   ├── project.py          # Project menu + Home "See it in action"
+│   │   ├── requirements.py
+│   │   ├── analysis.py
+│   │   ├── test_cases.py
+│   │   ├── gap.py
+│   │   ├── website.py
+│   │   └── export.py
+│   ├── templates/              # FRONTEND: HTML (base.html + one file per page)
+│   └── static/
+│       ├── css/                # FRONTEND: theme.css, app.css
+│       └── js/                 # FRONTEND: common.js + one file per page
 ├── samples/
 │   ├── demo_project.json       # Demo project (python -m core.project_io --build-demo)
 │   ├── sample_tester_tests.csv # Tester test cases with deliberate gaps
@@ -398,19 +399,22 @@ Where the specification was silent, the simplest behaviour that fits the rest wa
   with off-white text, one orange-red accent, flat dark cards, a heavy display font, monospace
   labels, pill buttons and gentle motion (rise-in, button sheen, moving word strip on Home), a
   dark / light mode switch (round button at the right of the top bar; every CSS colour is a
-  variable filled in by `ui.styles.css_block(mode)`), a
+  variable in `web/static/css/theme.css`), a
   navigation bar at the top instead of a sidebar (project actions are in the Project
   menu on the right), Material icons instead of emoji. The sidebar checklist and the Home
   "How it works" strip were removed and the Test Cases filters are folded; all functionality
   is unchanged.
-- **Stepper and styling hooks.** The stepper is a pure HTML bar (numbered circles joined by
-  a line); moving between steps uses the sidebar links and the "Next" buttons. Card containers
-  and the active sidebar link are styled through keyed containers (`st-key-…` classes), because
-  Streamlit's generated class names change between versions. Plotly charts use the shared
-  `ATG_TEMPLATE` with `theme=None` so Streamlit does not override it. Status columns in tables
-  are tinted with a pandas `Styler`; in editable tables Streamlit only colours read-only
-  columns, so the editable Expected column of the Test Cases table stays plain. After changing
-  `ui/styles.py`, restart `streamlit run app.py` to see the new CSS.
+- **Backend and frontend are separate.** The backend is Python with Flask (`server.py`,
+  `web/routes/`): it serves the pages and answers the browser with JSON. The frontend is plain
+  HTML (`web/templates/`), CSS (`web/static/css/`) and JavaScript (`web/static/js/`), with no
+  frontend framework. Charts (number line, bars, donut) are drawn with SVG and CSS. Each
+  browser gets its own project, which is also written to `instance/sessions/`, so a page
+  refresh or a server restart does not lose the work. The colour mode is stored in the browser.
+- **Workflow bar.** The 5-step bar is shown on the workflow pages. The Gap Checker shows it
+  only when you arrive with the "Next" button; opened from the top menu it is a standalone
+  tool, like the Website Checker.
+- **Website Checker speed test.** The website is checked once. Only the page download is
+  repeated to measure the speed ("Speed test repeats", default 1, up to 5).
 
 - Editing a requirement removes its generated test cases and clears the last gap check, because
   they no longer match the rule; the page asks the user to generate again.

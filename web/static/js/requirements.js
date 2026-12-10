@@ -1,0 +1,328 @@
+/* Requirements page: Form Builder, Plain English, Decision Table and the list. */
+
+let requirements = [];      // list from the backend
+let limits = {};            // min / max number of conditions and actions
+let exampleText = "";       // text of the "Try example" button
+let editingId = "";         // requirement open in the Form Builder ("" = new)
+let editingFieldId = "";    // id of the field being edited (kept when saving)
+
+// =========================================================== requirement list
+async function loadRequirements() {
+  const answer = await api("GET", "/api/requirements");
+  requirements = answer.requirements;
+  limits = answer.limits;
+  exampleText = answer.example;
+  $("#list-title").textContent = `Requirements (${requirements.length})`;
+  $("#req-list").innerHTML = requirements.length
+    ? requirements.map(requirementCard).join("")
+    : UI.empty("No requirements yet", "No requirements yet. Add one using the form on the left.");
+}
+
+function requirementCard(item) {
+  return `<div class="box req-card" data-id="${esc(item.id)}">
+    <div class="atg-req">
+      <div>${UI.badge(item.id, "primary")} <span class="atg-card-title">${esc(item.title)}</span></div>
+      <div class="chips">${UI.badge(item.chip, "valid")} ${UI.badge(item.source, "muted")}</div>
+      <div class="confirm-slot"></div>
+    </div>
+    <button class="btn round" data-action="edit" title="Edit ${esc(item.id)}" type="button">${UI.icon("edit")}</button>
+    <button class="btn round danger" data-action="delete" title="Delete ${esc(item.id)}" type="button">${UI.icon("delete")}</button>
+  </div>`;
+}
+
+$("#req-list").addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  const card = button.closest(".req-card");
+  const item = requirements.find((entry) => entry.id === card.dataset.id);
+  if (button.dataset.action === "edit") {
+    if (item.is_table) editTable(item); else editField(item);
+    return;
+  }
+  const sure = await UI.confirm($(".confirm-slot", card),
+    `This will also delete ${item.cases} test cases and clear the last gap check.`);
+  if (!sure) return;
+  const answer = await api("DELETE", `/api/requirements/${item.id}`);
+  if (answer.ok) UI.toast(answer.message); else UI.toast(answer.errors[0], "error");
+  if (editingId === item.id) resetForm();
+  loadRequirements();
+});
+
+// =============================================================== Form Builder
+const formIds = ["f-title", "f-name", "f-type", "f-min", "f-max", "f-places", "f-minlen",
+  "f-maxlen", "f-options", "f-required", "f-description", "f-limits"];
+
+/** Show only the inputs that belong to the chosen data type. */
+function showTypeInputs() {
+  const type = $("#f-type").value;
+  $$("#req-form [data-for]").forEach((block) => {
+    block.hidden = !block.dataset.for.split(" ").includes(type);
+  });
+  if (type === "EMAIL" && !$("#f-limits").checked) $("#length-row").hidden = true;
+}
+
+/** Collect the form values in the shape the backend expects. */
+function readField() {
+  const type = $("#f-type").value;
+  const useLength = type === "STRING" || (type === "EMAIL" && $("#f-limits").checked);
+  return {
+    id: editingFieldId,
+    name: $("#f-name").value,
+    data_type: type,
+    min_value: $("#f-min").value,
+    max_value: $("#f-max").value,
+    decimal_places: $("#f-places").value,
+    min_length: useLength ? $("#f-minlen").value : "",
+    max_length: useLength ? $("#f-maxlen").value : "",
+    allowed_values: $("#f-options").value.split("\n"),
+    required: $("#f-required").checked,
+    description: $("#f-description").value,
+  };
+}
+
+/** The blue sentence under the form that says what the rule means. */
+async function showMeaning() {
+  const answer = await api("POST", "/api/requirements/describe", readField());
+  $("#form-meaning").innerHTML = answer.text ? UI.alert("info", answer.text) : "";
+}
+
+function resetForm() {
+  editingId = "";
+  editingFieldId = "";
+  $("#req-form").reset();
+  $("#form-heading").textContent = "New requirement";
+  $("#form-submit").textContent = "Add Requirement";
+  $("#form-cancel").hidden = true;
+  $("#form-errors").innerHTML = "";
+  showTypeInputs();
+  showMeaning();
+}
+
+/** Open a field requirement in the Form Builder. */
+function editField(item) {
+  const field = item.field || {};
+  editingId = item.id;
+  editingFieldId = field.id || "";
+  $("#f-title").value = item.title;
+  $("#f-name").value = field.name || "";
+  $("#f-type").value = field.data_type || "INTEGER";
+  $("#f-min").value = field.min_value ?? "";
+  $("#f-max").value = field.max_value ?? "";
+  $("#f-places").value = field.decimal_places ?? 2;
+  $("#f-minlen").value = field.min_length ?? "";
+  $("#f-maxlen").value = field.max_length ?? "";
+  $("#f-limits").checked = field.min_length != null || field.max_length != null;
+  $("#f-options").value = (field.allowed_values || []).join("\n");
+  $("#f-required").checked = field.required !== false;
+  $("#f-description").value = field.description || "";
+  $("#form-heading").textContent = `Edit ${item.id}`;
+  $("#form-submit").textContent = "Save Changes";
+  $("#form-cancel").hidden = false;
+  $("#form-errors").innerHTML = "";
+  showTypeInputs();
+  showMeaning();
+  openTab("tab-form");
+  $("#req-form").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+formIds.forEach((id) => {
+  $(`#${id}`).addEventListener("input", () => { showTypeInputs(); showMeaning(); });
+});
+$("#form-cancel").addEventListener("click", resetForm);
+
+$("#req-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const answer = await api("POST", "/api/requirements", {
+    title: $("#f-title").value, field: readField(), edit_id: editingId });
+  if (!UI.showErrors("#form-errors", answer)) return;
+  UI.toast(answer.message);
+  resetForm();
+  if (answer.info) $("#form-errors").innerHTML = UI.alert("info", answer.info);
+  loadRequirements();
+});
+
+// ============================================================== Plain English
+let parsedRows = [];   // what the backend understood (one row per field)
+let dataTypes = [];
+
+$("#english-example").addEventListener("click", () => { $("#english-text").value = exampleText; });
+
+$("#english-understand").addEventListener("click", async () => {
+  const answer = await api("POST", "/api/requirements/parse", { text: $("#english-text").value });
+  $("#english-preview").innerHTML = "";
+  if (!UI.showErrors("#english-errors", answer)) return;
+  $("#english-errors").innerHTML = UI.errors(answer.warnings);
+  parsedRows = answer.rows;
+  dataTypes = answer.types;
+  if (parsedRows.length) showPreview();
+});
+
+/** Editable table of the understood rules, so the tester can fix a value. */
+function showPreview() {
+  const numberCell = (row, key, index) => (
+    `<td><input type="number" step="any" data-row="${index}" data-key="${key}" value="${esc(row[key] ?? "")}"></td>`);
+  const rows = parsedRows.map((row, index) => `<tr>
+    <td><input type="text" data-row="${index}" data-key="name" value="${esc(row.name)}"></td>
+    <td><select data-row="${index}" data-key="data_type">${dataTypes.map((type) => (
+    `<option ${type === row.data_type ? "selected" : ""}>${type}</option>`)).join("")}</select></td>
+    ${numberCell(row, "min_value", index)}${numberCell(row, "max_value", index)}
+    ${numberCell(row, "min_length", index)}${numberCell(row, "max_length", index)}
+    <td><input type="text" data-row="${index}" data-key="allowed_values" value="${esc(row.allowed_values)}"></td>
+    <td><input type="checkbox" data-row="${index}" data-key="required" ${row.required ? "checked" : ""}></td>
+  </tr>`).join("");
+  $("#english-preview").innerHTML = `
+    <p class="atg-section-title">What was understood</p>
+    <p class="atg-caption">Fix any value, then confirm.</p>
+    <div class="atg-table-wrap"><table class="atg-table data"><thead><tr>
+      <th>Field</th><th>Type</th><th>Min</th><th>Max</th><th>Min Len</th><th>Max Len</th>
+      <th>Options</th><th>Required</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" type="button" id="english-confirm">Confirm &amp; Add</button></div>`;
+}
+
+// Keep parsedRows in step with what is typed into the preview table.
+$("#english-preview").addEventListener("input", (event) => {
+  const { row, key } = event.target.dataset;
+  if (row === undefined) return;
+  parsedRows[row][key] = event.target.type === "checkbox" ? event.target.checked : event.target.value;
+});
+
+$("#english-preview").addEventListener("click", async (event) => {
+  if (event.target.id !== "english-confirm") return;
+  const answer = await api("POST", "/api/requirements/confirm", { rows: parsedRows });
+  if (!UI.showErrors("#english-errors", answer)) return;
+  UI.toast(answer.message);
+  $("#english-preview").innerHTML = "";
+  $("#english-text").value = "";
+  loadRequirements();
+});
+
+// ============================================================= Decision Table
+// The table being built: names, the generated rules and the action chosen for each rule.
+let draft = newDraft();
+
+function newDraft() {
+  return { conditions: ["", ""], actions: ["", ""], rules: null, ruleConditions: [],
+    ruleActions: [], editId: "" };
+}
+
+/** Draw the text boxes of the conditions or the actions, each with a remove button. */
+function drawList(kind, label, minimum) {
+  const items = draft[kind];
+  $(`#dt-${kind}`).innerHTML = items.map((value, index) => `
+    <div class="list-row">
+      <label class="field"><span>${label} ${index + 1}</span>
+        <input type="text" data-kind="${kind}" data-index="${index}" value="${esc(value)}"></label>
+      <button class="btn round danger" type="button" data-remove="${kind}" data-index="${index}"
+        title="Remove this ${label.toLowerCase()}" ${items.length <= minimum ? "disabled" : ""}>${UI.icon("delete")}</button>
+    </div>`).join("");
+}
+
+function drawDraft() {
+  drawList("conditions", "Condition", limits.min_conditions);
+  drawList("actions", "Action", limits.min_actions);
+  $("#dt-add-condition").disabled = draft.conditions.length >= limits.max_conditions;
+  $("#dt-add-action").disabled = draft.actions.length >= limits.max_actions;
+  $("#dt-heading").textContent = draft.editId ? `Edit ${draft.editId}` : "New decision table";
+  drawRules();
+}
+
+/** Rule table: T / F per condition and a dropdown to pick the action of every rule. */
+function drawRules() {
+  const box = $("#dt-rules");
+  $("#dt-preview").innerHTML = "";
+  if (!draft.rules) { box.innerHTML = ""; return; }
+  const same = JSON.stringify(draft.ruleConditions) === JSON.stringify(draft.conditions.map((c) => c.trim()));
+  if (!same) {
+    box.innerHTML = UI.alert("info", "The conditions changed. Click Generate Rules again.");
+    return;
+  }
+  const actions = draft.actions.map((action) => action.trim()).filter(Boolean);
+  const head = ["Rule", ...draft.ruleConditions, "Action"].map((name) => `<th>${esc(name)}</th>`).join("");
+  const body = draft.rules.map((rule, index) => `<tr><td>${esc(rule.id)}</td>
+    ${rule.marks.map((mark) => `<td>${esc(mark)}</td>`).join("")}
+    <td><select data-rule="${index}"><option value="">(choose)</option>${actions.map((action) => (
+    `<option ${draft.ruleActions[index] === action ? "selected" : ""}>${esc(action)}</option>`)).join("")}
+    </select></td></tr>`).join("");
+  box.innerHTML = `<div class="atg-table-wrap"><table class="atg-table"><thead><tr>${head}</tr></thead>
+    <tbody>${body}</tbody></table></div><p class="atg-caption" style="margin-top:8px">T = Yes, F = No</p>`;
+  showSimplified();
+}
+
+function tableBody() {
+  return { name: $("#dt-name").value, conditions: draft.conditions, actions: draft.actions,
+    rule_actions: draft.ruleActions, edit_id: draft.editId };
+}
+
+/** Once every rule has an action, show how the table can be simplified. */
+async function showSimplified() {
+  const answer = await api("POST", "/api/decision-table/preview", tableBody());
+  $("#dt-preview").innerHTML = answer.ok && answer.ready
+    ? UI.alert("success", answer.banner) + UI.gridTable(answer.table) : "";
+}
+
+$("#tab-table").addEventListener("input", (event) => {
+  const { kind, index, rule } = event.target.dataset;
+  if (kind) draft[kind][index] = event.target.value;
+  if (rule !== undefined) { draft.ruleActions[rule] = event.target.value; showSimplified(); }
+});
+// When a condition name changes, the old rules no longer match: say so.
+$("#tab-table").addEventListener("change", (event) => {
+  if (event.target.dataset.kind) drawRules();
+});
+
+$("#tab-table").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-remove]");
+  if (!button) return;
+  draft[button.dataset.remove].splice(Number(button.dataset.index), 1);
+  drawDraft();
+});
+$("#dt-add-condition").addEventListener("click", () => { draft.conditions.push(""); drawDraft(); });
+$("#dt-add-action").addEventListener("click", () => { draft.actions.push(""); drawDraft(); });
+
+$("#dt-generate").addEventListener("click", async () => {
+  const answer = await api("POST", "/api/decision-table/rules", tableBody());
+  if (!UI.showErrors("#dt-errors", answer)) return;
+  const unchanged = JSON.stringify(answer.conditions) === JSON.stringify(draft.ruleConditions);
+  draft.rules = answer.rules;
+  draft.ruleConditions = answer.conditions;
+  if (!unchanged || draft.ruleActions.length !== answer.rules.length) {
+    draft.ruleActions = answer.rules.map(() => "");
+  }
+  drawRules();
+});
+
+function clearTable() {
+  draft = newDraft();
+  $("#dt-name").value = "";
+  $("#dt-errors").innerHTML = "";
+  drawDraft();
+}
+$("#dt-clear").addEventListener("click", clearTable);
+
+$("#dt-save").addEventListener("click", async () => {
+  const answer = await api("POST", "/api/decision-table", tableBody());
+  if (!UI.showErrors("#dt-errors", answer)) return;
+  UI.toast(answer.message);
+  clearTable();
+  loadRequirements();
+});
+
+/** Open a decision-table requirement in the Decision Table tab. */
+async function editTable(item) {
+  draft = { conditions: [...item.table.conditions], actions: [...item.table.actions], rules: null,
+    ruleConditions: [], ruleActions: [], editId: item.id };
+  $("#dt-name").value = item.table.name;
+  const answer = await api("POST", "/api/decision-table/rules", tableBody());
+  if (answer.ok) {
+    draft.rules = answer.rules;
+    draft.ruleConditions = answer.conditions;
+    draft.ruleActions = item.table.rule_actions.map((action) => action || "");
+  }
+  drawDraft();
+  openTab("tab-table");
+  $("#tab-table").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ====================================================================== start
+loadRequirements().then(() => { drawDraft(); showTypeInputs(); showMeaning(); });

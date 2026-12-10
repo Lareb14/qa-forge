@@ -4,7 +4,7 @@ Thank you for testing AutoTestGen 2.0. Please do the 10 tasks below **without re
 page first**, tick the result, and then fill in the ratings at the end.
 
 - **Tester name:** ____________________  **Date:** ____________
-- **Start the app:** `streamlit run app.py`
+- **Start the app:** `python server.py`, then open http://localhost:5000
 
 ## Part 1: Tasks
 

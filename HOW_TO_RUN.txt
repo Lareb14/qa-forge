@@ -23,7 +23,7 @@ How to start
      "More info" and then "Run anyway".
    - The first run sets things up and takes a few minutes. Later runs start
      in a few seconds.
-4. The app opens in your browser at http://localhost:8501
+4. The app opens in your browser at http://localhost:5000
    Keep the black window open while you use the app.
 
 
@@ -45,5 +45,5 @@ If something goes wrong
 - "Python was not found": install Python as described above, then run
   run.bat again.
 - "Installation failed": check the internet connection, then run run.bat again.
-- The browser does not open: open it yourself and go to http://localhost:8501
+- The browser does not open: open it yourself and go to http://localhost:5000
 - More details are in README.md and in the docs folder.

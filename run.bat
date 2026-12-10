@@ -30,7 +30,8 @@ if not exist "venv\Scripts\python.exe" (
     )
 )
 
-echo Starting QA Forge. The app opens in your browser at http://localhost:8501
+echo Starting QA Forge. The app opens in your browser at http://localhost:5000
 echo Keep this window open while you use the app. Close it to stop the app.
-"venv\Scripts\python.exe" -m streamlit run app.py --browser.gatherUsageStats false
+start "" /b cmd /c "timeout /t 3 >nul & start http://localhost:5000"
+"venv\Scripts\python.exe" server.py
 pause

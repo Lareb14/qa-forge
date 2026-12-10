@@ -1,7 +1,8 @@
-streamlit>=1.68
-pandas>=2.0
-plotly>=5.18
+flask>=3.0
+markdown>=3.5
 openpyxl>=3.1
+certifi
+gunicorn>=22.0; platform_system != "Windows"
 pytest>=8.0
 pytest-cov>=5.0
 pylint>=3.0
