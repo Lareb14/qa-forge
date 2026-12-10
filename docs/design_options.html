@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA Forge – 3 design options</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:#e9ebf0;color:#111;padding:28px}
+.pick{max-width:1240px;margin:0 auto 18px;display:flex;align-items:center;gap:14px}
+.pick b{font-size:22px;background:#111;color:#fff;border-radius:10px;padding:6px 14px}
+.pick span{font-size:16px;color:#444}
+.frame{max-width:1240px;margin:0 auto 56px;border-radius:26px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(0,0,0,.45)}
+.nav{display:flex;align-items:center;gap:26px;padding:18px 34px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+.logo i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:800}
+.links{display:flex;gap:22px;margin-left:auto;font-size:14.5px;font-weight:500}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:44px;align-items:center;padding:46px 54px 30px}
+h1{font-size:54px;line-height:1.06;letter-spacing:-.03em}
+.sub{font-size:18px;line-height:1.6;margin:18px 0 26px;max-width:500px}
+.btns{display:flex;gap:12px}
+.btn{padding:14px 24px;border-radius:14px;font-weight:700;font-size:15.5px}
+.panel{border-radius:20px;overflow:hidden}
+.bar{padding:13px 16px;font-size:13px;display:flex;gap:8px;align-items:center}
+.bar u{width:10px;height:10px;border-radius:50%;display:block}
+.row{display:flex;align-items:center;padding:12px 16px;font-size:14px;gap:12px}
+.row code{font-family:Consolas,monospace;min-width:92px}
+.row em{flex:1;font-style:normal;opacity:.6}
+.tag{padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:600}
+.ok{background:#dcfce7;color:#166534}.bad{background:#fee2e2;color:#991b1b}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:10px 54px 22px}
+.stat{border-radius:18px;padding:20px 22px}
+.stat small{font-size:13px;opacity:.65;font-weight:500}
+.stat div{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:0 54px 50px}
+.feat{border-radius:18px;padding:24px 22px}
+.feat .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;margin-bottom:16px}
+.feat h3{font-size:17px;margin-bottom:6px}
+.feat p{font-size:14px;line-height:1.5;opacity:.7}
+
+/* ---------- 1: Sunrise (light, warm orange glass) ---------- */
+.d1{background:radial-gradient(60% 70% at 100% 0%,#ffd9b0 0%,rgba(255,217,176,0) 60%),radial-gradient(50% 60% at 0% 100%,#ffe9a8 0%,rgba(255,233,168,0) 60%),#fffaf3;color:#27160a}
+.d1 .logo i{background:linear-gradient(135deg,#f97316,#fbbf24);color:#fff}
+.d1 .links b{background:#f97316;color:#fff;padding:8px 15px;border-radius:11px;font-weight:600}
+.d1 h1{font-family:'Space Grotesk',sans-serif}
+.d1 h1 span{background:linear-gradient(100deg,#ea580c,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.d1 .sub{color:#6b4a2f}
+.d1 .btn.a{background:linear-gradient(135deg,#f97316,#fbbf24);color:#fff;box-shadow:0 14px 30px -10px rgba(249,115,22,.8)}
+.d1 .btn.b{background:#fff;border:1px solid #f1d9bf}
+.d1 .panel,.d1 .stat,.d1 .feat{background:rgba(255,255,255,.72);border:1px solid #fff;backdrop-filter:blur(14px);box-shadow:0 24px 50px -26px rgba(180,90,10,.45)}
+.d1 .bar{background:#fff4e6;color:#9a5a1d}.d1 .row{border-top:1px solid #fbe9d5}
+.d1 .feat .ic{background:linear-gradient(135deg,#ffedd5,#fef3c7);color:#ea580c}
+
+/* ---------- 2: Aurora (light, colourful mesh gradient) ---------- */
+.d2{background:radial-gradient(45% 55% at 12% 8%,#c7d2fe 0%,rgba(199,210,254,0) 65%),radial-gradient(45% 55% at 92% 10%,#fbcfe8 0%,rgba(251,207,232,0) 65%),radial-gradient(50% 60% at 60% 100%,#a7f3d0 0%,rgba(167,243,208,0) 60%),#fbfbff;color:#17123a}
+.d2 .logo i{background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff}
+.d2 .nav{background:rgba(255,255,255,.6);backdrop-filter:blur(14px);margin:18px 26px 0;border-radius:18px;border:1px solid #fff}
+.d2 .links b{background:#17123a;color:#fff;padding:8px 15px;border-radius:999px;font-weight:600}
+.d2 h1{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800}
+.d2 h1 span{background:linear-gradient(95deg,#6366f1,#ec4899 55%,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.d2 .sub{color:#4b4670}
+.d2 .btn.a{background:linear-gradient(95deg,#6366f1,#ec4899);color:#fff;border-radius:999px;box-shadow:0 14px 30px -10px rgba(236,72,153,.7)}
+.d2 .btn.b{background:#fff;border:1px solid #e3e1f5;border-radius:999px}
+.d2 .panel{background:#fff;border:1px solid #ecebfa;box-shadow:0 30px 60px -28px rgba(99,102,241,.55)}
+.d2 .bar{background:#17123a;color:#c7c4e8}.d2 .row{border-top:1px solid #f0effa}
+.d2 .stat{color:#fff}
+.d2 .stat:nth-child(1){background:linear-gradient(135deg,#6366f1,#818cf8)}
+.d2 .stat:nth-child(2){background:linear-gradient(135deg,#ec4899,#f472b6)}
+.d2 .stat:nth-child(3){background:linear-gradient(135deg,#10b981,#34d399)}
+.d2 .stat:nth-child(4){background:linear-gradient(135deg,#f59e0b,#fbbf24)}
+.d2 .stat small{opacity:.9}
+.d2 .feat{background:#fff;border:1px solid #ecebfa;box-shadow:0 20px 40px -26px rgba(23,18,58,.35)}
+.d2 .feat:nth-child(1) .ic{background:#e0e7ff;color:#4f46e5}.d2 .feat:nth-child(2) .ic{background:#fce7f3;color:#db2777}
+.d2 .feat:nth-child(3) .ic{background:#d1fae5;color:#059669}.d2 .feat:nth-child(4) .ic{background:#fef3c7;color:#d97706}
+
+/* ---------- 3: Emerald Pro (white, clean, premium corporate) ---------- */
+.d3{background:#fff;color:#0b1f17}
+.d3 .nav{border-bottom:1px solid #eef2f0}
+.d3 .logo i{background:#0b3d2e;color:#a7f3d0}
+.d3 .links b{background:#0b3d2e;color:#fff;padding:9px 16px;border-radius:10px;font-weight:600}
+.d3 .hero{background:linear-gradient(180deg,#f3faf6,#fff)}
+.d3 h1{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800}
+.d3 h1 span{color:#059669}
+.d3 .sub{color:#4a5f56}
+.d3 .btn.a{background:#0b3d2e;color:#fff;box-shadow:0 14px 28px -12px rgba(11,61,46,.8)}
+.d3 .btn.b{background:#fff;border:1px solid #d7e3dd}
+.d3 .panel{background:#0b3d2e;color:#e8fff5;box-shadow:0 30px 60px -28px rgba(11,61,46,.7)}
+.d3 .bar{background:#082c21;color:#86c9ad}.d3 .row{border-top:1px solid rgba(255,255,255,.08)}
+.d3 .row em{opacity:.7}
+.d3 .ok{background:rgba(52,211,153,.2);color:#6ee7b7}.d3 .bad{background:rgba(248,113,113,.2);color:#fca5a5}
+.d3 .stat{background:#fff;border:1px solid #e6eeea;box-shadow:0 10px 26px -18px rgba(11,61,46,.4)}
+.d3 .stat div{color:#0b3d2e}
+.d3 .feat{background:#f6faf8;border:1px solid #e6eeea}
+.d3 .feat .ic{background:#0b3d2e;color:#a7f3d0}
+</style>
+</head>
+<body>
+
+<!-- ===== shared content, three skins ===== -->
+<div class="pick"><b>Design 1</b><span>"Sunrise" — halka garam background, orange gradient, glass cards</span></div>
+<div class="frame d1">
+  <div class="nav"><div class="logo"><i>QA</i>QA Forge</div>
+    <div class="links"><b>Home</b><span>Requirements</span><span>Analysis</span><span>Test Cases</span><span>Gap Checker</span><span>Website Checker</span><span>Export</span></div></div>
+  <div class="hero"><div><h1>Type a rule.<br><span>Get your test cases.</span></h1>
+    <p class="sub">Edge values, groups and ready-to-use test cases from one rule. Then check your own tests and your website.</p>
+    <div class="btns"><div class="btn a">Start New Project</div><div class="btn b">Try Demo Project</div></div></div>
+    <div class="panel"><div class="bar"><u style="background:#f87171"></u><u style="background:#fbbf24"></u><u style="background:#34d399"></u>&nbsp; Rule <b>Age: 18 to 60</b></div>
+      <div class="row"><code>Age = 17</code><em>Min-1</em><span class="tag bad">Invalid</span></div>
+      <div class="row"><code>Age = 18</code><em>Min</em><span class="tag ok">Valid</span></div>
+      <div class="row"><code>Age = 60</code><em>Max</em><span class="tag ok">Valid</span></div>
+      <div class="row"><code>Age = 61</code><em>Max+1</em><span class="tag bad">Invalid</span></div></div></div>
+  <div class="stats"><div class="stat"><small>Requirements</small><div>7</div></div><div class="stat"><small>Test cases</small><div>57</div></div><div class="stat"><small>Gap coverage</small><div>30.5%</div></div><div class="stat"><small>Website verdict</small><div>BAD</div></div></div>
+  <div class="feats"><div class="feat"><div class="ic">⚡</div><h3>Test case generator</h3><p>Edge values, groups and decision-table rules.</p></div><div class="feat"><div class="ic">◎</div><h3>Gap checker</h3><p>See which values your own tests missed.</p></div><div class="feat"><div class="ic">◍</div><h3>Website checker</h3><p>Broken links, accessibility and security.</p></div><div class="feat"><div class="ic">⤓</div><h3>Excel export</h3><p>One formatted workbook with every result.</p></div></div>
+</div>
+
+<div class="pick"><b>Design 2</b><span>"Aurora" — safed background, rangeen (neela-gulabi-sabz) gradient, rangeen number cards</span></div>
+<div class="frame d2">
+  <div class="nav"><div class="logo"><i>QA</i>QA Forge</div>
+    <div class="links"><b>Home</b><span>Requirements</span><span>Analysis</span><span>Test Cases</span><span>Gap Checker</span><span>Website Checker</span><span>Export</span></div></div>
+  <div class="hero"><div><h1>Type a rule.<br><span>Get your test cases.</span></h1>
+    <p class="sub">Edge values, groups and ready-to-use test cases from one rule. Then check your own tests and your website.</p>
+    <div class="btns"><div class="btn a">Start New Project</div><div class="btn b">Try Demo Project</div></div></div>
+    <div class="panel"><div class="bar"><u style="background:#f87171"></u><u style="background:#fbbf24"></u><u style="background:#34d399"></u>&nbsp; Rule <b>Age: 18 to 60</b></div>
+      <div class="row"><code>Age = 17</code><em>Min-1</em><span class="tag bad">Invalid</span></div>
+      <div class="row"><code>Age = 18</code><em>Min</em><span class="tag ok">Valid</span></div>
+      <div class="row"><code>Age = 60</code><em>Max</em><span class="tag ok">Valid</span></div>
+      <div class="row"><code>Age = 61</code><em>Max+1</em><span class="tag bad">Invalid</span></div></div></div>
+  <div class="stats"><div class="stat"><small>Requirements</small><div>7</div></div><div class="stat"><small>Test cases</small><div>57</div></div><div class="stat"><small>Gap coverage</small><div>30.5%</div></div><div class="stat"><small>Website verdict</small><div>BAD</div></div></div>
+  <div class="feats"><div class="feat"><div class="ic">⚡</div><h3>Test case generator</h3><p>Edge values, groups and decision-table rules.</p></div><div class="feat"><div class="ic">◎</div><h3>Gap checker</h3><p>See which values your own tests missed.</p></div><div class="feat"><div class="ic">◍</div><h3>Website checker</h3><p>Broken links, accessibility and security.</p></div><div class="feat"><div class="ic">⤓</div><h3>Excel export</h3><p>One formatted workbook with every result.</p></div></div>
+</div>
+
+<div class="pick"><b>Design 3</b><span>"Emerald Pro" — saaf safed, gehra sabz, corporate / premium</span></div>
+<div class="frame d3">
+  <div class="nav"><div class="logo"><i>QA</i>QA Forge</div>
+    <div class="links"><b>Home</b><span>Requirements</span><span>Analysis</span><span>Test Cases</span><span>Gap Checker</span><span>Website Checker</span><span>Export</span></div></div>
+  <div class="hero"><div><h1>Type a rule.<br><span>Get your test cases.</span></h1>
+    <p class="sub">Edge values, groups and ready-to-use test cases from one rule. Then check your own tests and your website.</p>
+    <div class="btns"><div class="btn a">Start New Project</div><div class="btn b">Try Demo Project</div></div></div>
+    <div class="panel"><div class="bar"><u style="background:#f87171"></u><u style="background:#fbbf24"></u><u style="background:#34d399"></u>&nbsp; Rule <b>Age: 18 to 60</b></div>
+      <div class="row"><code>Age = 17</code><em>Min-1</em><span class="tag bad">Invalid</span></div>
+      <div class="row"><code>Age = 18</code><em>Min</em><span class="tag ok">Valid</span></div>
+      <div class="row"><code>Age = 60</code><em>Max</em><span class="tag ok">Valid</span></div>
+      <div class="row"><code>Age = 61</code><em>Max+1</em><span class="tag bad">Invalid</span></div></div></div>
+  <div class="stats"><div class="stat"><small>Requirements</small><div>7</div></div><div class="stat"><small>Test cases</small><div>57</div></div><div class="stat"><small>Gap coverage</small><div>30.5%</div></div><div class="stat"><small>Website verdict</small><div>BAD</div></div></div>
+  <div class="feats"><div class="feat"><div class="ic">⚡</div><h3>Test case generator</h3><p>Edge values, groups and decision-table rules.</p></div><div class="feat"><div class="ic">◎</div><h3>Gap checker</h3><p>See which values your own tests missed.</p></div><div class="feat"><div class="ic">◍</div><h3>Website checker</h3><p>Broken links, accessibility and security.</p></div><div class="feat"><div class="ic">⤓</div><h3>Excel export</h3><p>One formatted workbook with every result.</p></div></div>
+</div>
+
+</body>
+</html>

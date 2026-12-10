@@ -1,0 +1,49 @@
+QA Forge - how to run
+=====================
+
+QA Forge is a test case generator. You type a rule (for example "Age: 18 to 60")
+and it gives you test cases. It can also check your own tests for gaps, check a
+web page for problems, and export everything to Excel.
+
+
+What you need
+-------------
+1. A Windows laptop with internet (only needed for the first run).
+2. Python 3.11 or newer.
+   Get it from https://www.python.org/downloads/
+   During the installation, tick "Add python.exe to PATH".
+
+
+How to start
+------------
+1. Unzip "QA Forge Project.zip" anywhere, for example on the Desktop.
+2. Open the "QA Forge" folder.
+3. Double-click "run.bat".
+   - If Windows shows a blue "Windows protected your PC" box, click
+     "More info" and then "Run anyway".
+   - The first run sets things up and takes a few minutes. Later runs start
+     in a few seconds.
+4. The app opens in your browser at http://localhost:8501
+   Keep the black window open while you use the app.
+
+
+How to stop
+-----------
+Close the black window.
+
+
+First things to try
+-------------------
+- On the Home page, type a rule under "See it in action" and click Generate.
+- Click "Project" (top right) and then "Load Demo" to load a ready-made
+  example project with 7 requirements and 57 test cases.
+- The round button at the top right switches between dark and light mode.
+
+
+If something goes wrong
+-----------------------
+- "Python was not found": install Python as described above, then run
+  run.bat again.
+- "Installation failed": check the internet connection, then run run.bat again.
+- The browser does not open: open it yourself and go to http://localhost:8501
+- More details are in README.md and in the docs folder.

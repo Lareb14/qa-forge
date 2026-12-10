@@ -1,0 +1,2902 @@
+{
+  "app": "AutoTestGen",
+  "version": "2.0",
+  "name": "Student Registration System",
+  "description": "Demo project: registration rules, two decision tables, a gap check of a tester's own test cases and a website check.",
+  "created_at": "2026-12-09T21:53:23",
+  "updated_at": "2026-12-09T21:53:24",
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "title": "Age validation",
+      "text": "Age: 18 to 60",
+      "source": "english",
+      "fields": [
+        {
+          "name": "Age",
+          "data_type": "INTEGER",
+          "min_value": 18.0,
+          "max_value": 60.0,
+          "decimal_places": 2,
+          "min_length": null,
+          "max_length": null,
+          "allowed_values": [],
+          "required": true,
+          "description": "",
+          "id": "7db0dbf7"
+        }
+      ],
+      "decision_table": null,
+      "created_at": "2026-12-09T21:53:23"
+    },
+    {
+      "id": "REQ-002",
+      "title": "Password validation",
+      "text": "Password must be 8 to 16 characters.",
+      "source": "english",
+      "fields": [
+        {
+          "name": "Password",
+          "data_type": "STRING",
+          "min_value": null,
+          "max_value": null,
+          "decimal_places": 2,
+          "min_length": 8,
+          "max_length": 16,
+          "allowed_values": [],
+          "required": true,
+          "description": "",
+          "id": "7c2051f1"
+        }
+      ],
+      "decision_table": null,
+      "created_at": "2026-12-09T21:53:23"
+    },
+    {
+      "id": "REQ-003",
+      "title": "Email validation",
+      "text": "Email must be a valid email address.",
+      "source": "english",
+      "fields": [
+        {
+          "name": "Email",
+          "data_type": "EMAIL",
+          "min_value": null,
+          "max_value": null,
+          "decimal_places": 2,
+          "min_length": null,
+          "max_length": null,
+          "allowed_values": [],
+          "required": true,
+          "description": "",
+          "id": "bbcecc6f"
+        }
+      ],
+      "decision_table": null,
+      "created_at": "2026-12-09T21:53:23"
+    },
+    {
+      "id": "REQ-004",
+      "title": "CGPA validation",
+      "text": "CGPA must be between 0.00 and 4.00.",
+      "source": "english",
+      "fields": [
+        {
+          "name": "CGPA",
+          "data_type": "DECIMAL",
+          "min_value": 0.0,
+          "max_value": 4.0,
+          "decimal_places": 2,
+          "min_length": null,
+          "max_length": null,
+          "allowed_values": [],
+          "required": true,
+          "description": "",
+          "id": "b0a62745"
+        }
+      ],
+      "decision_table": null,
+      "created_at": "2026-12-09T21:53:23"
+    },
+    {
+      "id": "REQ-005",
+      "title": "Program validation",
+      "text": "Program must be one of BSCS, BSSE, BSIT.",
+      "source": "english",
+      "fields": [
+        {
+          "name": "Program",
+          "data_type": "ENUM",
+          "min_value": null,
+          "max_value": null,
+          "decimal_places": 2,
+          "min_length": null,
+          "max_length": null,
+          "allowed_values": [
+            "BSCS",
+            "BSSE",
+            "BSIT"
+          ],
+          "required": true,
+          "description": "",
+          "id": "6ca0d9e4"
+        }
+      ],
+      "decision_table": null,
+      "created_at": "2026-12-09T21:53:23"
+    },
+    {
+      "id": "REQ-006",
+      "title": "Login decision table",
+      "text": "Decision table 'Login' with conditions Valid Username, Valid Password and actions Login Success, Show Error.",
+      "source": "decision_table",
+      "fields": [],
+      "decision_table": {
+        "name": "Login",
+        "conditions": [
+          "Valid Username",
+          "Valid Password"
+        ],
+        "actions": [
+          "Login Success",
+          "Show Error"
+        ],
+        "rules": [
+          {
+            "id": "R1",
+            "values": [
+              true,
+              true
+            ],
+            "action": "Login Success"
+          },
+          {
+            "id": "R2",
+            "values": [
+              true,
+              false
+            ],
+            "action": "Show Error"
+          },
+          {
+            "id": "R3",
+            "values": [
+              false,
+              true
+            ],
+            "action": "Show Error"
+          },
+          {
+            "id": "R4",
+            "values": [
+              false,
+              false
+            ],
+            "action": "Show Error"
+          }
+        ],
+        "simplified_rules": [
+          {
+            "id": "R1",
+            "values": [
+              true,
+              true
+            ],
+            "action": "Login Success"
+          },
+          {
+            "id": "R2",
+            "values": [
+              null,
+              false
+            ],
+            "action": "Show Error"
+          },
+          {
+            "id": "R3",
+            "values": [
+              false,
+              true
+            ],
+            "action": "Show Error"
+          }
+        ]
+      },
+      "created_at": "2026-12-09T21:53:23"
+    },
+    {
+      "id": "REQ-007",
+      "title": "Scholarship decision table",
+      "text": "Decision table 'Scholarship' with conditions High CGPA, Low Income, Full Time and actions Full Scholarship, Partial Scholarship, Not Eligible.",
+      "source": "decision_table",
+      "fields": [],
+      "decision_table": {
+        "name": "Scholarship",
+        "conditions": [
+          "High CGPA",
+          "Low Income",
+          "Full Time"
+        ],
+        "actions": [
+          "Full Scholarship",
+          "Partial Scholarship",
+          "Not Eligible"
+        ],
+        "rules": [
+          {
+            "id": "R1",
+            "values": [
+              true,
+              true,
+              true
+            ],
+            "action": "Full Scholarship"
+          },
+          {
+            "id": "R2",
+            "values": [
+              true,
+              true,
+              false
+            ],
+            "action": "Not Eligible"
+          },
+          {
+            "id": "R3",
+            "values": [
+              true,
+              false,
+              true
+            ],
+            "action": "Partial Scholarship"
+          },
+          {
+            "id": "R4",
+            "values": [
+              true,
+              false,
+              false
+            ],
+            "action": "Not Eligible"
+          },
+          {
+            "id": "R5",
+            "values": [
+              false,
+              true,
+              true
+            ],
+            "action": "Partial Scholarship"
+          },
+          {
+            "id": "R6",
+            "values": [
+              false,
+              true,
+              false
+            ],
+            "action": "Not Eligible"
+          },
+          {
+            "id": "R7",
+            "values": [
+              false,
+              false,
+              true
+            ],
+            "action": "Not Eligible"
+          },
+          {
+            "id": "R8",
+            "values": [
+              false,
+              false,
+              false
+            ],
+            "action": "Not Eligible"
+          }
+        ],
+        "simplified_rules": [
+          {
+            "id": "R1",
+            "values": [
+              true,
+              true,
+              true
+            ],
+            "action": "Full Scholarship"
+          },
+          {
+            "id": "R2",
+            "values": [
+              null,
+              null,
+              false
+            ],
+            "action": "Not Eligible"
+          },
+          {
+            "id": "R3",
+            "values": [
+              true,
+              false,
+              true
+            ],
+            "action": "Partial Scholarship"
+          },
+          {
+            "id": "R4",
+            "values": [
+              false,
+              true,
+              true
+            ],
+            "action": "Partial Scholarship"
+          },
+          {
+            "id": "R5",
+            "values": [
+              false,
+              false,
+              true
+            ],
+            "action": "Not Eligible"
+          }
+        ]
+      },
+      "created_at": "2026-12-09T21:53:23"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "requirement_id": "REQ-001",
+      "field_name": "Age",
+      "technique": "BVA",
+      "scenario": "Verify Age with Min-1 value: 17",
+      "precondition": "Application is running and the Age validation input form is open.",
+      "steps": [
+        "Open the Age validation form.",
+        "Enter \"17\" in the Age field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Age": 17
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Age = 17 and shows a validation error.",
+      "reason": "17 is just below the lowest allowed value (18). It should be rejected.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "Min-1 (just below lower limit)"
+    },
+    {
+      "id": "TC-002",
+      "requirement_id": "REQ-001",
+      "field_name": "Age",
+      "technique": "BVA",
+      "scenario": "Verify Age with Min value: 18",
+      "precondition": "Application is running and the Age validation input form is open.",
+      "steps": [
+        "Open the Age validation form.",
+        "Enter \"18\" in the Age field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Age": 18
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Age = 18 and proceeds successfully.",
+      "reason": "18 is the lowest allowed value. It should be accepted.",
+      "priority": "High",
+      "test_type": "Positive",
+      "source_label": "Min (lower limit)"
+    },
+    {
+      "id": "TC-003",
+      "requirement_id": "REQ-001",
+      "field_name": "Age",
+      "technique": "BVA",
+      "scenario": "Verify Age with Min+1 value: 19",
+      "precondition": "Application is running and the Age validation input form is open.",
+      "steps": [
+        "Open the Age validation form.",
+        "Enter \"19\" in the Age field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Age": 19
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Age = 19 and proceeds successfully.",
+      "reason": "19 is just inside the lower limit. It should be accepted.",
+      "priority": "Medium",
+      "test_type": "Positive",
+      "source_label": "Min+1 (just above lower limit)"
+    },
+    {
+      "id": "TC-004",
+      "requirement_id": "REQ-001",
+      "field_name": "Age",
+      "technique": "BVA",
+      "scenario": "Verify Age with Max-1 value: 59",
+      "precondition": "Application is running and the Age validation input form is open.",
+      "steps": [
+        "Open the Age validation form.",
+        "Enter \"59\" in the Age field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Age": 59
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Age = 59 and proceeds successfully.",
+      "reason": "59 is just inside the upper limit. It should be accepted.",
+      "priority": "Medium",
+      "test_type": "Positive",
+      "source_label": "Max-1 (just below upper limit)"
+    },
+    {
+      "id": "TC-005",
+      "requirement_id": "REQ-001",
+      "field_name": "Age",
+      "technique": "BVA",
+      "scenario": "Verify Age with Max value: 60",
+      "precondition": "Application is running and the Age validation input form is open.",
+      "steps": [
+        "Open the Age validation form.",
+        "Enter \"60\" in the Age field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Age": 60
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Age = 60 and proceeds successfully.",
+      "reason": "60 is the highest allowed value. It should be accepted.",
+      "priority": "High",
+      "test_type": "Positive",
+      "source_label": "Max (upper limit)"
+    },
+    {
+      "id": "TC-006",
+      "requirement_id": "REQ-001",
+      "field_name": "Age",
+      "technique": "BVA",
+      "scenario": "Verify Age with Max+1 value: 61",
+      "precondition": "Application is running and the Age validation input form is open.",
+      "steps": [
+        "Open the Age validation form.",
+        "Enter \"61\" in the Age field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Age": 61
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Age = 61 and shows a validation error.",
+      "reason": "61 is just above the highest allowed value (60). It should be rejected.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "Max+1 (just above upper limit)"
+    },
+    {
+      "id": "TC-007",
+      "requirement_id": "REQ-001",
+      "field_name": "Age",
+      "technique": "EP",
+      "scenario": "Verify Age with Correct value: 39",
+      "precondition": "Application is running and the Age validation input form is open.",
+      "steps": [
+        "Open the Age validation form.",
+        "Enter \"39\" in the Age field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Age": 39
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Age = 39 and proceeds successfully.",
+      "reason": "Stands for every value from 18 to 60; one test covers the whole group.",
+      "priority": "Low",
+      "test_type": "Positive",
+      "source_label": "EC1"
+    },
+    {
+      "id": "TC-008",
+      "requirement_id": "REQ-001",
+      "field_name": "Age",
+      "technique": "EP",
+      "scenario": "Verify Age with Too small value: 13",
+      "precondition": "Application is running and the Age validation input form is open.",
+      "steps": [
+        "Open the Age validation form.",
+        "Enter \"13\" in the Age field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Age": 13
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Age = 13 and shows a validation error.",
+      "reason": "Stands for all values under 18; they should all be rejected.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC2"
+    },
+    {
+      "id": "TC-009",
+      "requirement_id": "REQ-001",
+      "field_name": "Age",
+      "technique": "EP",
+      "scenario": "Verify Age with Too big value: 65",
+      "precondition": "Application is running and the Age validation input form is open.",
+      "steps": [
+        "Open the Age validation form.",
+        "Enter \"65\" in the Age field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Age": 65
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Age = 65 and shows a validation error.",
+      "reason": "Stands for all values over 60; they should all be rejected.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC3"
+    },
+    {
+      "id": "TC-010",
+      "requirement_id": "REQ-001",
+      "field_name": "Age",
+      "technique": "EP",
+      "scenario": "Verify Age with Not a number value: abc",
+      "precondition": "Application is running and the Age validation input form is open.",
+      "steps": [
+        "Open the Age validation form.",
+        "Enter \"abc\" in the Age field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Age": "abc"
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Age = abc and shows a validation error.",
+      "reason": "Letters are not a number, so the field must reject them.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC4"
+    },
+    {
+      "id": "TC-011",
+      "requirement_id": "REQ-001",
+      "field_name": "Age",
+      "technique": "EP",
+      "scenario": "Verify Age with Not a whole number value: 18.5",
+      "precondition": "Application is running and the Age validation input form is open.",
+      "steps": [
+        "Open the Age validation form.",
+        "Enter \"18.5\" in the Age field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Age": 18.5
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Age = 18.5 and shows a validation error.",
+      "reason": "Age must be a whole number, so 18.5 should be rejected.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC5"
+    },
+    {
+      "id": "TC-012",
+      "requirement_id": "REQ-001",
+      "field_name": "Age",
+      "technique": "EP",
+      "scenario": "Verify Age with Empty value: (empty)",
+      "precondition": "Application is running and the Age validation input form is open.",
+      "steps": [
+        "Open the Age validation form.",
+        "Enter \"(empty)\" in the Age field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Age": ""
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Age = (empty) and shows a validation error.",
+      "reason": "The field is required, so an empty value must be rejected.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC6"
+    },
+    {
+      "id": "TC-013",
+      "requirement_id": "REQ-002",
+      "field_name": "Password",
+      "technique": "BVA, EP",
+      "scenario": "Verify Password with Min-1 value: Test123",
+      "precondition": "Application is running and the Password validation input form is open.",
+      "steps": [
+        "Open the Password validation form.",
+        "Enter \"Test123\" in the Password field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Password": "Test123"
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Password = Test123 and shows a validation error.",
+      "reason": "A 7-character value is just below the minimum length (8). It should be rejected. Fewer than 8 characters should be rejected.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "Min-1 (just below lower limit) / EC2"
+    },
+    {
+      "id": "TC-014",
+      "requirement_id": "REQ-002",
+      "field_name": "Password",
+      "technique": "BVA",
+      "scenario": "Verify Password with Min value: Test1234",
+      "precondition": "Application is running and the Password validation input form is open.",
+      "steps": [
+        "Open the Password validation form.",
+        "Enter \"Test1234\" in the Password field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Password": "Test1234"
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Password = Test1234 and proceeds successfully.",
+      "reason": "An 8-character value is exactly the minimum length. It should be accepted.",
+      "priority": "High",
+      "test_type": "Positive",
+      "source_label": "Min (lower limit)"
+    },
+    {
+      "id": "TC-015",
+      "requirement_id": "REQ-002",
+      "field_name": "Password",
+      "technique": "BVA",
+      "scenario": "Verify Password with Min+1 value: Test1234T",
+      "precondition": "Application is running and the Password validation input form is open.",
+      "steps": [
+        "Open the Password validation form.",
+        "Enter \"Test1234T\" in the Password field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Password": "Test1234T"
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Password = Test1234T and proceeds successfully.",
+      "reason": "A 9-character value is just inside the minimum length. It should be accepted.",
+      "priority": "Medium",
+      "test_type": "Positive",
+      "source_label": "Min+1 (just above lower limit)"
+    },
+    {
+      "id": "TC-016",
+      "requirement_id": "REQ-002",
+      "field_name": "Password",
+      "technique": "BVA",
+      "scenario": "Verify Password with Max-1 value: Test1234Test123",
+      "precondition": "Application is running and the Password validation input form is open.",
+      "steps": [
+        "Open the Password validation form.",
+        "Enter \"Test1234Test123\" in the Password field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Password": "Test1234Test123"
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Password = Test1234Test123 and proceeds successfully.",
+      "reason": "A 15-character value is just inside the maximum length. It should be accepted.",
+      "priority": "Medium",
+      "test_type": "Positive",
+      "source_label": "Max-1 (just below upper limit)"
+    },
+    {
+      "id": "TC-017",
+      "requirement_id": "REQ-002",
+      "field_name": "Password",
+      "technique": "BVA",
+      "scenario": "Verify Password with Max value: Test1234Test1234",
+      "precondition": "Application is running and the Password validation input form is open.",
+      "steps": [
+        "Open the Password validation form.",
+        "Enter \"Test1234Test1234\" in the Password field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Password": "Test1234Test1234"
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Password = Test1234Test1234 and proceeds successfully.",
+      "reason": "A 16-character value is exactly the maximum length. It should be accepted.",
+      "priority": "High",
+      "test_type": "Positive",
+      "source_label": "Max (upper limit)"
+    },
+    {
+      "id": "TC-018",
+      "requirement_id": "REQ-002",
+      "field_name": "Password",
+      "technique": "BVA, EP",
+      "scenario": "Verify Password with Max+1 value: Test1234Test1234T",
+      "precondition": "Application is running and the Password validation input form is open.",
+      "steps": [
+        "Open the Password validation form.",
+        "Enter \"Test1234Test1234T\" in the Password field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Password": "Test1234Test1234T"
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Password = Test1234Test1234T and shows a validation error.",
+      "reason": "A 17-character value is just above the maximum length (16). It should be rejected. More than 16 characters should be rejected.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "Max+1 (just above upper limit) / EC3"
+    },
+    {
+      "id": "TC-019",
+      "requirement_id": "REQ-002",
+      "field_name": "Password",
+      "technique": "EP",
+      "scenario": "Verify Password with Correct length value: Test1234Test",
+      "precondition": "Application is running and the Password validation input form is open.",
+      "steps": [
+        "Open the Password validation form.",
+        "Enter \"Test1234Test\" in the Password field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Password": "Test1234Test"
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Password = Test1234Test and proceeds successfully.",
+      "reason": "Stands for every length from 8 to 16 characters.",
+      "priority": "Low",
+      "test_type": "Positive",
+      "source_label": "EC1"
+    },
+    {
+      "id": "TC-020",
+      "requirement_id": "REQ-002",
+      "field_name": "Password",
+      "technique": "EP",
+      "scenario": "Verify Password with Only spaces value: (spaces)",
+      "precondition": "Application is running and the Password validation input form is open.",
+      "steps": [
+        "Open the Password validation form.",
+        "Enter \"(spaces)\" in the Password field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Password": " "
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Password = (spaces) and shows a validation error.",
+      "reason": "Spaces alone are not real input, so they should be rejected.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC4"
+    },
+    {
+      "id": "TC-021",
+      "requirement_id": "REQ-002",
+      "field_name": "Password",
+      "technique": "EP",
+      "scenario": "Verify Password with Empty value: (empty)",
+      "precondition": "Application is running and the Password validation input form is open.",
+      "steps": [
+        "Open the Password validation form.",
+        "Enter \"(empty)\" in the Password field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Password": ""
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Password = (empty) and shows a validation error.",
+      "reason": "The field is required, so an empty value must be rejected.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC5"
+    },
+    {
+      "id": "TC-022",
+      "requirement_id": "REQ-003",
+      "field_name": "Email",
+      "technique": "EP",
+      "scenario": "Verify Email with Correct email value: student@example.com",
+      "precondition": "Application is running and the Email validation input form is open.",
+      "steps": [
+        "Open the Email validation form.",
+        "Enter \"student@example.com\" in the Email field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Email": "student@example.com"
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Email = student@example.com and proceeds successfully.",
+      "reason": "A normal, well-formed address should be accepted.",
+      "priority": "Low",
+      "test_type": "Positive",
+      "source_label": "EC1"
+    },
+    {
+      "id": "TC-023",
+      "requirement_id": "REQ-003",
+      "field_name": "Email",
+      "technique": "EP",
+      "scenario": "Verify Email with Missing @ value: studentexample.com",
+      "precondition": "Application is running and the Email validation input form is open.",
+      "steps": [
+        "Open the Email validation form.",
+        "Enter \"studentexample.com\" in the Email field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Email": "studentexample.com"
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Email = studentexample.com and shows a validation error.",
+      "reason": "Without @ it is not an email address.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC2"
+    },
+    {
+      "id": "TC-024",
+      "requirement_id": "REQ-003",
+      "field_name": "Email",
+      "technique": "EP",
+      "scenario": "Verify Email with Missing domain value: student@",
+      "precondition": "Application is running and the Email validation input form is open.",
+      "steps": [
+        "Open the Email validation form.",
+        "Enter \"student@\" in the Email field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Email": "student@"
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Email = student@ and shows a validation error.",
+      "reason": "Nothing after @, so there is no domain.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC3"
+    },
+    {
+      "id": "TC-025",
+      "requirement_id": "REQ-003",
+      "field_name": "Email",
+      "technique": "EP",
+      "scenario": "Verify Email with Missing username value: @example.com",
+      "precondition": "Application is running and the Email validation input form is open.",
+      "steps": [
+        "Open the Email validation form.",
+        "Enter \"@example.com\" in the Email field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Email": "@example.com"
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Email = @example.com and shows a validation error.",
+      "reason": "Nothing before @, so there is no username.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC4"
+    },
+    {
+      "id": "TC-026",
+      "requirement_id": "REQ-003",
+      "field_name": "Email",
+      "technique": "EP",
+      "scenario": "Verify Email with Contains a space value: stu dent@example.com",
+      "precondition": "Application is running and the Email validation input form is open.",
+      "steps": [
+        "Open the Email validation form.",
+        "Enter \"stu dent@example.com\" in the Email field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Email": "stu dent@example.com"
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Email = stu dent@example.com and shows a validation error.",
+      "reason": "Email addresses cannot contain spaces.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC5"
+    },
+    {
+      "id": "TC-027",
+      "requirement_id": "REQ-003",
+      "field_name": "Email",
+      "technique": "EP",
+      "scenario": "Verify Email with Missing dot in domain value: student@example",
+      "precondition": "Application is running and the Email validation input form is open.",
+      "steps": [
+        "Open the Email validation form.",
+        "Enter \"student@example\" in the Email field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Email": "student@example"
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Email = student@example and shows a validation error.",
+      "reason": "The domain needs a dot and an ending such as .com.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC6"
+    },
+    {
+      "id": "TC-028",
+      "requirement_id": "REQ-003",
+      "field_name": "Email",
+      "technique": "EP",
+      "scenario": "Verify Email with Empty value: (empty)",
+      "precondition": "Application is running and the Email validation input form is open.",
+      "steps": [
+        "Open the Email validation form.",
+        "Enter \"(empty)\" in the Email field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Email": ""
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Email = (empty) and shows a validation error.",
+      "reason": "The field is required, so an empty value must be rejected.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC7"
+    },
+    {
+      "id": "TC-029",
+      "requirement_id": "REQ-004",
+      "field_name": "CGPA",
+      "technique": "BVA",
+      "scenario": "Verify CGPA with Min-1 value: -0.01",
+      "precondition": "Application is running and the CGPA validation input form is open.",
+      "steps": [
+        "Open the CGPA validation form.",
+        "Enter \"-0.01\" in the CGPA field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "CGPA": -0.01
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects CGPA = -0.01 and shows a validation error.",
+      "reason": "-0.01 is just below the lowest allowed value (0.00). It should be rejected.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "Min-1 (just below lower limit)"
+    },
+    {
+      "id": "TC-030",
+      "requirement_id": "REQ-004",
+      "field_name": "CGPA",
+      "technique": "BVA",
+      "scenario": "Verify CGPA with Min value: 0.00",
+      "precondition": "Application is running and the CGPA validation input form is open.",
+      "steps": [
+        "Open the CGPA validation form.",
+        "Enter \"0.00\" in the CGPA field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "CGPA": 0.0
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts CGPA = 0.00 and proceeds successfully.",
+      "reason": "0.00 is the lowest allowed value. It should be accepted.",
+      "priority": "High",
+      "test_type": "Positive",
+      "source_label": "Min (lower limit)"
+    },
+    {
+      "id": "TC-031",
+      "requirement_id": "REQ-004",
+      "field_name": "CGPA",
+      "technique": "BVA",
+      "scenario": "Verify CGPA with Min+1 value: 0.01",
+      "precondition": "Application is running and the CGPA validation input form is open.",
+      "steps": [
+        "Open the CGPA validation form.",
+        "Enter \"0.01\" in the CGPA field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "CGPA": 0.01
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts CGPA = 0.01 and proceeds successfully.",
+      "reason": "0.01 is just inside the lower limit. It should be accepted.",
+      "priority": "Medium",
+      "test_type": "Positive",
+      "source_label": "Min+1 (just above lower limit)"
+    },
+    {
+      "id": "TC-032",
+      "requirement_id": "REQ-004",
+      "field_name": "CGPA",
+      "technique": "BVA",
+      "scenario": "Verify CGPA with Max-1 value: 3.99",
+      "precondition": "Application is running and the CGPA validation input form is open.",
+      "steps": [
+        "Open the CGPA validation form.",
+        "Enter \"3.99\" in the CGPA field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "CGPA": 3.99
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts CGPA = 3.99 and proceeds successfully.",
+      "reason": "3.99 is just inside the upper limit. It should be accepted.",
+      "priority": "Medium",
+      "test_type": "Positive",
+      "source_label": "Max-1 (just below upper limit)"
+    },
+    {
+      "id": "TC-033",
+      "requirement_id": "REQ-004",
+      "field_name": "CGPA",
+      "technique": "BVA",
+      "scenario": "Verify CGPA with Max value: 4.00",
+      "precondition": "Application is running and the CGPA validation input form is open.",
+      "steps": [
+        "Open the CGPA validation form.",
+        "Enter \"4.00\" in the CGPA field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "CGPA": 4.0
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts CGPA = 4.00 and proceeds successfully.",
+      "reason": "4.00 is the highest allowed value. It should be accepted.",
+      "priority": "High",
+      "test_type": "Positive",
+      "source_label": "Max (upper limit)"
+    },
+    {
+      "id": "TC-034",
+      "requirement_id": "REQ-004",
+      "field_name": "CGPA",
+      "technique": "BVA",
+      "scenario": "Verify CGPA with Max+1 value: 4.01",
+      "precondition": "Application is running and the CGPA validation input form is open.",
+      "steps": [
+        "Open the CGPA validation form.",
+        "Enter \"4.01\" in the CGPA field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "CGPA": 4.01
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects CGPA = 4.01 and shows a validation error.",
+      "reason": "4.01 is just above the highest allowed value (4.00). It should be rejected.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "Max+1 (just above upper limit)"
+    },
+    {
+      "id": "TC-035",
+      "requirement_id": "REQ-004",
+      "field_name": "CGPA",
+      "technique": "EP",
+      "scenario": "Verify CGPA with Correct value: 2.00",
+      "precondition": "Application is running and the CGPA validation input form is open.",
+      "steps": [
+        "Open the CGPA validation form.",
+        "Enter \"2.00\" in the CGPA field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "CGPA": 2.0
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts CGPA = 2.00 and proceeds successfully.",
+      "reason": "Stands for every value from 0.00 to 4.00; one test covers the whole group.",
+      "priority": "Low",
+      "test_type": "Positive",
+      "source_label": "EC1"
+    },
+    {
+      "id": "TC-036",
+      "requirement_id": "REQ-004",
+      "field_name": "CGPA",
+      "technique": "EP",
+      "scenario": "Verify CGPA with Too small value: -0.05",
+      "precondition": "Application is running and the CGPA validation input form is open.",
+      "steps": [
+        "Open the CGPA validation form.",
+        "Enter \"-0.05\" in the CGPA field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "CGPA": -0.05
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects CGPA = -0.05 and shows a validation error.",
+      "reason": "Stands for all values under 0.00; they should all be rejected.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC2"
+    },
+    {
+      "id": "TC-037",
+      "requirement_id": "REQ-004",
+      "field_name": "CGPA",
+      "technique": "EP",
+      "scenario": "Verify CGPA with Too big value: 4.05",
+      "precondition": "Application is running and the CGPA validation input form is open.",
+      "steps": [
+        "Open the CGPA validation form.",
+        "Enter \"4.05\" in the CGPA field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "CGPA": 4.05
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects CGPA = 4.05 and shows a validation error.",
+      "reason": "Stands for all values over 4.00; they should all be rejected.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC3"
+    },
+    {
+      "id": "TC-038",
+      "requirement_id": "REQ-004",
+      "field_name": "CGPA",
+      "technique": "EP",
+      "scenario": "Verify CGPA with Not a number value: abc",
+      "precondition": "Application is running and the CGPA validation input form is open.",
+      "steps": [
+        "Open the CGPA validation form.",
+        "Enter \"abc\" in the CGPA field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "CGPA": "abc"
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects CGPA = abc and shows a validation error.",
+      "reason": "Letters are not a number, so the field must reject them.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC4"
+    },
+    {
+      "id": "TC-039",
+      "requirement_id": "REQ-004",
+      "field_name": "CGPA",
+      "technique": "EP",
+      "scenario": "Verify CGPA with Empty value: (empty)",
+      "precondition": "Application is running and the CGPA validation input form is open.",
+      "steps": [
+        "Open the CGPA validation form.",
+        "Enter \"(empty)\" in the CGPA field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "CGPA": ""
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects CGPA = (empty) and shows a validation error.",
+      "reason": "The field is required, so an empty value must be rejected.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC5"
+    },
+    {
+      "id": "TC-040",
+      "requirement_id": "REQ-005",
+      "field_name": "Program",
+      "technique": "EP",
+      "scenario": "Verify Program with BSCS value: BSCS",
+      "precondition": "Application is running and the Program validation input form is open.",
+      "steps": [
+        "Open the Program validation form.",
+        "Enter \"BSCS\" in the Program field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Program": "BSCS"
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Program = BSCS and proceeds successfully.",
+      "reason": "\"BSCS\" is one of the allowed options.",
+      "priority": "Low",
+      "test_type": "Positive",
+      "source_label": "EC1"
+    },
+    {
+      "id": "TC-041",
+      "requirement_id": "REQ-005",
+      "field_name": "Program",
+      "technique": "EP",
+      "scenario": "Verify Program with BSSE value: BSSE",
+      "precondition": "Application is running and the Program validation input form is open.",
+      "steps": [
+        "Open the Program validation form.",
+        "Enter \"BSSE\" in the Program field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Program": "BSSE"
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Program = BSSE and proceeds successfully.",
+      "reason": "\"BSSE\" is one of the allowed options.",
+      "priority": "Low",
+      "test_type": "Positive",
+      "source_label": "EC2"
+    },
+    {
+      "id": "TC-042",
+      "requirement_id": "REQ-005",
+      "field_name": "Program",
+      "technique": "EP",
+      "scenario": "Verify Program with BSIT value: BSIT",
+      "precondition": "Application is running and the Program validation input form is open.",
+      "steps": [
+        "Open the Program validation form.",
+        "Enter \"BSIT\" in the Program field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Program": "BSIT"
+      },
+      "expected": "Valid",
+      "expected_text": "System accepts Program = BSIT and proceeds successfully.",
+      "reason": "\"BSIT\" is one of the allowed options.",
+      "priority": "Low",
+      "test_type": "Positive",
+      "source_label": "EC3"
+    },
+    {
+      "id": "TC-043",
+      "requirement_id": "REQ-005",
+      "field_name": "Program",
+      "technique": "EP",
+      "scenario": "Verify Program with Not in the list value: INVALID_OPTION",
+      "precondition": "Application is running and the Program validation input form is open.",
+      "steps": [
+        "Open the Program validation form.",
+        "Enter \"INVALID_OPTION\" in the Program field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Program": "INVALID_OPTION"
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Program = INVALID_OPTION and shows a validation error.",
+      "reason": "Only the listed options are allowed.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC4"
+    },
+    {
+      "id": "TC-044",
+      "requirement_id": "REQ-005",
+      "field_name": "Program",
+      "technique": "EP",
+      "scenario": "Verify Program with Wrong letter case value: bscs",
+      "precondition": "Application is running and the Program validation input form is open.",
+      "steps": [
+        "Open the Program validation form.",
+        "Enter \"bscs\" in the Program field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Program": "bscs"
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Program = bscs and shows a validation error.",
+      "reason": "Options are case-sensitive, so \"bscs\" should be rejected.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC5"
+    },
+    {
+      "id": "TC-045",
+      "requirement_id": "REQ-005",
+      "field_name": "Program",
+      "technique": "EP",
+      "scenario": "Verify Program with Empty value: (empty)",
+      "precondition": "Application is running and the Program validation input form is open.",
+      "steps": [
+        "Open the Program validation form.",
+        "Enter \"(empty)\" in the Program field.",
+        "Fill all other fields with valid data.",
+        "Click Submit.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Program": ""
+      },
+      "expected": "Invalid",
+      "expected_text": "System rejects Program = (empty) and shows a validation error.",
+      "reason": "The field is required, so an empty value must be rejected.",
+      "priority": "Medium",
+      "test_type": "Negative",
+      "source_label": "EC6"
+    },
+    {
+      "id": "TC-046",
+      "requirement_id": "REQ-006",
+      "field_name": "Login",
+      "technique": "DECISION_TABLE",
+      "scenario": "Verify rule R1: Valid Username=Yes, Valid Password=Yes",
+      "precondition": "Application is running and the Login module is open.",
+      "steps": [
+        "Open the Login module.",
+        "Set Valid Username to Yes.",
+        "Set Valid Password to Yes.",
+        "Submit / trigger the action.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Valid Username": "Yes",
+        "Valid Password": "Yes"
+      },
+      "expected": "Login Success",
+      "expected_text": "System performs action: Login Success.",
+      "reason": "Rule R1: when Valid Username is Yes and Valid Password is Yes, the system should give Login Success.",
+      "priority": "High",
+      "test_type": "Positive",
+      "source_label": "R1"
+    },
+    {
+      "id": "TC-047",
+      "requirement_id": "REQ-006",
+      "field_name": "Login",
+      "technique": "DECISION_TABLE",
+      "scenario": "Verify rule R2: Valid Username=Yes, Valid Password=No",
+      "precondition": "Application is running and the Login module is open.",
+      "steps": [
+        "Open the Login module.",
+        "Set Valid Username to Yes.",
+        "Set Valid Password to No.",
+        "Submit / trigger the action.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Valid Username": "Yes",
+        "Valid Password": "No"
+      },
+      "expected": "Show Error",
+      "expected_text": "System performs action: Show Error.",
+      "reason": "Rule R2: when Valid Username is Yes and Valid Password is No, the system should give Show Error.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "R2"
+    },
+    {
+      "id": "TC-048",
+      "requirement_id": "REQ-006",
+      "field_name": "Login",
+      "technique": "DECISION_TABLE",
+      "scenario": "Verify rule R3: Valid Username=No, Valid Password=Yes",
+      "precondition": "Application is running and the Login module is open.",
+      "steps": [
+        "Open the Login module.",
+        "Set Valid Username to No.",
+        "Set Valid Password to Yes.",
+        "Submit / trigger the action.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Valid Username": "No",
+        "Valid Password": "Yes"
+      },
+      "expected": "Show Error",
+      "expected_text": "System performs action: Show Error.",
+      "reason": "Rule R3: when Valid Username is No and Valid Password is Yes, the system should give Show Error.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "R3"
+    },
+    {
+      "id": "TC-049",
+      "requirement_id": "REQ-006",
+      "field_name": "Login",
+      "technique": "DECISION_TABLE",
+      "scenario": "Verify rule R4: Valid Username=No, Valid Password=No",
+      "precondition": "Application is running and the Login module is open.",
+      "steps": [
+        "Open the Login module.",
+        "Set Valid Username to No.",
+        "Set Valid Password to No.",
+        "Submit / trigger the action.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "Valid Username": "No",
+        "Valid Password": "No"
+      },
+      "expected": "Show Error",
+      "expected_text": "System performs action: Show Error.",
+      "reason": "Rule R4: when Valid Username is No and Valid Password is No, the system should give Show Error.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "R4"
+    },
+    {
+      "id": "TC-050",
+      "requirement_id": "REQ-007",
+      "field_name": "Scholarship",
+      "technique": "DECISION_TABLE",
+      "scenario": "Verify rule R1: High CGPA=Yes, Low Income=Yes, Full Time=Yes",
+      "precondition": "Application is running and the Scholarship module is open.",
+      "steps": [
+        "Open the Scholarship module.",
+        "Set High CGPA to Yes.",
+        "Set Low Income to Yes.",
+        "Set Full Time to Yes.",
+        "Submit / trigger the action.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "High CGPA": "Yes",
+        "Low Income": "Yes",
+        "Full Time": "Yes"
+      },
+      "expected": "Full Scholarship",
+      "expected_text": "System performs action: Full Scholarship.",
+      "reason": "Rule R1: when High CGPA is Yes, Low Income is Yes and Full Time is Yes, the system should give Full Scholarship.",
+      "priority": "High",
+      "test_type": "Positive",
+      "source_label": "R1"
+    },
+    {
+      "id": "TC-051",
+      "requirement_id": "REQ-007",
+      "field_name": "Scholarship",
+      "technique": "DECISION_TABLE",
+      "scenario": "Verify rule R2: High CGPA=Yes, Low Income=Yes, Full Time=No",
+      "precondition": "Application is running and the Scholarship module is open.",
+      "steps": [
+        "Open the Scholarship module.",
+        "Set High CGPA to Yes.",
+        "Set Low Income to Yes.",
+        "Set Full Time to No.",
+        "Submit / trigger the action.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "High CGPA": "Yes",
+        "Low Income": "Yes",
+        "Full Time": "No"
+      },
+      "expected": "Not Eligible",
+      "expected_text": "System performs action: Not Eligible.",
+      "reason": "Rule R2: when High CGPA is Yes, Low Income is Yes and Full Time is No, the system should give Not Eligible.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "R2"
+    },
+    {
+      "id": "TC-052",
+      "requirement_id": "REQ-007",
+      "field_name": "Scholarship",
+      "technique": "DECISION_TABLE",
+      "scenario": "Verify rule R3: High CGPA=Yes, Low Income=No, Full Time=Yes",
+      "precondition": "Application is running and the Scholarship module is open.",
+      "steps": [
+        "Open the Scholarship module.",
+        "Set High CGPA to Yes.",
+        "Set Low Income to No.",
+        "Set Full Time to Yes.",
+        "Submit / trigger the action.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "High CGPA": "Yes",
+        "Low Income": "No",
+        "Full Time": "Yes"
+      },
+      "expected": "Partial Scholarship",
+      "expected_text": "System performs action: Partial Scholarship.",
+      "reason": "Rule R3: when High CGPA is Yes, Low Income is No and Full Time is Yes, the system should give Partial Scholarship.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "R3"
+    },
+    {
+      "id": "TC-053",
+      "requirement_id": "REQ-007",
+      "field_name": "Scholarship",
+      "technique": "DECISION_TABLE",
+      "scenario": "Verify rule R4: High CGPA=Yes, Low Income=No, Full Time=No",
+      "precondition": "Application is running and the Scholarship module is open.",
+      "steps": [
+        "Open the Scholarship module.",
+        "Set High CGPA to Yes.",
+        "Set Low Income to No.",
+        "Set Full Time to No.",
+        "Submit / trigger the action.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "High CGPA": "Yes",
+        "Low Income": "No",
+        "Full Time": "No"
+      },
+      "expected": "Not Eligible",
+      "expected_text": "System performs action: Not Eligible.",
+      "reason": "Rule R4: when High CGPA is Yes, Low Income is No and Full Time is No, the system should give Not Eligible.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "R4"
+    },
+    {
+      "id": "TC-054",
+      "requirement_id": "REQ-007",
+      "field_name": "Scholarship",
+      "technique": "DECISION_TABLE",
+      "scenario": "Verify rule R5: High CGPA=No, Low Income=Yes, Full Time=Yes",
+      "precondition": "Application is running and the Scholarship module is open.",
+      "steps": [
+        "Open the Scholarship module.",
+        "Set High CGPA to No.",
+        "Set Low Income to Yes.",
+        "Set Full Time to Yes.",
+        "Submit / trigger the action.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "High CGPA": "No",
+        "Low Income": "Yes",
+        "Full Time": "Yes"
+      },
+      "expected": "Partial Scholarship",
+      "expected_text": "System performs action: Partial Scholarship.",
+      "reason": "Rule R5: when High CGPA is No, Low Income is Yes and Full Time is Yes, the system should give Partial Scholarship.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "R5"
+    },
+    {
+      "id": "TC-055",
+      "requirement_id": "REQ-007",
+      "field_name": "Scholarship",
+      "technique": "DECISION_TABLE",
+      "scenario": "Verify rule R6: High CGPA=No, Low Income=Yes, Full Time=No",
+      "precondition": "Application is running and the Scholarship module is open.",
+      "steps": [
+        "Open the Scholarship module.",
+        "Set High CGPA to No.",
+        "Set Low Income to Yes.",
+        "Set Full Time to No.",
+        "Submit / trigger the action.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "High CGPA": "No",
+        "Low Income": "Yes",
+        "Full Time": "No"
+      },
+      "expected": "Not Eligible",
+      "expected_text": "System performs action: Not Eligible.",
+      "reason": "Rule R6: when High CGPA is No, Low Income is Yes and Full Time is No, the system should give Not Eligible.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "R6"
+    },
+    {
+      "id": "TC-056",
+      "requirement_id": "REQ-007",
+      "field_name": "Scholarship",
+      "technique": "DECISION_TABLE",
+      "scenario": "Verify rule R7: High CGPA=No, Low Income=No, Full Time=Yes",
+      "precondition": "Application is running and the Scholarship module is open.",
+      "steps": [
+        "Open the Scholarship module.",
+        "Set High CGPA to No.",
+        "Set Low Income to No.",
+        "Set Full Time to Yes.",
+        "Submit / trigger the action.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "High CGPA": "No",
+        "Low Income": "No",
+        "Full Time": "Yes"
+      },
+      "expected": "Not Eligible",
+      "expected_text": "System performs action: Not Eligible.",
+      "reason": "Rule R7: when High CGPA is No, Low Income is No and Full Time is Yes, the system should give Not Eligible.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "R7"
+    },
+    {
+      "id": "TC-057",
+      "requirement_id": "REQ-007",
+      "field_name": "Scholarship",
+      "technique": "DECISION_TABLE",
+      "scenario": "Verify rule R8: High CGPA=No, Low Income=No, Full Time=No",
+      "precondition": "Application is running and the Scholarship module is open.",
+      "steps": [
+        "Open the Scholarship module.",
+        "Set High CGPA to No.",
+        "Set Low Income to No.",
+        "Set Full Time to No.",
+        "Submit / trigger the action.",
+        "Observe the system response."
+      ],
+      "test_data": {
+        "High CGPA": "No",
+        "Low Income": "No",
+        "Full Time": "No"
+      },
+      "expected": "Not Eligible",
+      "expected_text": "System performs action: Not Eligible.",
+      "reason": "Rule R8: when High CGPA is No, Low Income is No and Full Time is No, the system should give Not Eligible.",
+      "priority": "High",
+      "test_type": "Negative",
+      "source_label": "R8"
+    }
+  ],
+  "gap_result": {
+    "checked_at": "2026-12-09T21:53:23",
+    "source_name": "sample_tester_tests.csv",
+    "tests_total": 16,
+    "tests_matched": 15,
+    "items": [
+      {
+        "requirement_id": "REQ-001",
+        "field_name": "Age",
+        "technique": "BVA",
+        "item_label": "Min-1",
+        "value": "17",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-001",
+        "message": "You tested 18 but not 17 (Min-1). See TC-001."
+      },
+      {
+        "requirement_id": "REQ-001",
+        "field_name": "Age",
+        "technique": "BVA",
+        "item_label": "Min",
+        "value": "18",
+        "expected": "Valid",
+        "status": "Covered",
+        "covered_by": [
+          "T1"
+        ],
+        "tc_id": "TC-002",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-001",
+        "field_name": "Age",
+        "technique": "BVA",
+        "item_label": "Min+1",
+        "value": "19",
+        "expected": "Valid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-003",
+        "message": "You tested 18 but not 19 (Min+1). See TC-003."
+      },
+      {
+        "requirement_id": "REQ-001",
+        "field_name": "Age",
+        "technique": "BVA",
+        "item_label": "Max-1",
+        "value": "59",
+        "expected": "Valid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-004",
+        "message": "You tested 60 but not 59 (Max-1). See TC-004."
+      },
+      {
+        "requirement_id": "REQ-001",
+        "field_name": "Age",
+        "technique": "BVA",
+        "item_label": "Max",
+        "value": "60",
+        "expected": "Valid",
+        "status": "Covered",
+        "covered_by": [
+          "T3"
+        ],
+        "tc_id": "TC-005",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-001",
+        "field_name": "Age",
+        "technique": "BVA",
+        "item_label": "Max+1",
+        "value": "61",
+        "expected": "Invalid",
+        "status": "Covered",
+        "covered_by": [
+          "T4"
+        ],
+        "tc_id": "TC-006",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-001",
+        "field_name": "Age",
+        "technique": "EP",
+        "item_label": "EC1 Correct",
+        "value": "39",
+        "expected": "Valid",
+        "status": "Covered",
+        "covered_by": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "tc_id": "TC-007",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-001",
+        "field_name": "Age",
+        "technique": "EP",
+        "item_label": "EC2 Too small",
+        "value": "13",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-008",
+        "message": "No test for group EC2 'Too small' (Age < 18). Try 13. See TC-008."
+      },
+      {
+        "requirement_id": "REQ-001",
+        "field_name": "Age",
+        "technique": "EP",
+        "item_label": "EC3 Too big",
+        "value": "65",
+        "expected": "Invalid",
+        "status": "Covered",
+        "covered_by": [
+          "T4"
+        ],
+        "tc_id": "TC-009",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-001",
+        "field_name": "Age",
+        "technique": "EP",
+        "item_label": "EC4 Not a number",
+        "value": "abc",
+        "expected": "Invalid",
+        "status": "Covered",
+        "covered_by": [
+          "T5"
+        ],
+        "tc_id": "TC-010",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-001",
+        "field_name": "Age",
+        "technique": "EP",
+        "item_label": "EC5 Not a whole number",
+        "value": "18.5",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-011",
+        "message": "No test for group EC5 'Not a whole number' (not a whole number). Try 18.5. See TC-011."
+      },
+      {
+        "requirement_id": "REQ-001",
+        "field_name": "Age",
+        "technique": "EP",
+        "item_label": "EC6 Empty",
+        "value": "(empty)",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-012",
+        "message": "No test for group EC6 'Empty' (empty). Try (empty). See TC-012."
+      },
+      {
+        "requirement_id": "REQ-002",
+        "field_name": "Password",
+        "technique": "BVA",
+        "item_label": "Min-1",
+        "value": "Test123",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-013",
+        "message": "You tested length 8 but not length 7 (Min-1). See TC-013."
+      },
+      {
+        "requirement_id": "REQ-002",
+        "field_name": "Password",
+        "technique": "BVA",
+        "item_label": "Min",
+        "value": "Test1234",
+        "expected": "Valid",
+        "status": "Covered",
+        "covered_by": [
+          "T6"
+        ],
+        "tc_id": "TC-014",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-002",
+        "field_name": "Password",
+        "technique": "BVA",
+        "item_label": "Min+1",
+        "value": "Test1234T",
+        "expected": "Valid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-015",
+        "message": "You tested length 8 but not length 9 (Min+1). See TC-015."
+      },
+      {
+        "requirement_id": "REQ-002",
+        "field_name": "Password",
+        "technique": "BVA",
+        "item_label": "Max-1",
+        "value": "Test1234Test123",
+        "expected": "Valid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-016",
+        "message": "You tested length 16 but not length 15 (Max-1). See TC-016."
+      },
+      {
+        "requirement_id": "REQ-002",
+        "field_name": "Password",
+        "technique": "BVA",
+        "item_label": "Max",
+        "value": "Test1234Test1234",
+        "expected": "Valid",
+        "status": "Covered",
+        "covered_by": [
+          "T7"
+        ],
+        "tc_id": "TC-017",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-002",
+        "field_name": "Password",
+        "technique": "BVA",
+        "item_label": "Max+1",
+        "value": "Test1234Test1234T",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-018",
+        "message": "You tested length 16 but not length 17 (Max+1). See TC-018."
+      },
+      {
+        "requirement_id": "REQ-002",
+        "field_name": "Password",
+        "technique": "EP",
+        "item_label": "EC1 Correct length",
+        "value": "Test1234Test",
+        "expected": "Valid",
+        "status": "Covered",
+        "covered_by": [
+          "T6",
+          "T7"
+        ],
+        "tc_id": "TC-019",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-002",
+        "field_name": "Password",
+        "technique": "EP",
+        "item_label": "EC2 Too short",
+        "value": "Test123",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-013",
+        "message": "No test for group EC2 'Too short' (length < 8). Try Test123. See TC-013."
+      },
+      {
+        "requirement_id": "REQ-002",
+        "field_name": "Password",
+        "technique": "EP",
+        "item_label": "EC3 Too long",
+        "value": "Test1234Test1234T",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-018",
+        "message": "No test for group EC3 'Too long' (length > 16). Try Test1234Test1234T. See TC-018."
+      },
+      {
+        "requirement_id": "REQ-002",
+        "field_name": "Password",
+        "technique": "EP",
+        "item_label": "EC4 Only spaces",
+        "value": "(spaces)",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-020",
+        "message": "No test for group EC4 'Only spaces' (only spaces). Try (spaces). See TC-020."
+      },
+      {
+        "requirement_id": "REQ-002",
+        "field_name": "Password",
+        "technique": "EP",
+        "item_label": "EC5 Empty",
+        "value": "(empty)",
+        "expected": "Invalid",
+        "status": "Covered",
+        "covered_by": [
+          "T8"
+        ],
+        "tc_id": "TC-021",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-003",
+        "field_name": "Email",
+        "technique": "EP",
+        "item_label": "EC1 Correct email",
+        "value": "student@example.com",
+        "expected": "Valid",
+        "status": "Covered",
+        "covered_by": [
+          "T9"
+        ],
+        "tc_id": "TC-022",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-003",
+        "field_name": "Email",
+        "technique": "EP",
+        "item_label": "EC2 Missing @",
+        "value": "studentexample.com",
+        "expected": "Invalid",
+        "status": "Covered",
+        "covered_by": [
+          "T10"
+        ],
+        "tc_id": "TC-023",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-003",
+        "field_name": "Email",
+        "technique": "EP",
+        "item_label": "EC3 Missing domain",
+        "value": "student@",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-024",
+        "message": "No test for group EC3 'Missing domain' (nothing after @). Try student@. See TC-024."
+      },
+      {
+        "requirement_id": "REQ-003",
+        "field_name": "Email",
+        "technique": "EP",
+        "item_label": "EC4 Missing username",
+        "value": "@example.com",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-025",
+        "message": "No test for group EC4 'Missing username' (nothing before @). Try @example.com. See TC-025."
+      },
+      {
+        "requirement_id": "REQ-003",
+        "field_name": "Email",
+        "technique": "EP",
+        "item_label": "EC5 Contains a space",
+        "value": "stu dent@example.com",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-026",
+        "message": "No test for group EC5 'Contains a space' (contains a space). Try stu dent@example.com. See TC-026."
+      },
+      {
+        "requirement_id": "REQ-003",
+        "field_name": "Email",
+        "technique": "EP",
+        "item_label": "EC6 Missing dot in domain",
+        "value": "student@example",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-027",
+        "message": "No test for group EC6 'Missing dot in domain' (no dot in the domain). Try student@example. See TC-027."
+      },
+      {
+        "requirement_id": "REQ-003",
+        "field_name": "Email",
+        "technique": "EP",
+        "item_label": "EC7 Empty",
+        "value": "(empty)",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-028",
+        "message": "No test for group EC7 'Empty' (empty). Try (empty). See TC-028."
+      },
+      {
+        "requirement_id": "REQ-004",
+        "field_name": "CGPA",
+        "technique": "BVA",
+        "item_label": "Min-1",
+        "value": "-0.01",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-029",
+        "message": "Missing Min-1: -0.01 (just below lower limit). See TC-029."
+      },
+      {
+        "requirement_id": "REQ-004",
+        "field_name": "CGPA",
+        "technique": "BVA",
+        "item_label": "Min",
+        "value": "0.00",
+        "expected": "Valid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-030",
+        "message": "Missing Min: 0.00 (lower limit). See TC-030."
+      },
+      {
+        "requirement_id": "REQ-004",
+        "field_name": "CGPA",
+        "technique": "BVA",
+        "item_label": "Min+1",
+        "value": "0.01",
+        "expected": "Valid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-031",
+        "message": "Missing Min+1: 0.01 (just above lower limit). See TC-031."
+      },
+      {
+        "requirement_id": "REQ-004",
+        "field_name": "CGPA",
+        "technique": "BVA",
+        "item_label": "Max-1",
+        "value": "3.99",
+        "expected": "Valid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-032",
+        "message": "You tested 4.01 but not 3.99 (Max-1). See TC-032."
+      },
+      {
+        "requirement_id": "REQ-004",
+        "field_name": "CGPA",
+        "technique": "BVA",
+        "item_label": "Max",
+        "value": "4.00",
+        "expected": "Valid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-033",
+        "message": "You tested 4.01 but not 4.00 (Max). See TC-033."
+      },
+      {
+        "requirement_id": "REQ-004",
+        "field_name": "CGPA",
+        "technique": "BVA",
+        "item_label": "Max+1",
+        "value": "4.01",
+        "expected": "Invalid",
+        "status": "Covered",
+        "covered_by": [
+          "T12"
+        ],
+        "tc_id": "TC-034",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-004",
+        "field_name": "CGPA",
+        "technique": "EP",
+        "item_label": "EC1 Correct",
+        "value": "2.00",
+        "expected": "Valid",
+        "status": "Covered",
+        "covered_by": [
+          "T11"
+        ],
+        "tc_id": "TC-035",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-004",
+        "field_name": "CGPA",
+        "technique": "EP",
+        "item_label": "EC2 Too small",
+        "value": "-0.05",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-036",
+        "message": "No test for group EC2 'Too small' (CGPA < 0.00). Try -0.05. See TC-036."
+      },
+      {
+        "requirement_id": "REQ-004",
+        "field_name": "CGPA",
+        "technique": "EP",
+        "item_label": "EC3 Too big",
+        "value": "4.05",
+        "expected": "Invalid",
+        "status": "Covered",
+        "covered_by": [
+          "T12"
+        ],
+        "tc_id": "TC-037",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-004",
+        "field_name": "CGPA",
+        "technique": "EP",
+        "item_label": "EC4 Not a number",
+        "value": "abc",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-038",
+        "message": "No test for group EC4 'Not a number' (not a number). Try abc. See TC-038."
+      },
+      {
+        "requirement_id": "REQ-004",
+        "field_name": "CGPA",
+        "technique": "EP",
+        "item_label": "EC5 Empty",
+        "value": "(empty)",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-039",
+        "message": "No test for group EC5 'Empty' (empty). Try (empty). See TC-039."
+      },
+      {
+        "requirement_id": "REQ-005",
+        "field_name": "Program",
+        "technique": "EP",
+        "item_label": "EC1 BSCS",
+        "value": "BSCS",
+        "expected": "Valid",
+        "status": "Covered",
+        "covered_by": [
+          "T13"
+        ],
+        "tc_id": "TC-040",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-005",
+        "field_name": "Program",
+        "technique": "EP",
+        "item_label": "EC2 BSSE",
+        "value": "BSSE",
+        "expected": "Valid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-041",
+        "message": "No test for group EC2 'BSSE' (Program = \"BSSE\"). Try BSSE. See TC-041."
+      },
+      {
+        "requirement_id": "REQ-005",
+        "field_name": "Program",
+        "technique": "EP",
+        "item_label": "EC3 BSIT",
+        "value": "BSIT",
+        "expected": "Valid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-042",
+        "message": "No test for group EC3 'BSIT' (Program = \"BSIT\"). Try BSIT. See TC-042."
+      },
+      {
+        "requirement_id": "REQ-005",
+        "field_name": "Program",
+        "technique": "EP",
+        "item_label": "EC4 Not in the list",
+        "value": "INVALID_OPTION",
+        "expected": "Invalid",
+        "status": "Covered",
+        "covered_by": [
+          "T14"
+        ],
+        "tc_id": "TC-043",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-005",
+        "field_name": "Program",
+        "technique": "EP",
+        "item_label": "EC5 Wrong letter case",
+        "value": "bscs",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-044",
+        "message": "No test for group EC5 'Wrong letter case' (wrong letter case). Try bscs. See TC-044."
+      },
+      {
+        "requirement_id": "REQ-005",
+        "field_name": "Program",
+        "technique": "EP",
+        "item_label": "EC6 Empty",
+        "value": "(empty)",
+        "expected": "Invalid",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-045",
+        "message": "No test for group EC6 'Empty' (empty). Try (empty). See TC-045."
+      },
+      {
+        "requirement_id": "REQ-006",
+        "field_name": "Login",
+        "technique": "DECISION_TABLE",
+        "item_label": "R1",
+        "value": "Valid Username=Yes, Valid Password=Yes",
+        "expected": "Login Success",
+        "status": "Covered",
+        "covered_by": [
+          "T16"
+        ],
+        "tc_id": "TC-046",
+        "message": ""
+      },
+      {
+        "requirement_id": "REQ-006",
+        "field_name": "Login",
+        "technique": "DECISION_TABLE",
+        "item_label": "R2",
+        "value": "Valid Username=Yes, Valid Password=No",
+        "expected": "Show Error",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-047",
+        "message": "Rule R2 (Valid Username=Yes, Valid Password=No) has no test. Expected action: Show Error. See TC-047."
+      },
+      {
+        "requirement_id": "REQ-006",
+        "field_name": "Login",
+        "technique": "DECISION_TABLE",
+        "item_label": "R3",
+        "value": "Valid Username=No, Valid Password=Yes",
+        "expected": "Show Error",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-048",
+        "message": "Rule R3 (Valid Username=No, Valid Password=Yes) has no test. Expected action: Show Error. See TC-048."
+      },
+      {
+        "requirement_id": "REQ-006",
+        "field_name": "Login",
+        "technique": "DECISION_TABLE",
+        "item_label": "R4",
+        "value": "Valid Username=No, Valid Password=No",
+        "expected": "Show Error",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-049",
+        "message": "Rule R4 (Valid Username=No, Valid Password=No) has no test. Expected action: Show Error. See TC-049."
+      },
+      {
+        "requirement_id": "REQ-007",
+        "field_name": "Scholarship",
+        "technique": "DECISION_TABLE",
+        "item_label": "R1",
+        "value": "High CGPA=Yes, Low Income=Yes, Full Time=Yes",
+        "expected": "Full Scholarship",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-050",
+        "message": "Rule R1 (High CGPA=Yes, Low Income=Yes, Full Time=Yes) has no test. Expected action: Full Scholarship. See TC-050."
+      },
+      {
+        "requirement_id": "REQ-007",
+        "field_name": "Scholarship",
+        "technique": "DECISION_TABLE",
+        "item_label": "R2",
+        "value": "High CGPA=Yes, Low Income=Yes, Full Time=No",
+        "expected": "Not Eligible",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-051",
+        "message": "Rule R2 (High CGPA=Yes, Low Income=Yes, Full Time=No) has no test. Expected action: Not Eligible. See TC-051."
+      },
+      {
+        "requirement_id": "REQ-007",
+        "field_name": "Scholarship",
+        "technique": "DECISION_TABLE",
+        "item_label": "R3",
+        "value": "High CGPA=Yes, Low Income=No, Full Time=Yes",
+        "expected": "Partial Scholarship",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-052",
+        "message": "Rule R3 (High CGPA=Yes, Low Income=No, Full Time=Yes) has no test. Expected action: Partial Scholarship. See TC-052."
+      },
+      {
+        "requirement_id": "REQ-007",
+        "field_name": "Scholarship",
+        "technique": "DECISION_TABLE",
+        "item_label": "R4",
+        "value": "High CGPA=Yes, Low Income=No, Full Time=No",
+        "expected": "Not Eligible",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-053",
+        "message": "Rule R4 (High CGPA=Yes, Low Income=No, Full Time=No) has no test. Expected action: Not Eligible. See TC-053."
+      },
+      {
+        "requirement_id": "REQ-007",
+        "field_name": "Scholarship",
+        "technique": "DECISION_TABLE",
+        "item_label": "R5",
+        "value": "High CGPA=No, Low Income=Yes, Full Time=Yes",
+        "expected": "Partial Scholarship",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-054",
+        "message": "Rule R5 (High CGPA=No, Low Income=Yes, Full Time=Yes) has no test. Expected action: Partial Scholarship. See TC-054."
+      },
+      {
+        "requirement_id": "REQ-007",
+        "field_name": "Scholarship",
+        "technique": "DECISION_TABLE",
+        "item_label": "R6",
+        "value": "High CGPA=No, Low Income=Yes, Full Time=No",
+        "expected": "Not Eligible",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-055",
+        "message": "Rule R6 (High CGPA=No, Low Income=Yes, Full Time=No) has no test. Expected action: Not Eligible. See TC-055."
+      },
+      {
+        "requirement_id": "REQ-007",
+        "field_name": "Scholarship",
+        "technique": "DECISION_TABLE",
+        "item_label": "R7",
+        "value": "High CGPA=No, Low Income=No, Full Time=Yes",
+        "expected": "Not Eligible",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-056",
+        "message": "Rule R7 (High CGPA=No, Low Income=No, Full Time=Yes) has no test. Expected action: Not Eligible. See TC-056."
+      },
+      {
+        "requirement_id": "REQ-007",
+        "field_name": "Scholarship",
+        "technique": "DECISION_TABLE",
+        "item_label": "R8",
+        "value": "High CGPA=No, Low Income=No, Full Time=No",
+        "expected": "Not Eligible",
+        "status": "Missing",
+        "covered_by": [],
+        "tc_id": "TC-057",
+        "message": "Rule R8 (High CGPA=No, Low Income=No, Full Time=No) has no test. Expected action: Not Eligible. See TC-057."
+      }
+    ],
+    "mismatches": [
+      {
+        "test_id": "T3",
+        "field_name": "Age",
+        "value": "60",
+        "your_expected": "Invalid",
+        "tool_expected": "Valid",
+        "reason": "Test T3: you expected Invalid for Age = 60, but 60 is the highest allowed value. It should be accepted."
+      }
+    ],
+    "unmatched": [
+      {
+        "test_id": "T15",
+        "row_numbers": [
+          16
+        ],
+        "message": "No value of this test matches a field or condition of the selected rules."
+      }
+    ],
+    "per_field": [
+      {
+        "requirement_id": "REQ-001",
+        "field_name": "Age",
+        "bva_covered": 3,
+        "bva_total": 6,
+        "ep_covered": 3,
+        "ep_total": 6,
+        "rules_covered": 0,
+        "rules_total": 0,
+        "percent": 50.0,
+        "note": ""
+      },
+      {
+        "requirement_id": "REQ-002",
+        "field_name": "Password",
+        "bva_covered": 2,
+        "bva_total": 6,
+        "ep_covered": 2,
+        "ep_total": 5,
+        "rules_covered": 0,
+        "rules_total": 0,
+        "percent": 36.4,
+        "note": ""
+      },
+      {
+        "requirement_id": "REQ-003",
+        "field_name": "Email",
+        "bva_covered": 0,
+        "bva_total": 0,
+        "ep_covered": 2,
+        "ep_total": 7,
+        "rules_covered": 0,
+        "rules_total": 0,
+        "percent": 28.6,
+        "note": ""
+      },
+      {
+        "requirement_id": "REQ-004",
+        "field_name": "CGPA",
+        "bva_covered": 1,
+        "bva_total": 6,
+        "ep_covered": 2,
+        "ep_total": 5,
+        "rules_covered": 0,
+        "rules_total": 0,
+        "percent": 27.3,
+        "note": ""
+      },
+      {
+        "requirement_id": "REQ-005",
+        "field_name": "Program",
+        "bva_covered": 0,
+        "bva_total": 0,
+        "ep_covered": 2,
+        "ep_total": 6,
+        "rules_covered": 0,
+        "rules_total": 0,
+        "percent": 33.3,
+        "note": ""
+      },
+      {
+        "requirement_id": "REQ-006",
+        "field_name": "Login",
+        "bva_covered": 0,
+        "bva_total": 0,
+        "ep_covered": 0,
+        "ep_total": 0,
+        "rules_covered": 1,
+        "rules_total": 4,
+        "percent": 25.0,
+        "note": ""
+      },
+      {
+        "requirement_id": "REQ-007",
+        "field_name": "Scholarship",
+        "bva_covered": 0,
+        "bva_total": 0,
+        "ep_covered": 0,
+        "ep_total": 0,
+        "rules_covered": 0,
+        "rules_total": 8,
+        "percent": 0.0,
+        "note": "No tests for decision table Scholarship at all."
+      }
+    ],
+    "coverage_pct": 30.5,
+    "verdict": "BAD",
+    "warnings": [
+      "Row 16: field 'Agee' does not match any rule."
+    ],
+    "banner": "Many gaps: only 30.5% of the generated values are tested."
+  },
+  "website_checks": [
+    {
+      "url": "http://127.0.0.1:52028/",
+      "final_url": "http://127.0.0.1:52028/",
+      "checked_at": "2026-12-09T21:53:23",
+      "status_code": 200,
+      "title": "QA Forge Test Page",
+      "timing": {
+        "runs_ms": [
+          3,
+          3,
+          2
+        ],
+        "average_ms": 3,
+        "min_ms": 2,
+        "max_ms": 3,
+        "first_byte_ms": 3,
+        "page_size_kb": 1.0,
+        "rating": "Fast"
+      },
+      "links": [
+        {
+          "url": "http://127.0.0.1:52028/about.html",
+          "text": "About us",
+          "line": 10,
+          "is_external": false,
+          "status_code": 200,
+          "category": "OK",
+          "final_url": "http://127.0.0.1:52028/about.html",
+          "response_ms": 118,
+          "error": "",
+          "occurrences": 2
+        },
+        {
+          "url": "http://127.0.0.1:52028/missing.html",
+          "text": "Old page",
+          "line": 11,
+          "is_external": false,
+          "status_code": 404,
+          "category": "BROKEN_4XX",
+          "final_url": "http://127.0.0.1:52028/missing.html",
+          "response_ms": 119,
+          "error": "",
+          "occurrences": 1
+        },
+        {
+          "url": "http://127.0.0.1:52028/server-error",
+          "text": "Status page",
+          "line": 12,
+          "is_external": false,
+          "status_code": 500,
+          "category": "BROKEN_5XX",
+          "final_url": "http://127.0.0.1:52028/server-error",
+          "response_ms": 52,
+          "error": "",
+          "occurrences": 1
+        },
+        {
+          "url": "http://127.0.0.1:52028/redirect",
+          "text": "Moved page",
+          "line": 13,
+          "is_external": false,
+          "status_code": 200,
+          "category": "REDIRECT",
+          "final_url": "http://127.0.0.1:52028/about.html",
+          "response_ms": 99,
+          "error": "",
+          "occurrences": 1
+        },
+        {
+          "url": "http://127.0.0.1:52028/private",
+          "text": "Staff area",
+          "line": 14,
+          "is_external": false,
+          "status_code": 403,
+          "category": "BLOCKED",
+          "final_url": "http://127.0.0.1:52028/private",
+          "response_ms": 5,
+          "error": "",
+          "occurrences": 1
+        },
+        {
+          "url": "#top",
+          "text": "Back to top",
+          "line": 15,
+          "is_external": false,
+          "status_code": null,
+          "category": "SKIPPED",
+          "final_url": "",
+          "response_ms": 0,
+          "error": "Link to a place on the same page",
+          "occurrences": 1
+        },
+        {
+          "url": "mailto:test@example.com",
+          "text": "Email us",
+          "line": 16,
+          "is_external": false,
+          "status_code": null,
+          "category": "SKIPPED",
+          "final_url": "",
+          "response_ms": 0,
+          "error": "Not a web link (mailto:)",
+          "occurrences": 1
+        },
+        {
+          "url": "#contact",
+          "text": "Contact section",
+          "line": 17,
+          "is_external": false,
+          "status_code": null,
+          "category": "SKIPPED",
+          "final_url": "",
+          "response_ms": 0,
+          "error": "Link to a place on the same page",
+          "occurrences": 1
+        }
+      ],
+      "images": [
+        {
+          "src": "http://127.0.0.1:52028/images/logo.png",
+          "alt": "QA Forge logo",
+          "alt_status": "OK",
+          "line": 6,
+          "status_code": 200,
+          "category": "OK",
+          "error": ""
+        },
+        {
+          "src": "http://127.0.0.1:52028/images/photo.png",
+          "alt": null,
+          "alt_status": "MISSING",
+          "line": 7,
+          "status_code": 200,
+          "category": "OK",
+          "error": ""
+        },
+        {
+          "src": "http://127.0.0.1:52028/images/divider.png",
+          "alt": "",
+          "alt_status": "EMPTY",
+          "line": 8,
+          "status_code": 200,
+          "category": "OK",
+          "error": ""
+        },
+        {
+          "src": "http://127.0.0.1:52028/images/missing.png",
+          "alt": "Team photo",
+          "alt_status": "OK",
+          "line": 9,
+          "status_code": 404,
+          "category": "BROKEN_4XX",
+          "error": ""
+        }
+      ],
+      "problems": [
+        "Broken link (line 11): http://127.0.0.1:52028/missing.html – 🔴 Broken (404 Not Found)",
+        "Broken link (line 12): http://127.0.0.1:52028/server-error – 🔴 Server error (500 Internal Server Error)",
+        "Missing alt text: http://127.0.0.1:52028/images/photo.png – Image has no alt text (line 7). Screen readers cannot describe it.",
+        "Broken image (line 9): http://127.0.0.1:52028/images/missing.png – 🔴 Broken (404 Not Found)"
+      ],
+      "summary": "Checked 5 links and 4 images on \"QA Forge Test Page\". Found 2 broken links (1 × 404 Not Found, 1 × 500 Internal Server Error), 1 broken image and 1 image without alt text. The page loaded in 0.00 s on average (Fast). Page quality: 5 problems, 5 warnings and 2 suggestions.",
+      "verdict": "BAD",
+      "options": {
+        "check_links": true,
+        "check_images": true,
+        "include_external": true,
+        "check_quality": true,
+        "max_links": 100,
+        "timeout_s": 10,
+        "load_runs": 3
+      },
+      "warnings": [
+        "Blocked link (line 14): http://127.0.0.1:52028/private – 🟠 Blocked (403): The site refused the automated check. Open it in a browser to confirm.",
+        "Empty alt text: http://127.0.0.1:52028/images/divider.png – Empty alt text (line 8). This is fine only for decorative images."
+      ],
+      "notes": [],
+      "issues": [
+        {
+          "severity": "problem",
+          "area": "Resources",
+          "title": "Stylesheet does not load",
+          "detail": "http://127.0.0.1:52028/css/missing.css – Broken (404 Not Found). The page may look or work wrong.",
+          "fix": "Fix the file address or upload the missing file.",
+          "line": 3
+        },
+        {
+          "severity": "problem",
+          "area": "HTML",
+          "title": "Broken same-page link",
+          "detail": "The link to \"#contact\" goes nowhere: no element has that id.",
+          "fix": "Add id=\"contact\" to the target or fix the link.",
+          "line": 17
+        },
+        {
+          "severity": "problem",
+          "area": "Accessibility",
+          "title": "Form field has no label",
+          "detail": "<input type=\"email\" name=\"email\"> has no <label>, so users cannot tell what to type.",
+          "fix": "Add a <label for=\"...\"> that points to the field id.",
+          "line": 20
+        },
+        {
+          "severity": "problem",
+          "area": "Accessibility",
+          "title": "Button has no text",
+          "detail": "The button has no text, so nobody can tell what it does.",
+          "fix": "Put text inside the button or add an aria-label.",
+          "line": 21
+        },
+        {
+          "severity": "problem",
+          "area": "HTML",
+          "title": "Duplicate id",
+          "detail": "id=\"top\" is used 2 times (lines 5, 23). Scripts, labels and links only find the first one.",
+          "fix": "Give every element its own id.",
+          "line": 23
+        },
+        {
+          "severity": "warning",
+          "area": "Mobile",
+          "title": "Not ready for phones",
+          "detail": "The viewport meta tag is missing, so phones show a tiny desktop page.",
+          "fix": "Add <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">.",
+          "line": 0
+        },
+        {
+          "severity": "warning",
+          "area": "Accessibility",
+          "title": "Heading level skipped",
+          "detail": "<h3> follows <h1>; a level is missing in between.",
+          "fix": "Use <h2> here.",
+          "line": 18
+        },
+        {
+          "severity": "warning",
+          "area": "Security",
+          "title": "Unsafe link to a new tab",
+          "detail": "about.html opens with target=\"_blank\" but without rel=\"noopener\".",
+          "fix": "Add rel=\"noopener noreferrer\" to the link.",
+          "line": 23
+        },
+        {
+          "severity": "warning",
+          "area": "Accessibility",
+          "title": "Vague link text",
+          "detail": "The link text \"click here\" does not say where the link goes.",
+          "fix": "Use text that describes the target, e.g. \"Read the pricing guide\".",
+          "line": 23
+        },
+        {
+          "severity": "warning",
+          "area": "HTML",
+          "title": "Old HTML tag",
+          "detail": "<center> is deprecated and may stop working in browsers.",
+          "fix": "Use CSS (or a modern element) instead.",
+          "line": 24
+        },
+        {
+          "severity": "tip",
+          "area": "SEO",
+          "title": "No page description",
+          "detail": "The meta description is missing; search engines will guess a summary.",
+          "fix": "Add <meta name=\"description\" content=\"...\">.",
+          "line": 0
+        },
+        {
+          "severity": "tip",
+          "area": "Performance",
+          "title": "Images without a size",
+          "detail": "4 images have no width and height, so the page jumps while it loads.",
+          "fix": "Add width and height attributes to every <img>.",
+          "line": 0
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "bva_mode": "robust",
+    "include_ep": true,
+    "remove_duplicates": true,
+    "dt_use_simplified": false
+  },
+  "counters": {
+    "req": 8,
+    "tc": 58
+  }
+}

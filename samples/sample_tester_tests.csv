@@ -1,0 +1,18 @@
+Test ID,Field,Value,Expected
+T1,Age,18,Valid
+T2,Age,30,Valid
+T3,Age,60,Invalid
+T4,Age,61,Invalid
+T5,Age,abc,Invalid
+T6,Password,Test1234,Valid
+T7,Password,Test1234Test1234,Valid
+T8,Password,(empty),Invalid
+T9,Email,student@example.com,Valid
+T10,Email,studentexample.com,Invalid
+T11,CGPA,2.5,Valid
+T12,CGPA,4.01,Invalid
+T13,Program,BSCS,Valid
+T14,Program,BSXX,Invalid
+T15,Agee,25,Valid
+T16,Valid Username,Yes,Login Success
+T16,Valid Password,Yes,Login Success

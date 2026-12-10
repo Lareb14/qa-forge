@@ -1,0 +1,7 @@
+streamlit>=1.68
+pandas>=2.0
+plotly>=5.18
+openpyxl>=3.1
+pytest>=8.0
+pytest-cov>=5.0
+pylint>=3.0
