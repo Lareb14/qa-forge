@@ -1,4 +1,4 @@
-# `web/templates/website_checker.html` (52 lines)
+# `web/templates/website_checker.html` (59 lines)
 
 Website Checker page: address box, options and the result of the check (filled by website_checker.js).
 
@@ -17,10 +17,17 @@ Website Checker page: address box, options and the result of the check (filled b
           <span class="atg-ico" aria-hidden="true">travel_explore</span> Check Website</button>
       </div>
     </label>
-    <div class="row between">
-      <p class="atg-caption" style="margin:0">The checker sends a request to every link on the page.
-        Only check sites you are allowed to test.</p>
-      <button class="btn small" type="button" id="web-test">No website? Try the built-in test page</button>
+    <p class="atg-caption" style="margin:0">The checker sends a request to every link on the page.
+      Only check sites you are allowed to test.</p>
+    <!-- Well-known public pages to try: a click puts the address in the box and checks it live -->
+    <div class="samples">
+      <span>No website of your own? Try a well-known page:</span>
+      <button class="btn small" type="button" data-sample="https://en.wikipedia.org/wiki/Software_testing">
+        <span class="atg-ico" aria-hidden="true">public</span> Wikipedia: Software testing</button>
+      <button class="btn small" type="button" data-sample="https://www.who.int/">
+        <span class="atg-ico" aria-hidden="true">public</span> WHO (who.int)</button>
+      <button class="btn small" type="button" data-sample="https://www.w3.org/">
+        <span class="atg-ico" aria-hidden="true">public</span> W3C (w3.org)</button>
     </div>
   </form>
 </div>

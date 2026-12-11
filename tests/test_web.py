@@ -123,6 +123,29 @@ def test_manual_test_case_needs_a_scenario(client):
     assert not post(client, "/api/test-cases/manual", {"requirement_id": "REQ-001"})["ok"]
 
 
+def test_number_of_test_cases_has_a_limit(client):
+    post(client, "/api/project/demo")
+    assert post(client, "/api/test-cases/generate", {})["ok"]
+    total = len(client.get("/api/test-cases").get_json()["cases"])
+    for bad in (str(total + 1), "100000", "0", "-3", "abc", "2.5"):
+        assert not post(client, "/api/test-cases/generate", {"max_cases": bad})["ok"], bad
+    assert len(client.get("/api/test-cases").get_json()["cases"]) == total
+    assert post(client, "/api/test-cases/generate", {"max_cases": "10"})["ok"]
+    cases = client.get("/api/test-cases").get_json()["cases"]
+    assert len(cases) == 10
+    assert len({case["requirement_id"] for case in cases}) == 7   # no requirement is left out
+    assert [case["id"] for case in cases] == [f"TC-{n:03d}" for n in range(1, 11)]
+    assert post(client, "/api/test-cases/generate", {"max_cases": ""})["ok"]
+    assert len(client.get("/api/test-cases").get_json()["cases"]) == total
+
+
+def test_pages_send_security_headers_and_a_description(client):
+    page = client.get("/")
+    for name in ("Content-Security-Policy", "X-Content-Type-Options", "X-Frame-Options"):
+        assert page.headers.get(name), name
+    assert b'<meta name="description"' in page.data
+
+
 GOOD_MANUAL = {"requirement_id": "REQ-001", "field": "Age", "expected": "Valid",
                "scenario": "Check that age 25 is accepted", "steps": "Type 25 in the Age box",
                "test_data": "Age=25"}

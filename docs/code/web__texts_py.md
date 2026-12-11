@@ -1,4 +1,4 @@
-# `web/texts.py` (357 lines)
+# `web/texts.py` (355 lines)
 
 Long help texts (Markdown). The server turns them into HTML for the pages.
 
@@ -184,7 +184,8 @@ The Website Checker opens **one page** and checks four things:
 - Only `http://` and `https://` addresses are accepted, and SSL certificates are always verified.
 - Only check sites you are allowed to test.
 
-Use **Try the built-in test page** to see a result with deliberate problems, with no internet.
+No website of your own? Click one of the well-known pages under the address box (Wikipedia, WHO, W3C).
+Its address appears in the box and the page is checked live.
 """
 
 FAQ = (
@@ -290,14 +291,11 @@ ABOUT_TEXT = f"""
 
 *"Type a rule. Get your test cases."*
 
-- **Course:** Software Verification & Validation (SVV)
-- **Team:** Member 1 (name / roll no.) · Member 2 (name / roll no.) · Member 3 (name / roll no.)
-- **Instructor:** (name)
-- **Backend:** Python with the Flask framework
-- **Frontend:** HTML, CSS and JavaScript
-- **Also used:** openpyxl (Excel files), PyTest (tests)
+QA Forge turns your rules into test cases with boundary value analysis, equivalence
+partitioning and decision tables, checks your own test cases for gaps, checks a web page
+for common problems, and puts everything into one Excel workbook.
 
-The app has no database and no login. The parser is rule-based (no AI service).
+You do not need an account: your project is kept in your own browser.
 """
 
 
@@ -351,8 +349,8 @@ GUIDE = (
       "HTML, and how to fix it.",
       "**Links** and **Images** show every link and image that was checked; **Load time** shows "
       "how fast the page downloads.",
-      "**Try the built-in test page** checks a practice page with deliberate mistakes, so you can "
-      "see what a result looks like."),
+      "No website of your own? Click **Wikipedia**, **WHO** or **W3C** under the address box: the "
+      "address appears in the box and that page is checked live."),
      "Only check websites you are allowed to test: the checker sends a request to every link."),
     ("Download everything", "download", "/export", "Open Export",
      ("Open **Export** and tick what you want in the file: test cases, gap results, website results.",

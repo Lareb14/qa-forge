@@ -25,8 +25,8 @@ async function loadWebsitePage(first = false) {
   webResult = answer.result;
   if (!webResult) {
     $("#web-result").innerHTML = UI.empty("No website checked yet",
-      "Enter an address above and click Check Website, or try the built-in test page to see a "
-      + "result with deliberate problems.");
+      "Enter an address above and click Check Website, or click one of the well-known pages "
+      + "to see what a result looks like.");
     $("#web-history").innerHTML = "";
     return;
   }
@@ -42,19 +42,18 @@ function readOptions() {
 }
 
 // ------------------------------------------------------------- running a check
-async function startCheck(useTestPage) {
+async function startCheck() {
   const messages = $("#web-messages");
   const answer = await api("POST", "/api/website/check", {
-    url: $("#web-url").value, test_page: useTestPage, options: readOptions() });
+    url: $("#web-url").value, options: readOptions() });
   if (!UI.showErrors(messages, answer)) return;
-  if (useTestPage) $("#web-url").value = "";
   setButtons(true);
   watchProgress(answer.info);
 }
 
 function setButtons(disabled) {
   $("#web-check").disabled = disabled;
-  $("#web-test").disabled = disabled;
+  $$("[data-sample]").forEach((button) => { button.disabled = disabled; });
 }
 
 /** Ask the backend every half second how far the check is, until it is finished. */
@@ -195,8 +194,12 @@ function showHistory(history) {
 }
 
 // ---------------------------------------------------------------------- events
-$("#web-form").addEventListener("submit", (event) => { event.preventDefault(); startCheck(false); });
-$("#web-test").addEventListener("click", () => startCheck(true));
+$("#web-form").addEventListener("submit", (event) => { event.preventDefault(); startCheck(); });
+// A sample page: show its address in the box, then check it like any other address.
+$$("[data-sample]").forEach((button) => button.addEventListener("click", () => {
+  $("#web-url").value = button.dataset.sample;
+  startCheck();
+}));
 
 $("#web-result").addEventListener("input", (event) => {
   if (!["l-category", "l-search", "l-skipped"].includes(event.target.id)) return;

@@ -1,17 +1,18 @@
-# `web/routes/test_cases.py` (170 lines)
+# `web/routes/test_cases.py` (198 lines)
 
 Test Cases page API: generate, list, edit, add manual test cases and delete.
 
 | Name | Kind | What it does |
 |---|---|---|
 | `_case_json` | function | Return one test case with everything the table and the detail card show. |
+| `_manual_choices` | function | What the manual form offers for one requirement: fields, test data names, expected results. |
 | `_ep_groups` | function | For every field: the group of values that is valid and the groups that are not. |
 | `list_cases` | function | Generation options, summary chips and every test case. |
 | `generate` | function | Create the test cases of every requirement with the chosen options. |
 | `edit_case` | function | Change the scenario, expected result or reason of one test case. |
 | `_manual_type` | function | POSITIVE when the expected result is Valid or the first action of the table. |
 | `_key_values` | function | Read 'key=value' lines into a dictionary. |
-| `add_manual` | function | Add a test case that the tester wrote by hand. |
+| `add_manual` | function | Add a test case that the tester wrote by hand (after checking it is a real one). |
 | `delete_cases` | function | Delete the chosen test cases. |
 
 ## Code
@@ -25,11 +26,14 @@ from typing import Any
 from flask import Blueprint, request
 
 from core import bva, ep
-from core.models import Expected, Priority, Project, Technique, TestCase, TestType
+from core.models import (Expected, Priority, Project, Requirement, Technique, TestCase,
+                         TestType)
 from core.test_import import parse_expected
-from core.testcase_generator import (GenerationOptions, add_manual_test_case, apply_generation,
-                                     count_summary, field_type_chip, format_test_data)
-from core.validators import validate_can_generate
+from core.testcase_generator import (GenerationOptions, add_manual_test_case, all_cases,
+                                     apply_generation, count_summary, field_type_chip,
+                                     format_test_data)
+from core.validators import (ManualCase, validate_can_generate, validate_case_limit,
+                             validate_manual_test_case)
 from web import store, view
 
 bp = Blueprint("test_cases", __name__, url_prefix="/api")
@@ -38,7 +42,7 @@ MODE_LABELS = {bva.MODE_ROBUST: "Robust (6 edge values)", bva.MODE_NORMAL: "Norm
 EDITABLE = ("scenario", "expected", "reason")
 CHIP_KINDS = {"Positive": "valid", "Negative": "invalid", "High": "invalid", "Medium": "warn",
               "Low": "muted"}
-MSG_SCENARIO = "Scenario is required."
+YES_NO = ("Yes", "No")
 
 
 def _case_json(case: TestCase) -> dict[str, Any]:
@@ -52,6 +56,18 @@ def _case_json(case: TestCase) -> dict[str, Any]:
         "precondition": case.precondition, "steps": case.steps,
         "source": case.source_label,
     }
+
+
+def _manual_choices(requirement: Requirement) -> dict[str, Any]:
+    """What the manual form offers for one requirement: fields, test data names, expected results."""
+    table = requirement.decision_table
+    if table is not None:
+        return {"fields": [table.name], "data_names": list(table.conditions),
+                "expected": list(table.actions), "data_hint": f"{table.conditions[0]}=Yes"}
+    names = [spec.name for spec in requirement.fields]
+    return {"fields": names, "data_names": names,
+            "expected": [Expected.VALID.value.title(), Expected.INVALID.value.title()],
+            "data_hint": f"{names[0]}=25" if names else ""}
 
 
 def _ep_groups(project: Project) -> list[dict[str, Any]]:
@@ -81,8 +97,8 @@ def list_cases():
         options=options.to_settings(),
         modes=[{"id": key, "label": label} for key, label in MODE_LABELS.items()],
         has_requirements=bool(project.requirements), has_gap=project.gap_result is not None,
-        requirements=[{"id": item.id, "label": f"{item.id} · {item.title}"}
-                      for item in project.requirements],
+        requirements=[{"id": item.id, "label": f"{item.id} · {item.title}",
+                       **_manual_choices(item)} for item in project.requirements],
         chips=[[f"{label}: {count}", CHIP_KINDS.get(label, "")]
                for label, count in count_summary(project.test_cases).items()],
         types=[item.value for item in TestType], priorities=[item.value for item in Priority],
@@ -104,11 +120,18 @@ def generate():
         include_ep=bool(data.get("include_ep", True)),
         remove_duplicates=bool(data.get("remove_duplicates", True)),
         dt_use_simplified=bool(data.get("dt_use_simplified", False)))
+    wanted = str(data.get("max_cases") or "")
     try:
+        possible = len(all_cases(project, options))
+        errors = validate_case_limit(wanted, possible)
+        if errors:
+            return store.fail(errors)
+        options.max_cases = int(wanted) if wanted.strip() else None
         count = apply_generation(project, options)
     except (ValueError, TypeError, KeyError) as error:
         return store.fail(f"Could not generate test cases: {error}")
-    return store.ok(message=f"Generated {count} test cases from "
+    part = f"the {count} most important of {possible} possible" if count < possible else str(count)
+    return store.ok(message=f"Generated {part} test cases from "
                             f"{view.plural(len(project.requirements), 'requirement')}")
 
 
@@ -150,25 +173,31 @@ def _key_values(text: str) -> dict[str, str]:
 
 @bp.post("/test-cases/manual")
 def add_manual():
-    """Add a test case that the tester wrote by hand."""
+    """Add a test case that the tester wrote by hand (after checking it is a real one)."""
     project = store.get_project()
-    data = {key: str(value) for key, value in (request.get_json(silent=True) or {}).items()}
-    scenario = data.get("scenario", "").strip()
-    requirement_id = data.get("requirement_id", "")
-    if not scenario:
-        return store.fail(MSG_SCENARIO)
-    if project.get_requirement(requirement_id) is None:
+    data = {key: str(value).strip() for key, value in (request.get_json(silent=True) or {}).items()}
+    requirement = project.get_requirement(data.get("requirement_id", ""))
+    if requirement is None:
         return store.fail("Add a requirement first, so the test case can be linked to it.")
-    expected = data.get("expected", "Valid").strip() or "Valid"
+    lines = lambda name: [  # pylint: disable=unnecessary-lambda-assignment
+        line.strip() for line in data.get(name, "").splitlines() if line.strip()]
+    typed = ManualCase(field_name=data.get("field", ""), scenario=data.get("scenario", ""),
+                       precondition=data.get("precondition", ""), steps=lines("steps"),
+                       test_data=lines("test_data"), expected=data.get("expected", ""),
+                       reason=data.get("reason", ""))
+    choices = _manual_choices(requirement)
+    errors = validate_manual_test_case(typed, choices["fields"], choices["data_names"],
+                                       choices["expected"])
+    if errors:
+        return store.fail(errors)
     try:
         case = add_manual_test_case(project, TestCase(
-            requirement_id=requirement_id, field_name=data.get("field", "").strip(),
-            scenario=scenario, precondition=data.get("precondition", "").strip(),
-            steps=[line.strip() for line in data.get("steps", "").splitlines() if line.strip()],
-            test_data=_key_values(data.get("test_data", "")), expected=expected,
-            expected_text=expected, reason=data.get("reason", "").strip(),
+            requirement_id=requirement.id, field_name=typed.field_name, scenario=typed.scenario,
+            precondition=typed.precondition, steps=typed.steps,
+            test_data=_key_values("\n".join(typed.test_data)), expected=typed.expected,
+            expected_text=typed.expected, reason=typed.reason,
             priority=Priority(data.get("priority") or Priority.MEDIUM.value),
-            test_type=_manual_type(project, requirement_id, expected),
+            test_type=_manual_type(project, requirement.id, typed.expected),
             source_label=Technique.MANUAL.value.title()))
     except (ValueError, TypeError) as error:
         return store.fail(f"Could not add the test case: {error}")

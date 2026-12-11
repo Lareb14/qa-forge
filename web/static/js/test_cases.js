@@ -26,6 +26,7 @@ async function loadCases() {
   $("#tc-ep").checked = state.options.include_ep;
   $("#tc-dedupe").checked = state.options.remove_duplicates;
   $("#tc-simplified").checked = state.options.dt_use_simplified;
+  $("#tc-max").value = state.options.max_cases || "";
   $("#m-requirement").innerHTML = UI.options(state.requirements, "");
   showManualChoices();
 
@@ -196,7 +197,8 @@ $("#tc-generate").addEventListener("click", async () => {
   messages.innerHTML = UI.busy("Generating test cases...");
   const answer = await api("POST", "/api/test-cases/generate", {
     bva_mode: $("#tc-mode").value, include_ep: $("#tc-ep").checked,
-    remove_duplicates: $("#tc-dedupe").checked, dt_use_simplified: $("#tc-simplified").checked });
+    remove_duplicates: $("#tc-dedupe").checked, dt_use_simplified: $("#tc-simplified").checked,
+    max_cases: $("#tc-max").value });
   if (!UI.showErrors(messages, answer)) return;
   messages.innerHTML = UI.alert("success", `${answer.message}.`);
   UI.toast(answer.message);

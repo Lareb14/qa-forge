@@ -1,4 +1,4 @@
-# `core/testcase_generator.py` (368 lines)
+# `core/testcase_generator.py` (400 lines)
 
 Test case generation (Section 7).
 
@@ -14,6 +14,8 @@ Test case generation (Section 7).
 | `_rule_case` | function | Build the test case of one decision-table rule. |
 | `requirement_cases` | function | Return the test cases of one requirement (ids are not set yet). |
 | `_id_number` | function | Return the number of a TC id ('TC-012' -> 12; 0 when it has none). |
+| `all_cases` | function | Every test case the requirements give with these options (ids are not set yet). |
+| `most_important` | function | Keep at most `limit` test cases: the most important ones of every requirement. |
 | `generate_test_cases` | function | Generate all test cases of the project. |
 | `apply_generation` | function | Generate test cases, store them in the project and clear the gap result. |
 | `add_manual_test_case` | function | Add a manual test case with the next free id. |
@@ -61,6 +63,7 @@ class GenerationOptions:
     include_ep: bool = True
     remove_duplicates: bool = True
     dt_use_simplified: bool = False
+    max_cases: int | None = None   # None = all of them
 
     @classmethod
     def from_settings(cls, settings: dict[str, Any] | None) -> "GenerationOptions":
@@ -68,13 +71,15 @@ class GenerationOptions:
         merged = {**default_settings(), **(settings or {})}
         return cls(bva_mode=str(merged["bva_mode"]), include_ep=bool(merged["include_ep"]),
                    remove_duplicates=bool(merged["remove_duplicates"]),
-                   dt_use_simplified=bool(merged["dt_use_simplified"]))
+                   dt_use_simplified=bool(merged["dt_use_simplified"]),
+                   max_cases=merged.get("max_cases") or None)
 
     def to_settings(self) -> dict[str, Any]:
         """Return the options as a project settings dictionary."""
         return {"bva_mode": self.bva_mode, "include_ep": self.include_ep,
                 "remove_duplicates": self.remove_duplicates,
-                "dt_use_simplified": self.dt_use_simplified}
+                "dt_use_simplified": self.dt_use_simplified,
+                **({"max_cases": self.max_cases} if self.max_cases else {})}
 
 
 def bva_priority(point: BVAPoint) -> Priority:
@@ -210,11 +215,41 @@ def _id_number(test_case_id: str) -> int:
     return int(digits) if digits else 0
 
 
+def all_cases(project: Project, options: GenerationOptions) -> list[TestCase]:
+    """Every test case the requirements give with these options (ids are not set yet)."""
+    return [case for requirement in project.requirements
+            for case in requirement_cases(requirement, options)]
+
+
+def most_important(cases: list[TestCase], limit: int | None) -> list[TestCase]:
+    """Keep at most `limit` test cases: the most important ones of every requirement.
+
+    The requirements take turns, each giving its next most important test case
+    (High before Medium before Low), so no requirement is left out. The test cases
+    that are kept stay in their normal order.
+    """
+    if limit is None or limit >= len(cases):
+        return cases
+    order = list(Priority)
+    queues: dict[str, list[int]] = {}
+    for index, case in enumerate(cases):
+        queues.setdefault(case.requirement_id, []).append(index)
+    for queue in queues.values():
+        queue.sort(key=lambda index: order.index(cases[index].priority))
+    kept: set[int] = set()
+    while len(kept) < limit:
+        for queue in queues.values():
+            if queue and len(kept) < limit:
+                kept.add(queue.pop(0))
+    return [case for index, case in enumerate(cases) if index in kept]
+
+
 def generate_test_cases(project: Project,
                         options: GenerationOptions | None = None) -> list[TestCase]:
     """Generate all test cases of the project.
 
-    Manual test cases are kept with their ids. Generated test cases are
+    Manual test cases are kept with their ids. With ``max_cases`` only the most
+    important test cases are made. Generated test cases are
     numbered in order (requirement order, then BVA, EP, decision table),
     continuing after the highest manual id. The project is not changed; use
     ``apply_generation`` to store the result.
@@ -222,12 +257,10 @@ def generate_test_cases(project: Project,
     opts = options or GenerationOptions.from_settings(project.settings)
     manual = [case for case in project.test_cases if case.technique == Technique.MANUAL.value]
     number = max((_id_number(case.id) for case in manual), default=0)
-    generated: list[TestCase] = []
-    for requirement in project.requirements:
-        for case in requirement_cases(requirement, opts):
-            number += 1
-            case.id = f"TC-{number:03d}"
-            generated.append(case)
+    generated = most_important(all_cases(project, opts), opts.max_cases)
+    for case in generated:
+        number += 1
+        case.id = f"TC-{number:03d}"
     return manual + generated
 
 
@@ -239,6 +272,7 @@ def apply_generation(project: Project, options: GenerationOptions | None = None)
     opts = options or GenerationOptions.from_settings(project.settings)
     cases = generate_test_cases(project, opts)
     project.test_cases = cases
+    project.settings.pop("max_cases", None)
     project.settings.update(opts.to_settings())
     project.counters["tc"] = max((_id_number(case.id) for case in cases), default=0) + 1
     project.gap_result = None

@@ -9,9 +9,11 @@ from core import bva, ep
 from core.models import (Expected, Priority, Project, Requirement, Technique, TestCase,
                          TestType)
 from core.test_import import parse_expected
-from core.testcase_generator import (GenerationOptions, add_manual_test_case, apply_generation,
-                                     count_summary, field_type_chip, format_test_data)
-from core.validators import ManualCase, validate_can_generate, validate_manual_test_case
+from core.testcase_generator import (GenerationOptions, add_manual_test_case, all_cases,
+                                     apply_generation, count_summary, field_type_chip,
+                                     format_test_data)
+from core.validators import (ManualCase, validate_can_generate, validate_case_limit,
+                             validate_manual_test_case)
 from web import store, view
 
 bp = Blueprint("test_cases", __name__, url_prefix="/api")
@@ -98,11 +100,18 @@ def generate():
         include_ep=bool(data.get("include_ep", True)),
         remove_duplicates=bool(data.get("remove_duplicates", True)),
         dt_use_simplified=bool(data.get("dt_use_simplified", False)))
+    wanted = str(data.get("max_cases") or "")
     try:
+        possible = len(all_cases(project, options))
+        errors = validate_case_limit(wanted, possible)
+        if errors:
+            return store.fail(errors)
+        options.max_cases = int(wanted) if wanted.strip() else None
         count = apply_generation(project, options)
     except (ValueError, TypeError, KeyError) as error:
         return store.fail(f"Could not generate test cases: {error}")
-    return store.ok(message=f"Generated {count} test cases from "
+    part = f"the {count} most important of {possible} possible" if count < possible else str(count)
+    return store.ok(message=f"Generated {part} test cases from "
                             f"{view.plural(len(project.requirements), 'requirement')}")
 
 

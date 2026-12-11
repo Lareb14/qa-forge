@@ -15,8 +15,13 @@
         <label class="check"><input type="checkbox" id="tc-simplified"> Simplified decision tables</label>
       </div>
     </div>
+    <label class="field" style="width:190px"><span>How many test cases</span>
+      <input type="number" id="tc-max" min="1" step="1" placeholder="All"></label>
     <button class="btn primary" type="button" id="tc-generate">Generate Test Cases</button>
   </div>
+  <p class="atg-caption" style="margin:12px 0 0">Leave "How many test cases" empty to get all of them.
+    With a number you get the most important ones first. You cannot ask for more than your
+    requirements can give: every test case checks a different value or rule.</p>
   <div id="tc-generate-messages"></div>
 </div>
 

@@ -1,4 +1,4 @@
-# `core/validators.py` (340 lines)
+# `core/validators.py` (442 lines)
 
 Input validation and the exact error messages (Section 13).
 
@@ -15,6 +15,11 @@ Input validation and the exact error messages (Section 13).
 | `validate_requirement` | function | Validate the Form Builder input: title (V1) plus the field (V2-V15). |
 | `validate_decision_table` | function | V16-V20: check the conditions, actions and (optionally) the rules. |
 | `validate_english_text` | function | V21: the plain-English box must not be empty. |
+| `looks_like_words` | function | True when the text reads like words, False for random letters such as 'gdfgdf'. |
+| `ManualCase` | class | What the tester typed into the manual test case form. |
+| `_manual_sentences` | function | Check the free-text boxes: required ones are filled in and all read like words. |
+| `validate_manual_test_case` | function | A manual test case must name a real field, use real words and real test data. |
+| `validate_case_limit` | function | The number of wanted test cases: empty (all), or a whole number from 1 to `possible`. |
 | `validate_can_generate` | function | V22: there must be at least one requirement before generating. |
 | `validate_export` | function | V23: there must be something to export. |
 | `format_size` | function | Return a size such as '1 MB' or '512 KB'. |
@@ -112,6 +117,21 @@ MSG_V33 = "This does not look like a valid web address."
 MSG_V34 = "Could not open the page: {reason}."
 MSG_V35 = "The page returned an error: {code} {phrase}."
 MSG_V36 = "This address is not an HTML page (content type: {type})."
+
+MSG_M1 = "Choose the field this test case is about."
+MSG_M2 = "{label} is required."
+MSG_M3 = ("{label} does not read like real words: '{text}'. "
+          "Write a short clear sentence, for example '{example}'.")
+MSG_M4 = "Write at least one step, one per line."
+MSG_M5 = "Expected must be one of: {choices}."
+MSG_M6 = "Test data line '{line}' must look like Name=value, for example '{example}'."
+MSG_M7 = "Test data name '{name}' is not part of this requirement. Use: {names}."
+MSG_M8 = "Add the test data: at least one line like '{example}'."
+MSG_M9 = "Number of test cases must be a whole number, 1 or more."
+MSG_M10 = ("These requirements give at most {count} test cases, because every test case checks "
+           "a different value or rule. Enter {count} or less, or leave the box empty to get all.")
+MIN_SENTENCE_WORDS = 2
+MAX_CONSONANT_RUN = 4
 
 MSG_R1 = "Row {n}: field '{name}' does not match any rule."
 MSG_R2 = "Test {id}: not all conditions of '{table}' are set (missing: {names})."
@@ -250,6 +270,93 @@ def validate_decision_table(conditions: Sequence[str], actions: Sequence[str],
 def validate_english_text(text: str) -> list[str]:
     """V21: the plain-English box must not be empty."""
     return [] if (text or "").strip() else [MSG_V21]
+
+
+def looks_like_words(text: str) -> bool:
+    """True when the text reads like words, False for random letters such as 'gdfgdf'.
+
+    A real word has a vowel and no long run of consonants. The text needs at least two
+    words, and most of its words must be real. (Short codes such as 'QA' are fine.)
+    This catches random typing; it cannot judge whether a sentence makes sense.
+    """
+    words = re.findall(r"[A-Za-z]+", text)
+    if len(words) < MIN_SENTENCE_WORDS or len({word.lower() for word in words}) == 1:
+        return False
+    long_words = [word.lower() for word in words if len(word) > 2]
+    real = [word for word in long_words
+            if re.search(r"[aeiouy]", word)
+            and not re.search(r"[^aeiouy]{%d,}" % (MAX_CONSONANT_RUN + 1), word)
+            and not re.search(r"(.)\1\1", word)]
+    return bool(real) and len(real) * 2 > len(long_words)
+
+
+@dataclass
+class ManualCase:
+    """What the tester typed into the manual test case form."""
+
+    field_name: str = ""
+    scenario: str = ""
+    precondition: str = ""
+    steps: list[str] = field(default_factory=list)
+    test_data: list[str] = field(default_factory=list)
+    expected: str = ""
+    reason: str = ""
+
+
+def _manual_sentences(case: ManualCase) -> list[str]:
+    """Check the free-text boxes: required ones are filled in and all read like words."""
+    errors = []
+    checks = (("Scenario", case.scenario, True, "Check that age 25 is accepted"),
+              ("Precondition", case.precondition, False, "The registration form is open"),
+              ("Reason", case.reason, False, "25 is inside the allowed range"))
+    for label, text, required, example in checks:
+        if not text:
+            errors += [MSG_M2.format(label=label)] if required else []
+        elif not looks_like_words(text):
+            errors.append(MSG_M3.format(label=label, text=text, example=example))
+    if not case.steps:
+        errors.append(MSG_M4)
+    for number, step in enumerate(case.steps, start=1):
+        if not looks_like_words(step):
+            errors.append(MSG_M3.format(label=f"Step {number}", text=step,
+                                        example="Type 25 in the Age box"))
+    return errors
+
+
+def validate_manual_test_case(case: ManualCase, field_names: Sequence[str],
+                              data_names: Sequence[str],
+                              expected_choices: Sequence[str]) -> list[str]:
+    """A manual test case must name a real field, use real words and real test data.
+
+    field_names: the fields of the chosen requirement; data_names: the names allowed on
+    the left of '=' in the test data; expected_choices: the allowed expected results.
+    """
+    errors = []
+    if case.field_name.lower() not in [name.lower() for name in field_names]:
+        errors.append(MSG_M1)
+    errors += _manual_sentences(case)
+    if case.expected.lower() not in [choice.lower() for choice in expected_choices]:
+        errors.append(MSG_M5.format(choices=", ".join(expected_choices)))
+    example = f"{data_names[0]}=25" if data_names else "Age=25"
+    if not case.test_data:
+        errors.append(MSG_M8.format(example=example))
+    allowed = [name.lower() for name in data_names]
+    for line in case.test_data:
+        name, found, _ = line.partition("=")
+        if not found or not name.strip():
+            errors.append(MSG_M6.format(line=line, example=example))
+        elif name.strip().lower() not in allowed:
+            errors.append(MSG_M7.format(name=name.strip(), names=", ".join(data_names)))
+    return errors
+
+
+def validate_case_limit(text: str, possible: int) -> list[str]:
+    """The number of wanted test cases: empty (all), or a whole number from 1 to `possible`."""
+    if not text.strip():
+        return []
+    if not text.strip().isdigit() or int(text) < 1:
+        return [MSG_M9]
+    return [MSG_M10.format(count=possible)] if int(text) > possible else []
 
 
 def validate_can_generate(requirement_count: int) -> list[str]:

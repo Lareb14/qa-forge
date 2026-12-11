@@ -1,4 +1,4 @@
-# `web/templates/test_cases.html` (97 lines)
+# `web/templates/test_cases.html` (103 lines)
 
 Test Cases page: generate options, filters, the test case table, the detail card and the manual form.
 
@@ -22,8 +22,13 @@ Test Cases page: generate options, filters, the test case table, the detail card
         <label class="check"><input type="checkbox" id="tc-simplified"> Simplified decision tables</label>
       </div>
     </div>
+    <label class="field" style="width:190px"><span>How many test cases</span>
+      <input type="number" id="tc-max" min="1" step="1" placeholder="All"></label>
     <button class="btn primary" type="button" id="tc-generate">Generate Test Cases</button>
   </div>
+  <p class="atg-caption" style="margin:12px 0 0">Leave "How many test cases" empty to get all of them.
+    With a number you get the most important ones first. You cannot ask for more than your
+    requirements can give: every test case checks a different value or rule.</p>
   <div id="tc-generate-messages"></div>
 </div>
 
@@ -73,23 +78,24 @@ Test Cases page: generate options, filters, the test case table, the detail card
 <details class="fold" style="margin-top:18px">
   <summary>Add Manual Test Case</summary>
   <form class="fold-body stack" id="tc-manual">
+    <p class="atg-caption" style="margin:0">Write a real test case in clear words. Random letters, an unknown field or test data that does not belong to the requirement are not accepted.</p>
     <div class="grid2">
       <label class="field"><span>Requirement</span><select name="requirement_id" id="m-requirement"></select></label>
-      <label class="field"><span>Field</span><input type="text" name="field"></label>
+      <label class="field"><span>Field</span><select name="field" id="m-field"></select></label>
     </div>
-    <label class="field"><span>Scenario</span><input type="text" name="scenario"></label>
-    <label class="field"><span>Precondition</span><input type="text" name="precondition"></label>
+    <label class="field"><span>Scenario</span><input type="text" name="scenario" placeholder="e.g. Check that age 25 is accepted"></label>
+    <label class="field"><span>Precondition <span class="hint">(optional)</span></span><input type="text" name="precondition" placeholder="e.g. The registration form is open"></label>
     <label class="field"><span>Steps <span class="hint">(one per line)</span></span>
-      <textarea name="steps" style="min-height:100px"></textarea></label>
+      <textarea name="steps" style="min-height:100px" placeholder="Type 25 in the Age box&#10;Click Submit"></textarea></label>
     <label class="field"><span>Test data <span class="hint">(key=value, one per line)</span></span>
-      <textarea name="test_data" style="min-height:80px" placeholder="Age=25"></textarea></label>
+      <textarea name="test_data" id="m-data" style="min-height:80px" placeholder="Age=25"></textarea></label>
     <div class="grid2">
-      <label class="field"><span>Expected</span><input type="text" name="expected" value="Valid"></label>
+      <label class="field"><span>Expected</span><select name="expected" id="m-expected"></select></label>
       <label class="field"><span>Priority</span>
         <select name="priority"><option>High</option><option selected>Medium</option><option>Low</option></select>
       </label>
     </div>
-    <label class="field"><span>Reason</span><input type="text" name="reason"></label>
+    <label class="field"><span>Reason <span class="hint">(optional)</span></span><input type="text" name="reason"></label>
     <div id="tc-manual-messages"></div>
     <div class="row"><button class="btn primary" type="submit">Add Test Case</button></div>
   </form>

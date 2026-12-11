@@ -1,4 +1,4 @@
-# `web/static/css/app.css` (368 lines)
+# `web/static/css/app.css` (394 lines)
 
 QA Forge layout and controls: page frame, top bar, buttons, forms, tabs, tables, messages and the small charts.
 
@@ -180,6 +180,12 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
 .cell.warn { background:rgba(250,204,21,.16); color:var(--warn-text); }
 .cell.muted { background:rgba(128,128,128,.14); color:var(--muted); }
 .atg-table td input, .atg-table td select { min-height:36px; padding:5px 9px; font-size:14px; }
+/* decision table: the Action dropdown stays wide enough to read; the condition columns give way */
+#dt-rules .atg-table td:last-child, #dt-rules .atg-table th:last-child { width:46%; text-align:left; }
+#dt-rules .atg-table td select { width:100%; min-width:130px; text-overflow:ellipsis; }
+#dt-rules .atg-table th, #dt-rules .atg-table td { padding-left:12px; padding-right:12px; }
+/* a wide table scrolls inside its card instead of making the page wider */
+.cols > *, .cols > * > section, .box { min-width:0; }
 .atg-table.data td.wide { min-width:160px; white-space:normal; }
 .atg-table.data td.mid { min-width:110px; white-space:normal; }
 .atg-table.data td.reason { min-width:200px; }
@@ -372,4 +378,24 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
 .address-row input { flex:1; min-width:0; }
 .address-row .btn { flex:none; }
 @media (max-width: 700px) { .address-row { flex-direction:column; } }
+
+/* ---- Plain English: one card per understood rule ---- */
+.understood { border:1px solid var(--line); border-radius:14px; background:var(--card);
+  padding:18px 20px; margin-top:12px; }
+.understood-top { display:flex; gap:14px; align-items:flex-start; padding-bottom:14px;
+  margin-bottom:16px; border-bottom:1px solid var(--line); }
+.understood-top b { flex:none; width:30px; height:30px; border-radius:9px; display:grid;
+  place-items:center; font-size:14px; color:var(--on-accent); background:var(--accent-grad); }
+.understood-top span { font-size:12.5px; font-weight:600; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--muted); }
+.understood-top p { margin:2px 0 0; font-size:15.5px; font-weight:500; color:var(--ink);
+  overflow-wrap:anywhere; }
+.understood-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 16px; }
+.understood-grid .span2 { grid-column:1 / -1; }
+@media (max-width: 700px) { .understood-grid { grid-template-columns:1fr; } }
+
+/* ---- Website Checker: well-known pages to try ---- */
+.samples { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:16px;
+  border-top:1px solid var(--line); }
+.samples > span { font-size:14.5px; font-weight:500; color:var(--ink2); margin-right:4px; }
 ```

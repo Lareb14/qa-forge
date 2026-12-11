@@ -1,4 +1,4 @@
-# `web/static/css/home.css` (136 lines)
+# `web/static/css/home.css` (166 lines)
 
 Home page only: "How it works" steps, the feature grid with small moving samples, and the closing call-to-action panel.
 
@@ -140,4 +140,34 @@ Home page only: "How it works" steps, the feature grid with small moving samples
 .cta h2 { font-size:34px; }
 @media (max-width: 1300px) { .bento { grid-template-columns:repeat(2,1fr); } }
 @media (max-width: 900px) { .bento { grid-template-columns:1fr; } }
+
+/* ---- The three facts: thick 3D numbers that sway slowly. No card, no edge and no
+   reaction to the mouse, so they do not look like buttons. ---- */
+.facts { border:0; background:none; box-shadow:none; border-radius:0; perspective:900px;
+  margin-top:8px; cursor:default; }
+.facts div, .facts div:first-child { border:0; padding:26px 16px 18px; }
+.facts b { display:inline-block; font-size:54px; line-height:1.1; background:none;
+  -webkit-background-clip:border-box; background-clip:border-box; color:var(--accent-light);
+  text-shadow:0 1px 0 var(--accent), 0 2px 0 var(--accent), 0 3px 0 var(--accent-deep),
+    0 4px 0 var(--accent-deep), 0 5px 0 var(--accent-deep), 0 6px 0 var(--accent-soft),
+    0 7px 0 var(--accent-soft), 0 16px 22px rgba(var(--accent-rgb),.38);
+  animation:fact-sway 7s ease-in-out infinite alternate; }
+.facts div:nth-child(2) b { animation-delay:-2.3s; }
+.facts div:nth-child(3) b { animation-delay:-4.6s; }
+@keyframes fact-sway { from { transform:rotateX(16deg) rotateY(-20deg); }
+  to { transform:rotateX(16deg) rotateY(20deg); } }
+/* the soft shadow each number throws on the page */
+.facts div::after { content:""; display:block; width:120px; height:12px; margin:14px auto 0;
+  border-radius:50%; background:radial-gradient(closest-side, rgba(var(--tint),.22), rgba(0,0,0,0)); }
+.facts span { margin-top:14px; font-size:15.5px; color:var(--ink2); }
+html[data-theme="light"] .facts b { color:var(--accent-light);
+  text-shadow:0 1px 0 #2563EB, 0 2px 0 #2563EB, 0 3px 0 #1D4ED8, 0 4px 0 #1D4ED8,
+    0 5px 0 #1E40AF, 0 6px 0 #1E40AF, 0 7px 0 #1E3A8A, 0 16px 22px rgba(37,99,235,.34); }
+html:not([data-theme="light"]) .facts b { color:#93C5FD;
+  text-shadow:0 1px 0 #60A5FA, 0 2px 0 #3B82F6, 0 3px 0 #3B82F6, 0 4px 0 #2563EB,
+    0 5px 0 #2563EB, 0 6px 0 #1D4ED8, 0 7px 0 #1E40AF, 0 16px 24px rgba(59,130,246,.45); }
+@media (max-width: 900px) {
+  .facts b { font-size:44px; }
+  .facts div, .facts div:first-child { border:0; padding:18px 12px 10px; }
+}
 ```

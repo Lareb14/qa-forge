@@ -52,6 +52,18 @@ NAV = (
     ("Export", "/export", ("export",)),
     ("Help", "/help", ("help",)),
 )
+# Sent with every answer. The pages use their own files, Google Fonts and nothing else.
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; "
+        "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"),
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+}
 STEP_ADDRESSES = ("/requirements", "/analysis", "/test-cases", "/gap-checker?flow=1", "/export")
 VERDICT_KINDS = {"GOOD": "valid", "WARNING": "warn", "BAD": "invalid"}
 
@@ -150,6 +162,8 @@ def create_app() -> Flask:
     def save_after_change(response):
         """Save after every change and give the browser its copy of the changed project."""
         is_api = request.path.startswith("/api/")
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
         if not request.path.startswith("/static/"):
             response.headers["Cache-Control"] = "no-store"
         if g.get("behind") or request.path == SYNC_ADDRESS:

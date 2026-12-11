@@ -1,4 +1,4 @@
-# `web/static/js/requirements.js` (330 lines)
+# `web/static/js/requirements.js` (349 lines)
 
 Requirements page: Form Builder, Plain English, Decision Table and the list.
 
@@ -165,25 +165,43 @@ $("#english-understand").addEventListener("click", async () => {
   if (parsedRows.length) showPreview();
 });
 
-/** Editable table of the understood rules, so the tester can fix a value. */
+const TYPE_NAMES = { INTEGER: "Whole number", DECIMAL: "Decimal number", STRING: "Text",
+  EMAIL: "Email address", ENUM: "List of choices" };
+// The boxes that make sense for each type: [key, label, kind of input]
+const TYPE_BOXES = {
+  INTEGER: [["min_value", "Smallest value allowed", "number"], ["max_value", "Largest value allowed", "number"]],
+  DECIMAL: [["min_value", "Smallest value allowed", "number"], ["max_value", "Largest value allowed", "number"]],
+  STRING: [["min_length", "Fewest characters", "number"], ["max_length", "Most characters", "number"]],
+  EMAIL: [["min_length", "Fewest characters", "number"], ["max_length", "Most characters", "number"]],
+  ENUM: [["allowed_values", "Allowed choices (separate with commas)", "text"]],
+};
+
+/** One card per understood rule: the sentence that was typed and the rule made from it.
+    Only the boxes that fit the type are shown, and every box can be corrected. */
 function showPreview() {
-  const numberCell = (row, key, index) => (
-    `<td><input type="number" step="any" data-row="${index}" data-key="${key}" value="${esc(row[key] ?? "")}"></td>`);
-  const rows = parsedRows.map((row, index) => `<tr>
-    <td><input type="text" data-row="${index}" data-key="name" value="${esc(row.name)}"></td>
-    <td><select data-row="${index}" data-key="data_type">${dataTypes.map((type) => (
-    `<option ${type === row.data_type ? "selected" : ""}>${type}</option>`)).join("")}</select></td>
-    ${numberCell(row, "min_value", index)}${numberCell(row, "max_value", index)}
-    ${numberCell(row, "min_length", index)}${numberCell(row, "max_length", index)}
-    <td><input type="text" data-row="${index}" data-key="allowed_values" value="${esc(row.allowed_values)}"></td>
-    <td><input type="checkbox" data-row="${index}" data-key="required" ${row.required ? "checked" : ""}></td>
-  </tr>`).join("");
+  const cards = parsedRows.map((row, index) => {
+    const boxes = (TYPE_BOXES[row.data_type] || []).map(([key, label, kind]) => `
+      <label class="field ${kind === "text" ? "span2" : ""}"><span>${label}</span>
+        <input type="${kind}" step="any" data-row="${index}" data-key="${key}" value="${esc(row[key] ?? "")}"></label>`).join("");
+    return `<div class="understood">
+      <div class="understood-top"><b>${index + 1}</b>
+        <div><span>You typed</span><p>${esc(row.sentence || row.name)}</p></div></div>
+      <div class="understood-grid">
+        <label class="field"><span>Field name</span>
+          <input type="text" data-row="${index}" data-key="name" value="${esc(row.name)}"></label>
+        <label class="field"><span>Type of value</span>
+          <select data-row="${index}" data-key="data_type">${dataTypes.map((type) => (
+    `<option value="${type}" ${type === row.data_type ? "selected" : ""}>${TYPE_NAMES[type] || type}</option>`)).join("")}</select></label>
+        ${boxes}
+        <label class="check span2"><input type="checkbox" data-row="${index}" data-key="required" ${row.required ? "checked" : ""}>
+          Required (it cannot be left empty)</label>
+      </div></div>`;
+  }).join("");
   $("#english-preview").innerHTML = `
-    <p class="atg-section-title">What was understood</p>
-    <p class="atg-caption">Fix any value, then confirm.</p>
-    <div class="atg-table-wrap"><table class="atg-table data"><thead><tr>
-      <th>Field</th><th>Type</th><th>Min</th><th>Max</th><th>Min Len</th><th>Max Len</th>
-      <th>Options</th><th>Required</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="atg-section-title">Check what was understood</p>
+    <p class="atg-caption">QA Forge turned each sentence into a rule. Check every rule below, correct
+      anything that is wrong, then click <strong>Confirm &amp; Add</strong> to save them as requirements.</p>
+    ${cards}
     <div class="row" style="margin-top:14px">
       <button class="btn primary" type="button" id="english-confirm">Confirm &amp; Add</button></div>`;
 }
@@ -193,6 +211,7 @@ $("#english-preview").addEventListener("input", (event) => {
   const { row, key } = event.target.dataset;
   if (row === undefined) return;
   parsedRows[row][key] = event.target.type === "checkbox" ? event.target.checked : event.target.value;
+  if (key === "data_type") showPreview();   // another type has other boxes
 });
 
 $("#english-preview").addEventListener("click", async (event) => {

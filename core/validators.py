@@ -84,6 +84,9 @@ MSG_M5 = "Expected must be one of: {choices}."
 MSG_M6 = "Test data line '{line}' must look like Name=value, for example '{example}'."
 MSG_M7 = "Test data name '{name}' is not part of this requirement. Use: {names}."
 MSG_M8 = "Add the test data: at least one line like '{example}'."
+MSG_M9 = "Number of test cases must be a whole number, 1 or more."
+MSG_M10 = ("These requirements give at most {count} test cases, because every test case checks "
+           "a different value or rule. Enter {count} or less, or leave the box empty to get all.")
 MIN_SENTENCE_WORDS = 2
 MAX_CONSONANT_RUN = 4
 
@@ -302,6 +305,15 @@ def validate_manual_test_case(case: ManualCase, field_names: Sequence[str],
         elif name.strip().lower() not in allowed:
             errors.append(MSG_M7.format(name=name.strip(), names=", ".join(data_names)))
     return errors
+
+
+def validate_case_limit(text: str, possible: int) -> list[str]:
+    """The number of wanted test cases: empty (all), or a whole number from 1 to `possible`."""
+    if not text.strip():
+        return []
+    if not text.strip().isdigit() or int(text) < 1:
+        return [MSG_M9]
+    return [MSG_M10.format(count=possible)] if int(text) > possible else []
 
 
 def validate_can_generate(requirement_count: int) -> list[str]:
