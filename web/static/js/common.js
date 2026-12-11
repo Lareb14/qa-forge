@@ -239,7 +239,7 @@ function setupTheme() {
   button.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
-    localStorage.setItem("qa-forge-theme", next);
+    localStorage.setItem("qa-forge-mode", next);
     paint();
   });
   paint();

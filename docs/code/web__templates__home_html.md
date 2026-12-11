@@ -1,4 +1,4 @@
-# `web/templates/home.html` (150 lines)
+# `web/templates/home.html` (132 lines)
 
 Home page: hero, three facts, the project numbers, how it works, the feature grid and the closing panel.
 
@@ -94,53 +94,35 @@ Home page: hero, three facts, the project numbers, how it works, the feature gri
   </div>
 </div>
 
-<!-- Feature grid: every card is a link and shows a small moving sample -->
+<!-- The four tools: every card is a link -->
 <div class="section-head reveal">
   <span class="kicker">What you can do</span>
   <h2>Four tools in one place</h2>
 </div>
 <div class="bento reveal">
-  <a class="atg-card bento-card wide" href="/requirements">
-    <div class="tool-top"><span class="tool-icon"><span class="atg-ico">rule</span></span><h3>Test case generator</h3><span class="tool-no">TOOL 01</span></div>
+  <a class="atg-card bento-card" href="/requirements">
+    <span class="tool-icon"><span class="atg-ico" aria-hidden="true">rule</span></span>
+    <h3>Test case generator</h3>
     <p>Boundary values, equivalence groups and decision-table rules from one rule.</p>
     <span class="open">Open the generator <span class="atg-ico">arrow_forward</span></span>
-    <div class="sample" aria-hidden="true">
-      <div class="mini-line"><span class="bad"></span><span class="good"></span><span class="bad"></span></div>
-      <div class="mini-dots">
-        {% for place, label, out in [(11, "17", 1), (18.5, "18", 0), (25, "19", 0),
-                                     (75, "59", 0), (81.5, "60", 0), (89, "61", 1)] %}
-        <i class="{{ 'out' if out }}" style="left:{{ place }}%; animation-delay:{{ loop.index0 * 0.18 }}s"></i>
-        <b style="left:{{ place }}%">{{ label }}</b>
-        {% endfor %}
-      </div>
-    </div>
   </a>
   <a class="atg-card bento-card" href="/gap-checker">
-    <div class="tool-top"><span class="tool-icon"><span class="atg-ico">fact_check</span></span><h3>Gap checker</h3><span class="tool-no">TOOL 02</span></div>
+    <span class="tool-icon"><span class="atg-ico" aria-hidden="true">fact_check</span></span>
+    <h3>Gap checker</h3>
     <p>Compare your own tests and see which values you missed.</p>
     <span class="open">Check for gaps <span class="atg-ico">arrow_forward</span></span>
-    <div class="sample" aria-hidden="true"><div class="mini-ring"><div>Coverage</div></div></div>
   </a>
   <a class="atg-card bento-card" href="/website-checker">
-    <div class="tool-top"><span class="tool-icon"><span class="atg-ico">language</span></span><h3>Website checker</h3><span class="tool-no">TOOL 03</span></div>
+    <span class="tool-icon"><span class="atg-ico" aria-hidden="true">language</span></span>
+    <h3>Website checker</h3>
     <p>Broken links, missing image text, page mistakes and load time.</p>
     <span class="open">Check a website <span class="atg-ico">arrow_forward</span></span>
-    <div class="sample mini-rows" aria-hidden="true">
-      <div><span class="atg-ico ok">check_circle</span>Links</div>
-      <div><span class="atg-ico warn">warning</span>Images without text</div>
-      <div><span class="atg-ico bad">cancel</span>Broken links</div>
-    </div>
   </a>
-  <a class="atg-card bento-card wide" href="/export">
-    <div class="tool-top"><span class="tool-icon"><span class="atg-ico">download</span></span><h3>Excel export</h3><span class="tool-no">TOOL 04</span></div>
+  <a class="atg-card bento-card" href="/export">
+    <span class="tool-icon"><span class="atg-ico" aria-hidden="true">download</span></span>
+    <h3>Excel export</h3>
     <p>One formatted workbook with your test cases, gap results and website results.</p>
     <span class="open">Go to export <span class="atg-ico">arrow_forward</span></span>
-    <div class="sample" aria-hidden="true">
-      <div class="mini-sheet">
-        <div class="tabs-row"><span class="on">Summary</span><span>Test Cases</span><span>Gap Check</span><span>Website</span></div>
-        <div class="cells">{% for cell in range(12) %}<i style="animation-delay:{{ cell * 0.08 }}s"></i>{% endfor %}</div>
-      </div>
-    </div>
   </a>
 </div>
 

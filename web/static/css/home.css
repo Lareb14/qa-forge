@@ -113,51 +113,23 @@
   .cta { margin-top:72px; padding:48px 20px; }
 }
 
-/* ============================ Navy and deep orange look on Home ============================ */
-/* ---- Home: three facts on a navy strip ---- */
-.facts { background:var(--head-bg); border-color:rgba(var(--accent-rgb),.45); overflow:hidden;
-  --muted:#C5CFE6; --line:rgba(255,255,255,.14); }
-.facts b { background:none; -webkit-background-clip:border-box; background-clip:border-box;
-  color:#FF9A52; }
-
-/* ---- Home: the three steps are cards, with the number on the top edge ---- */
-.steps::before { display:none; }
-.step { text-align:left; padding:44px 28px 30px; margin-top:26px; border-radius:20px;
-  background:var(--glass); border:1px solid var(--line); box-shadow:var(--glass-shadow);
-  border-top:4px solid var(--accent); }
-.step .num { position:absolute; left:26px; top:-30px; width:56px; height:56px; margin:0;
-  border-radius:16px; font-size:22px; box-shadow:0 14px 30px -12px rgba(var(--accent-rgb),.9); }
-
-/* ---- Home: the four tools. Icon and number on top, a sample in a sunk panel,
-   and an orange button at the bottom ---- */
-.bento { grid-template-columns:repeat(2,1fr); }
-.bento-card, .bento-card.wide { grid-column:auto; min-height:0; padding:0; overflow:hidden;
-  border-top:5px solid var(--accent) !important; }
-.tool-top { display:flex; align-items:center; gap:14px; padding:22px 28px;
-  background:var(--th-bg); color:#FFFFFF; }
-.tool-icon { flex:none; width:50px; height:50px; border-radius:14px; display:grid; place-items:center;
-  color:#FFFFFF; background:var(--accent-grad); box-shadow:0 12px 26px -12px rgba(var(--accent-rgb),.95); }
-.tool-icon .atg-ico { font-size:27px; vertical-align:middle; }
-.tool-top h3, .bento-card .tool-top h3 { margin:0; font-size:21px; color:#FFFFFF; }
-.tool-no { margin-left:auto; font-family:'JetBrains Mono',Consolas,monospace; font-size:13px;
-  font-weight:600; letter-spacing:.08em; color:#FF9A52; }
-.bento-card > p { padding:22px 28px 0; max-width:none; }
-.bento-card .sample { margin:22px 28px 0; padding:22px; border-radius:16px; flex:1; display:grid;
-  align-content:center; background:var(--card2); border:1px solid var(--line); min-height:150px; }
-.bento-card .mini-ring div { background:var(--card2); }
-.bento-card .open { order:5; align-self:flex-start; margin:22px 28px 28px; padding:11px 20px;
-  border-radius:12px; color:var(--on-accent); background:var(--accent-grad);
-  box-shadow:0 12px 26px -14px rgba(var(--accent-rgb),.95); }
-
-/* ---- Home: closing panel is navy in both modes ---- */
-.cta { background:var(--head-bg); border-color:rgba(var(--accent-rgb),.5);
-  --heading:#FFFFFF; --muted:#C5CFE6; }
-.cta::before { background:radial-gradient(circle, rgba(var(--accent-rgb),.5), rgba(0,0,0,0) 65%); }
-.cta .btn:not(.primary) { background:transparent; color:#FFFFFF; border-color:rgba(255,255,255,.45); }
-.cta .btn:not(.primary):hover { border-color:#FFFFFF; }
-
-@media (max-width: 900px) {
-  .bento { grid-template-columns:1fr; }
-  .steps { gap:48px; }
-  .bento-card, .bento-card.wide { padding:0; }
-}
+/* Clean White look on Home: four plain tool cards in a row, a plain closing panel */
+.bento { grid-template-columns:repeat(4,1fr); gap:16px; }
+.bento-card { min-height:0; padding:22px; border-radius:14px; }
+.tool-icon { width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
+  margin-bottom:16px; color:var(--accent-text); background:rgba(var(--accent-rgb),.10); }
+.tool-icon .atg-ico { font-size:24px; vertical-align:middle; }
+.bento-card h3 { font-size:18px; }
+.bento-card p { font-size:14.5px; }
+.bento-card .open { margin-top:auto; padding-top:16px; }
+.section-head { margin:88px auto 36px; }
+.section-head h2 { font-size:34px; }
+.step .num { width:60px; height:60px; border-radius:16px; font-size:22px;
+  box-shadow:0 0 0 8px var(--bg); }
+.steps::before { top:30px; background:var(--line2); }
+.cta { margin-top:88px; padding:56px 32px; border-radius:18px; background:var(--card);
+  border-color:var(--line); box-shadow:var(--glass-shadow); }
+.cta::before { display:none; }
+.cta h2 { font-size:34px; }
+@media (max-width: 1300px) { .bento { grid-template-columns:repeat(2,1fr); } }
+@media (max-width: 900px) { .bento { grid-template-columns:1fr; } }

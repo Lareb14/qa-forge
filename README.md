@@ -395,8 +395,8 @@ Where the specification was silent, the simplest behaviour that fits the rest wa
   "Website Issues". The check can be turned off under Options.
 - **Look and name (user request).** The app is shown as **QA Forge** (the project-file id stays
   `AutoTestGen` so older saved projects still open). The UI departs from the look described in
-  spec Section 12: a navy blue theme with a deep orange accent (light mode: white, light orange and navy), a
-  turning 3D cube with orbit rings on Home, a navy banner at the top of every page,
+  spec Section 12: a white theme with one blue accent (light mode is the default), the menu down the left
+  side, a turning 3D cube with orbit rings on Home,
   glass cards on a softly glowing background, large headings, pill buttons and gentle motion
   (rise-in, button sheen, parts that fade in on scroll; see `web/static/css/effects.css`), a
   dark / light mode switch (round button at the right of the top bar; every CSS colour is a

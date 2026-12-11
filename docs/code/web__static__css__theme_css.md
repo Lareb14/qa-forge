@@ -1,84 +1,76 @@
-# `web/static/css/theme.css` (372 lines)
+# `web/static/css/theme.css` (364 lines)
 
-QA Forge theme (Navy and deep orange; white, light orange tint and navy in light mode): colours, cards, badges, hero graphic and animations.
+QA Forge theme (Clean White: white with one blue colour; a dark mode too): colours, cards, badges, hero graphic and animations.
 
 ## Code
 
 ```css
-/* QA Forge theme (Navy and deep orange; white, light orange tint and navy in light mode): colours, cards, badges, hero graphic and animations.
+/* QA Forge theme (Clean White: white with one blue colour; a dark mode too): colours, cards, badges, hero graphic and animations.
    Dark mode is the default; <html data-theme="light"> switches to light mode. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=block');
 
 :root {
-  --heading:#F3F6FF;
-  --bg:#0A1428;
-  --bar:rgba(8,16,34,.88);
-  --card:#101E3B;
-  --card2:#0C1730;
-  --line:rgba(150,180,255,.13);
-  --line2:rgba(150,180,255,.24);
-  --ink:#F3F6FF;
-  --on-ink:#0A1428;
-  --ink2:#C5CFE6;
-  --muted:#8E9BB8;
-  --faint:#66748F;
-  --tint:150,180,255;
-  --shadow:rgba(2,6,18,.8);
-  --accent:#EA580C;
-  --accent-rgb:234,88,12;
-  --accent-text:#FF8A4C;
-  --accent-soft:#FFB088;
-  --accent-deep:#C2410C;
-  --accent-light:#FB923C;
+  --heading:#F2F4F8;
+  --bg:#0B0D12;
+  --bar:#0F1218;
+  --card:#12151C;
+  --card2:#0E1117;
+  --line:rgba(255,255,255,.09);
+  --line2:rgba(255,255,255,.17);
+  --ink:#F2F4F8;
+  --on-ink:#0B0D12;
+  --ink2:#C4CAD6;
+  --muted:#8C94A3;
+  --faint:#5E6675;
+  --tint:200,210,230;
+  --shadow:rgba(0,0,0,.6);
+  --accent:#3B82F6;
+  --accent-rgb:59,130,246;
+  --accent-text:#7FB0FF;
+  --accent-soft:#BFD6FF;
+  --accent-deep:#2563EB;
+  --accent-light:#60A5FA;
   --on-accent:#FFFFFF;
-  --accent-grad:linear-gradient(135deg,#C2410C 0%,#EA580C 50%,#F56E1E 100%);
+  --accent-grad:linear-gradient(135deg,#2563EB 0%,#3B82F6 100%);
   --ok:#34D399;
   --ok-text:#6EE7B7;
   --bad:#F87171;
   --bad-text:#FCA5A5;
   --warn:#FACC15;
   --warn-text:#FDE68A;
-  --navy:#0F1F45;
-  --head-bg:linear-gradient(120deg,#182C58 0%,#0F1D3C 60%,#1A2B55 100%);
-  --th-bg:#1C3364;
-  --th-ink:#C5CFE6;
-  --orbit2:rgba(140,175,255,.6);
+  --orbit2:rgba(147,180,255,.55);
 }
 html[data-theme="light"] {
-  --heading:#0F1F45;
-  --bg:#FFF8F0;
-  --bar:rgba(15,31,69,.96);
+  --heading:#0E1116;
+  --bg:#F7F8FA;
+  --bar:#FFFFFF;
   --card:#FFFFFF;
-  --card2:#FFF3E6;
-  --line:#EADFD3;
-  --line2:#D9CBBB;
-  --ink:#0F1F45;
+  --card2:#F3F4F6;
+  --line:#E6E8EC;
+  --line2:#D5D9E0;
+  --ink:#0E1116;
   --on-ink:#FFFFFF;
-  --ink2:#2B3A5E;
-  --muted:#5D6A88;
-  --faint:#8F99B0;
-  --tint:15,31,69;
-  --shadow:rgba(15,31,69,.16);
-  --accent:#EA580C;
-  --accent-rgb:234,88,12;
-  --accent-text:#C2570C;
-  --accent-soft:#9A3412;
-  --accent-deep:#C2410C;
-  --accent-light:#F97316;
+  --ink2:#353B47;
+  --muted:#5F6775;
+  --faint:#A0A7B4;
+  --tint:16,24,40;
+  --shadow:rgba(16,24,40,.08);
+  --accent:#2563EB;
+  --accent-rgb:37,99,235;
+  --accent-text:#1D4ED8;
+  --accent-soft:#1E40AF;
+  --accent-deep:#1D4ED8;
+  --accent-light:#3B82F6;
   --on-accent:#FFFFFF;
-  --accent-grad:linear-gradient(135deg,#C2410C 0%,#EA580C 50%,#F56E1E 100%);
+  --accent-grad:linear-gradient(135deg,#1D4ED8 0%,#3B82F6 100%);
   --ok:#059669;
   --ok-text:#065F46;
   --bad:#DC2626;
   --bad-text:#991B1B;
-  --warn:#CA8A04;
-  --warn-text:#854D0E;
-  --navy:#0F1F45;
-  --head-bg:linear-gradient(120deg,#0F1F45 0%,#1B3270 100%);
-  --th-bg:#0F1F45;
-  --th-ink:#FFFFFF;
-  --orbit2:rgba(15,31,69,.5);
+  --warn:#D97706;
+  --warn-text:#92400E;
+  --orbit2:rgba(37,99,235,.35);
 }
 
 html, body {

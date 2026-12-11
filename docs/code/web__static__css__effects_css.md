@@ -1,4 +1,4 @@
-# `web/static/css/effects.css` (370 lines)
+# `web/static/css/effects.css` (344 lines)
 
 QA Forge premium effects: glowing background, glass cards, glowing buttons, the Home page hero, and the animations (page open, table rows, the 3D scene on Home, 3D cards on every page), and the scroll-in animation.
 
@@ -10,20 +10,20 @@ QA Forge premium effects: glowing background, glass cards, glowing buttons, the 
    Loaded after theme.css and app.css, so these rules win. */
 
 :root {
-  --glass:linear-gradient(180deg, #13244A, #0F1C3A);
-  --glass-shadow:0 1px 0 rgba(255,255,255,.05) inset, 0 40px 80px -48px rgba(2,6,18,.9);
-  --glow-1:rgba(234,88,12,.20);
-  --glow-2:rgba(70,110,230,.24);
-  --glow-3:rgba(234,88,12,.06);
-  --dots:rgba(150,180,255,.10);
+  --glass:linear-gradient(180deg, #12151C, #12151C);
+  --glass-shadow:0 1px 0 rgba(255,255,255,.03) inset;
+  --glow-1:rgba(59,130,246,.10);
+  --glow-2:rgba(0,0,0,0);
+  --glow-3:rgba(0,0,0,0);
+  --dots:rgba(0,0,0,0);
 }
 html[data-theme="light"] {
   --glass:linear-gradient(180deg, #FFFFFF, #FFFFFF);
-  --glass-shadow:0 1px 2px rgba(15,31,69,.05), 0 30px 60px -40px rgba(15,31,69,.3);
-  --glow-1:rgba(255,170,90,.30);
-  --glow-2:rgba(255,200,140,.28);
+  --glass-shadow:0 1px 2px rgba(16,24,40,.05);
+  --glow-1:rgba(37,99,235,.07);
+  --glow-2:rgba(0,0,0,0);
   --glow-3:rgba(0,0,0,0);
-  --dots:rgba(15,31,69,.07);
+  --dots:rgba(0,0,0,0);
 }
 
 /* ---- Background: three soft lights that drift slowly, and a fading dot pattern ---- */
@@ -89,10 +89,10 @@ body::after { content:""; position:fixed; inset:0; z-index:0; pointer-events:non
   box-shadow:0 0 12px rgba(var(--accent-rgb),1); }
 .atg-hero h1 { font-size:62px; line-height:1.06; letter-spacing:-.035em;
   animation:atg-rise .7s .08s ease both; }
-.atg-hero h1 span.hl { background:linear-gradient(100deg, #EA580C, #FF9A52, #F26A1B, #EA580C);
+.atg-hero h1 span.hl { background:linear-gradient(100deg, #3B82F6, #93C5FD, #60A5FA, #3B82F6);
   background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent; }
 html[data-theme="light"] .atg-hero h1 span.hl {
-  background-image:linear-gradient(100deg, #C2410C, #F26A1B, #EA580C, #C2410C); }
+  background-image:linear-gradient(100deg, #1D4ED8, #3B82F6, #2563EB, #1D4ED8); }
 .atg-hero p { max-width:540px; margin:26px 0 38px; font-size:19px;
   animation:atg-rise .7s .16s ease both; }
 .hero-buttons { display:flex; flex-wrap:wrap; gap:16px;
@@ -157,7 +157,7 @@ section:not([hidden]):not(.hero) { animation:atg-rise .35s ease both; }
 .atg-hero .eyebrow { position:relative; border-color:rgba(0,0,0,0); }
 .atg-hero .eyebrow::before { content:""; display:block; position:absolute; inset:0; width:auto;
   height:auto; border-radius:inherit; padding:1px; box-shadow:none;
-  background:conic-gradient(from var(--turn), rgba(var(--accent-rgb),.15), #FFD0A1, #7FA6FF,
+  background:conic-gradient(from var(--turn), rgba(var(--accent-rgb),.15), #93C5FD, #2563EB,
     rgba(var(--accent-rgb),.15) 40%);
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite:xor; mask-composite:exclude; animation:turn 4s linear infinite; }
@@ -191,7 +191,7 @@ section:not([hidden]):not(.hero) { animation:atg-rise .35s ease both; }
   transform-style:preserve-3d; animation:cube-turn 16s linear infinite; }
 .cube b { position:absolute; inset:0; display:grid; place-items:center; border-radius:18px;
   font-family:'Plus Jakarta Sans',sans-serif; font-size:30px; font-weight:700; color:#FFFFFF;
-  letter-spacing:-.02em; background:linear-gradient(135deg, #C2410C, #EA580C 55%, #F97316);
+  letter-spacing:-.02em; background:linear-gradient(135deg, #1D4ED8, #2563EB 55%, #3B82F6);
   -webkit-backface-visibility:hidden; backface-visibility:hidden;
   border:1px solid rgba(255,255,255,.45);
   box-shadow:inset 0 0 30px rgba(255,255,255,.22), 0 0 40px rgba(var(--accent-rgb),.55); }
@@ -278,100 +278,74 @@ section:not([hidden]):not(.hero) { animation:atg-rise .35s ease both; }
   .reveal { opacity:1; transform:none; }
 }
 
-/* ============================ Navy and Orange look ============================
-   Dark mode: navy blue with deep orange. Light mode: white and a very light orange tint with navy
-   (navy top bar, navy page banner, navy table headings). These rules come last, so they win. */
-.btn, .btn.small { border-radius:12px; }
+/* ============================ Clean White look ============================
+   White, one blue colour, the menu down the left side, flat cards with a thin edge.
+   Light mode is the default. These rules come last, so they win. */
+
+/* ---- Side menu (wide screens); on small screens the bar stays across the top ---- */
+.nav a .atg-ico { display:none; }
+.nav a::after { display:none; }
+.nav a.on { background:rgba(var(--accent-rgb),.10); color:var(--accent-text); }
+@media (min-width: 1001px) {
+  body { padding-left:236px; }
+  .topbar { position:fixed; left:0; top:0; bottom:0; width:236px; border-bottom:0;
+    border-right:1px solid var(--line); }
+  .topbar-in { flex-direction:column; align-items:stretch; gap:26px; height:100%;
+    padding:24px 16px; }
+  .nav { flex:0 0 auto; flex-direction:column; gap:4px; }
+  .nav a { display:flex; align-items:center; gap:11px; padding:11px 12px; font-size:15px; }
+  .nav a .atg-ico { display:inline-block; font-size:20px; vertical-align:middle; }
+  .mode-btn { margin-top:auto; }
+  .wrap { padding:0 44px 80px; }
+}
+
+/* ---- Flat surfaces ---- */
+.box, .atg-card, .atg-table-wrap, details.fold, .download-bar, .atg-banner { border-radius:14px; }
+.box::before, .atg-card::before { display:none; }
+.atg-card:hover { box-shadow:var(--glass-shadow), 0 14px 30px -22px rgba(var(--tint),.5); }
+.atg-card:hover, .box.req-card:hover { border-color:rgba(var(--accent-rgb),.45) !important; }
+body::after { display:none; }
+
+/* ---- Buttons ---- */
+.btn, .btn.small { border-radius:10px; }
 .btn.round { border-radius:50%; }
-.atg-card:hover, .box.req-card:hover { border-color:rgba(var(--accent-rgb),.55) !important; }
-.nav a.on { background:transparent; color:var(--accent-text); }
+.btn.primary, .btn.primary:hover { box-shadow:0 8px 18px -10px rgba(var(--accent-rgb),.8); }
+.atg-logo .mark { box-shadow:none; }
 
-/* light mode: the top bar is navy, so the colours inside it are the dark-mode ones */
-html[data-theme="light"] .topbar { --ink:#FFFFFF; --ink2:#C5CFE6; --heading:#FFFFFF; --muted:#AEBAD6;
-  --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.26); --tint:190,205,255;
-  --accent-text:#FFB866; border-bottom-color:rgba(var(--accent-rgb),.55); }
-
-/* every page (not Home) opens with a navy banner: icon, title and one line of help */
-.atg-page-head { position:relative; overflow:hidden; margin:36px 0 28px; padding:30px 34px;
-  border-radius:22px; border:1px solid var(--line); background:var(--head-bg);
-  box-shadow:var(--glass-shadow); }
-html[data-theme="light"] .atg-page-head { --heading:#FFFFFF; --muted:#C5CFE6; border-color:var(--navy); }
-.atg-page-head::before { content:""; position:absolute; right:-70px; top:-110px; width:340px;
-  height:340px; border-radius:50%; pointer-events:none;
-  background:radial-gradient(circle, rgba(var(--accent-rgb),.42), rgba(var(--accent-rgb),0) 68%); }
-.atg-page-head::after { content:""; position:absolute; left:0; top:0; bottom:0; width:6px;
-  background:var(--accent-grad); }
-.atg-page-head > * { position:relative; }
-.atg-page-head .atg-page-title { background:none; -webkit-background-clip:border-box;
+/* ---- Page heading: just the title and one line under it ---- */
+.atg-page-head { margin:34px 0 24px; }
+.atg-page-icon { display:none; }
+.atg-page-title, .atg-section-title { background:none; -webkit-background-clip:border-box;
   background-clip:border-box; color:var(--heading); }
+.atg-page-title { font-size:34px; }
+.atg-page-subtitle { font-size:16px; margin-top:6px; }
+.atg-section-title { font-size:22px; margin:44px 0 16px; }
 
-/* section headings carry a short orange bar */
-.atg-section-title { position:relative; padding-left:20px; }
-.atg-section-title::before { content:""; position:absolute; left:0; top:.22em; bottom:.22em;
-  width:6px; border-radius:3px; background:var(--accent-grad); }
-
-/* tables: a navy heading row with an orange line under it, and striped rows */
-.atg-table th, .atg-table.data thead th { background:var(--th-bg); color:var(--th-ink);
-  border-bottom:2px solid rgba(var(--accent-rgb),.8); }
-.atg-table tbody tr:nth-child(even) td { background-color:rgba(var(--tint),.035); }
-.atg-table tbody tr:hover td { background-color:rgba(var(--accent-rgb),.08); }
-
-/* tabs: the open tab is solid orange */
-.tab.on { background:var(--accent-grad); color:var(--on-accent);
-  box-shadow:0 10px 22px -12px rgba(var(--accent-rgb),.9); }
-
-/* the download bar and the file drop area are tinted orange */
-.download-bar { border-color:rgba(var(--accent-rgb),.45);
-  background:linear-gradient(120deg, rgba(var(--accent-rgb),.18), rgba(var(--accent-rgb),.04)), var(--card); }
-.dropzone { border-color:rgba(var(--accent-rgb),.55); background:rgba(var(--accent-rgb),.06); }
-
-@media (max-width: 900px) {
-  .atg-page-head { margin:24px 0 20px; padding:22px 20px 22px 24px; border-radius:18px; }
-}
-
-/* ============================ Deep orange look, part 2 ============================
-   The tool pages: cards with a navy heading strip, a workflow bar made of pills,
-   clearer form fields. Home: tool cards, step cards, navy facts strip and closing panel. */
-
-/* cards that hold forms: the title is a navy strip across the top of the card */
-.box { overflow:hidden; }
-.box > .atg-card-title:first-child { display:flex; align-items:center; gap:12px;
-  margin:-32px -34px 28px; padding:16px 34px; font-size:16px; font-weight:700; letter-spacing:.01em;
-  color:#FFFFFF; background:var(--th-bg); border-bottom:3px solid var(--accent); }
-.box > .atg-card-title:first-child::before { content:""; flex:none; width:10px; height:10px;
-  border-radius:3px; background:var(--accent-grad); transform:rotate(45deg); }
-.box.req-card { border-left:5px solid var(--accent); }
-
-/* workflow bar: every step is a pill; the open step is solid orange */
-.atg-stepper { gap:8px; padding:8px; border-radius:18px; }
-.atg-step, .atg-step.done, .atg-step.active { flex:1; justify-content:center; padding:12px 10px;
-  border-radius:12px; background:rgba(var(--tint),.05); white-space:nowrap; }
-.atg-step:last-child { flex:1; }
+/* ---- Workflow bar: a row of pills; the open step is the dark one ---- */
+.atg-stepper { flex-wrap:wrap; gap:8px; padding:0; margin-bottom:26px; background:none;
+  border:0 !important; box-shadow:none; }
+.atg-step, .atg-step.done, .atg-step.active { flex:none; padding:7px 16px 7px 8px;
+  border-radius:999px; border:1px solid var(--line); background:var(--card); font-size:14px; }
+.atg-step:last-child { flex:none; }
 .atg-step::after { display:none; }
-.atg-step.done { background:rgba(52,211,153,.12); }
-.atg-step.active { background:var(--accent-grad); color:var(--on-accent);
-  box-shadow:0 12px 26px -14px rgba(var(--accent-rgb),.95); }
-.atg-step.active .dot { background:#FFFFFF; color:var(--accent-deep); box-shadow:none; }
-a.atg-step.active:hover { color:var(--on-accent); }
+.atg-step .dot { width:24px; height:24px; font-size:12px; }
+.atg-step.active { background:var(--ink); border-color:var(--ink); color:var(--on-ink); }
+a.atg-step.active:hover { color:var(--on-ink); }
+.atg-step.active .dot { box-shadow:none; }
 
-/* form fields: a clearer edge and an orange ring when you type in them */
+/* ---- Tabs: a small switch ---- */
+.tabs { gap:4px; padding:4px; border-radius:12px; background:var(--card2); border:0;
+  box-shadow:none; margin-bottom:22px; }
+.tab { padding:8px 16px; border-radius:9px; font-size:14.5px; }
+.tab.on { background:var(--card); color:var(--ink); box-shadow:0 1px 4px rgba(var(--tint),.18); }
+
+/* ---- Form fields ---- */
 input[type="text"], input[type="number"], input[type="url"], input[type="search"], select, textarea {
-  border-width:1.5px; }
-html[data-theme="light"] input[type="text"], html[data-theme="light"] input[type="number"],
-html[data-theme="light"] input[type="url"], html[data-theme="light"] input[type="search"],
-html[data-theme="light"] select, html[data-theme="light"] textarea { background:#FFFFFF;
-  border-color:var(--line2); }
-input:focus, select:focus, textarea:focus { box-shadow:0 0 0 4px rgba(var(--accent-rgb),.22); }
+  border-radius:10px; }
+input:focus, select:focus, textarea:focus { box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18); }
 
-/* folds open with an orange edge */
-details.fold[open] { border-left:5px solid var(--accent); }
-
-/* number cards: the icon sits on solid orange */
-.atg-metric .tile:not([class*="metric-"]) { color:#FFFFFF; background:var(--accent-grad); border:0; }
-
-@media (max-width: 900px) {
-  .box > .atg-card-title:first-child { margin:-22px -20px 20px; padding:14px 20px; }
-  .atg-step, .atg-step.done, .atg-step.active { flex:none; padding:10px 14px; }
-  .atg-step:last-child { flex:none; }
-}
+/* ---- Home ---- */
+.atg-hero h1 { font-size:54px; }
+.hero { padding:56px 0 48px; gap:32px; }
+.facts { border-radius:14px; }
 ```
