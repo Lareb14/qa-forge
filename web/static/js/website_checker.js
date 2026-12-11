@@ -44,10 +44,14 @@ function readOptions() {
 // ------------------------------------------------------------- running a check
 async function startCheck() {
   const messages = $("#web-messages");
+  // Show at once that the check has started (on the hosted site the answer comes only
+  // when the whole check is finished), and take away any older message.
+  setButtons(true);
+  messages.innerHTML = '<div class="box"><div class="busy"><div class="spinner"></div>'
+    + "<span>Checking the page. This can take up to a minute…</span></div></div>";
   const answer = await api("POST", "/api/website/check", {
     url: $("#web-url").value, options: readOptions() });
-  if (!UI.showErrors(messages, answer)) return;
-  setButtons(true);
+  if (!UI.showErrors(messages, answer)) { setButtons(false); return; }
   watchProgress(answer.info);
 }
 
