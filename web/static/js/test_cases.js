@@ -27,6 +27,7 @@ async function loadCases() {
   $("#tc-dedupe").checked = state.options.remove_duplicates;
   $("#tc-simplified").checked = state.options.dt_use_simplified;
   $("#m-requirement").innerHTML = UI.options(state.requirements, "");
+  showManualChoices();
 
   if (!cases.length) {
     $("#tc-body").hidden = true;
@@ -212,6 +213,16 @@ $("#tc-delete").addEventListener("click", async () => {
   loadCases();
 });
 
+/** The manual form offers only the fields and expected results of the chosen requirement. */
+function showManualChoices() {
+  const chosen = state.requirements.find((item) => item.id === $("#m-requirement").value);
+  const list = (items) => (items || []).map((item) => `<option>${esc(item)}</option>`).join("");
+  $("#m-field").innerHTML = list(chosen && chosen.fields);
+  $("#m-expected").innerHTML = list(chosen && chosen.expected);
+  $("#m-data").placeholder = (chosen && chosen.data_hint) || "Age=25";
+}
+$("#m-requirement").addEventListener("change", showManualChoices);
+
 $("#tc-manual").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.target;
@@ -219,6 +230,7 @@ $("#tc-manual").addEventListener("submit", async (event) => {
   if (!UI.showErrors("#tc-manual-messages", answer)) return;
   UI.toast(answer.message);
   form.reset();
+  showManualChoices();
   loadCases();
 });
 

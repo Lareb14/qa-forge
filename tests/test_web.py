@@ -110,7 +110,9 @@ def test_demo_project_analysis_and_test_cases(client):
     edited = client.patch(f"/api/test-cases/{cases[0]['id']}", json={"reason": "Checked"})
     assert edited.get_json()["case"]["reason"] == "Checked"
     manual = post(client, "/api/test-cases/manual", {
-        "requirement_id": cases[0]["requirement_id"], "scenario": "By hand", "expected": "Valid"})
+        "requirement_id": cases[0]["requirement_id"], "field": cases[0]["field"],
+        "scenario": "Check that a normal value is accepted", "steps": "Type the value in the box",
+        "test_data": f"{cases[0]['field']}=25", "expected": "Valid"})
     assert manual["ok"]
     assert post(client, "/api/test-cases/delete", {"ids": [cases[0]["id"]]})["ok"]
     assert len(client.get("/api/test-cases").get_json()["cases"]) == len(cases)
@@ -119,6 +121,27 @@ def test_demo_project_analysis_and_test_cases(client):
 def test_manual_test_case_needs_a_scenario(client):
     post(client, "/api/project/demo")
     assert not post(client, "/api/test-cases/manual", {"requirement_id": "REQ-001"})["ok"]
+
+
+GOOD_MANUAL = {"requirement_id": "REQ-001", "field": "Age", "expected": "Valid",
+               "scenario": "Check that age 25 is accepted", "steps": "Type 25 in the Age box",
+               "test_data": "Age=25"}
+
+
+def test_manual_test_case_rejects_random_letters(client):
+    post(client, "/api/project/demo")
+    assert post(client, "/api/test-cases/manual", GOOD_MANUAL)["ok"]
+    for name, bad in (("scenario", "fgdfg"), ("steps", "dgfd"), ("field", "gdfgdf"),
+                      ("expected", "Maybe"), ("test_data", "Height=25"), ("test_data", ""),
+                      ("precondition", "dgdf"), ("steps", "")):
+        answer = post(client, "/api/test-cases/manual", {**GOOD_MANUAL, name: bad})
+        assert not answer["ok"] and answer["errors"], name
+
+
+def test_manual_form_offers_the_fields_of_each_requirement(client):
+    post(client, "/api/project/demo")
+    first = client.get("/api/test-cases").get_json()["requirements"][0]
+    assert first["fields"] == ["Age"] and first["expected"] == ["Valid", "Invalid"]
 
 
 def test_gap_check_with_the_sample_file(client):
