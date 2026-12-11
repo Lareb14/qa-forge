@@ -50,7 +50,7 @@ Shared frame of every page: top bar, page title and workflow bar.
     <div class="atg-page-head">
       <div class="atg-page-icon"><span class="atg-ico" aria-hidden="true">{{ icon }}</span></div>
       <div>
-        <p class="atg-page-title">{{ title }}</p>
+        <h1 class="atg-page-title">{{ title }}</h1>
         <p class="atg-page-subtitle">{{ subtitle }}</p>
       </div>
     </div>

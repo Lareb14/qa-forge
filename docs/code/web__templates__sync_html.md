@@ -20,7 +20,7 @@ Shown for a moment when this server copy must get the project back from the brow
 </style>
 </head>
 <body>
-<p>Loading your project…</p>
+<h1 style="font:inherit; margin:0">Loading your project…</h1>
 <script src="{{ url_for('static', filename='js/sync.js') }}"></script>
 </body>
 </html>

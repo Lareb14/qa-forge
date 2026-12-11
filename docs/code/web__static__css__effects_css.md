@@ -1,4 +1,4 @@
-# `web/static/css/effects.css` (344 lines)
+# `web/static/css/effects.css` (373 lines)
 
 QA Forge premium effects: glowing background, glass cards, glowing buttons, the Home page hero, and the animations (page open, table rows, the 3D scene on Home, 3D cards on every page), and the scroll-in animation.
 
@@ -348,4 +348,33 @@ input:focus, select:focus, textarea:focus { box-shadow:0 0 0 3px rgba(var(--acce
 .atg-hero h1 { font-size:54px; }
 .hero { padding:56px 0 48px; gap:32px; }
 .facts { border-radius:14px; }
+
+/* ---- Fixes from the full-site check ---- */
+/* a button never gets squeezed narrower than its words */
+.btn { flex-shrink:0; max-width:100%; }
+/* steps that are still to come stay readable */
+.atg-step { color:var(--muted); }
+/* number cards: the value is never cut off */
+.atg-metric .value { overflow:visible; text-overflow:clip; white-space:normal; overflow-wrap:anywhere; }
+/* the three choices on Analysis: the long "BVA mode" text gets more room, and they stack when narrow */
+.pick-row { grid-template-columns:1fr 1fr 1.5fr; }
+@media (max-width: 1300px) { .pick-row { grid-template-columns:1fr; } }
+@media (max-width: 700px) {
+  .atg-metric { flex-direction:column; align-items:flex-start; gap:12px; padding:18px 16px; }
+  .atg-metric .value { font-size:26px; }
+  .atg-metric .tile { width:44px; height:44px; border-radius:12px; }
+  .btn.big { padding:0 1.1rem; font-size:15px; }
+  .download-bar .btn { width:100%; }
+}
+/* the 3D scene on Home gets smaller next to the side menu, so it never sticks out of the window */
+@media (min-width: 1001px) and (max-width: 1260px) {
+  .hero { grid-template-columns:1.35fr 1fr; gap:16px; }
+  /* 'transform', because the opening animation keeps hold of 'scale' */
+  .scene3d { transform:scale(.72); }
+  .atg-hero h1 { font-size:46px; }
+}
+main { overflow-x:clip; }
+/* a wide help table scrolls inside its own box */
+.md table { display:block; max-width:100%; overflow-x:auto; }
+@media (min-width: 1001px) and (max-width: 1120px) { .scene3d { transform:scale(.58); } }
 ```

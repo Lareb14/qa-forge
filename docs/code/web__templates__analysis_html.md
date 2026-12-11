@@ -21,7 +21,7 @@ Analysis page: dropdowns to choose a requirement, then the BVA, EP and Decision 
   <!-- What to analyse -->
   <div class="box">
     <p class="atg-card-title">What do you want to analyse?</p>
-    <div class="grid3">
+    <div class="grid3 pick-row">
       <label class="field"><span>Requirement</span><select id="a-requirement"></select></label>
       <label class="field"><span id="a-field-label">Field</span><select id="a-field"></select></label>
       <label class="field"><span>BVA mode</span><select id="a-mode"></select></label>

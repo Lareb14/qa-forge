@@ -1,4 +1,4 @@
-# `web/static/css/home.css` (166 lines)
+# `web/static/css/home.css` (172 lines)
 
 Home page only: "How it works" steps, the feature grid with small moving samples, and the closing call-to-action panel.
 
@@ -141,33 +141,39 @@ Home page only: "How it works" steps, the feature grid with small moving samples
 @media (max-width: 1300px) { .bento { grid-template-columns:repeat(2,1fr); } }
 @media (max-width: 900px) { .bento { grid-template-columns:1fr; } }
 
-/* ---- The three facts: thick 3D numbers that sway slowly. No card, no edge and no
-   reaction to the mouse, so they do not look like buttons. ---- */
-.facts { border:0; background:none; box-shadow:none; border-radius:0; perspective:900px;
-  margin-top:8px; cursor:default; }
-.facts div, .facts div:first-child { border:0; padding:26px 16px 18px; }
-.facts b { display:inline-block; font-size:54px; line-height:1.1; background:none;
-  -webkit-background-clip:border-box; background-clip:border-box; color:var(--accent-light);
-  text-shadow:0 1px 0 var(--accent), 0 2px 0 var(--accent), 0 3px 0 var(--accent-deep),
-    0 4px 0 var(--accent-deep), 0 5px 0 var(--accent-deep), 0 6px 0 var(--accent-soft),
-    0 7px 0 var(--accent-soft), 0 16px 22px rgba(var(--accent-rgb),.38);
-  animation:fact-sway 7s ease-in-out infinite alternate; }
-.facts div:nth-child(2) b { animation-delay:-2.3s; }
-.facts div:nth-child(3) b { animation-delay:-4.6s; }
-@keyframes fact-sway { from { transform:rotateX(16deg) rotateY(-20deg); }
-  to { transform:rotateX(16deg) rotateY(20deg); } }
-/* the soft shadow each number throws on the page */
-.facts div::after { content:""; display:block; width:120px; height:12px; margin:14px auto 0;
-  border-radius:50%; background:radial-gradient(closest-side, rgba(var(--tint),.22), rgba(0,0,0,0)); }
-.facts span { margin-top:14px; font-size:15.5px; color:var(--ink2); }
-html[data-theme="light"] .facts b { color:var(--accent-light);
-  text-shadow:0 1px 0 #2563EB, 0 2px 0 #2563EB, 0 3px 0 #1D4ED8, 0 4px 0 #1D4ED8,
-    0 5px 0 #1E40AF, 0 6px 0 #1E40AF, 0 7px 0 #1E3A8A, 0 16px 22px rgba(37,99,235,.34); }
-html:not([data-theme="light"]) .facts b { color:#93C5FD;
-  text-shadow:0 1px 0 #60A5FA, 0 2px 0 #3B82F6, 0 3px 0 #3B82F6, 0 4px 0 #2563EB,
-    0 5px 0 #2563EB, 0 6px 0 #1D4ED8, 0 7px 0 #1E40AF, 0 16px 24px rgba(59,130,246,.45); }
+/* ---- The three facts: a small 3D tile that floats over two fainter tiles, then a clean
+   number and one line. No card and no reaction to the mouse, so they do not look like buttons. ---- */
+.facts { border:0; background:none; box-shadow:none; border-radius:0; margin-top:24px;
+  cursor:default; max-width:1080px; }
+.facts div, .facts div:first-child { display:flex; align-items:center; justify-content:center;
+  gap:26px; padding:14px 18px; text-align:left; border:0; border-left:1px solid var(--line); }
+.facts div:first-child { border-left:0; }
+.facts .plate { flex:none; position:relative; width:52px; height:52px; margin:8px 6px 8px 10px;
+  border-radius:14px; display:grid; place-items:center; color:#FFFFFF; background:var(--accent-grad);
+  transform-style:preserve-3d; transform:rotateX(56deg) rotateZ(-45deg);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);
+  animation:plate-float 4.5s ease-in-out infinite alternate; }
+.facts .plate::before, .facts .plate::after { content:""; position:absolute; inset:0;
+  border-radius:inherit; }
+.facts .plate::before { transform:translateZ(-15px); background:rgba(var(--accent-rgb),.34); }
+.facts .plate::after { transform:translateZ(-30px); background:rgba(var(--accent-rgb),.16); }
+.facts .plate .atg-ico { display:inline-block; margin:0; font-size:26px; color:#FFFFFF;
+  vertical-align:middle; }
+.facts div:nth-child(2) .plate { animation-delay:-1.5s; }
+.facts div:nth-child(3) .plate { animation-delay:-3s; }
+@keyframes plate-float { from { transform:rotateX(56deg) rotateZ(-45deg) translateZ(0); }
+  to { transform:rotateX(56deg) rotateZ(-45deg) translateZ(9px); } }
+.facts p { margin:0; min-width:0; }
+.facts b { display:block; font-size:28px; line-height:1.15; letter-spacing:-.03em; white-space:nowrap;
+  background:none; -webkit-background-clip:border-box; background-clip:border-box;
+  color:var(--heading); }
+.facts p span { display:block; margin-top:4px; font-size:14.5px; color:var(--muted); }
+@media (max-width: 1150px) {
+  .facts div, .facts div:first-child { flex-direction:column; gap:14px; text-align:center; }
+}
 @media (max-width: 900px) {
-  .facts b { font-size:44px; }
-  .facts div, .facts div:first-child { border:0; padding:18px 12px 10px; }
+  .facts div, .facts div:first-child { flex-direction:row; justify-content:flex-start; gap:22px;
+    text-align:left; border-left:0; border-top:1px solid var(--line); padding:16px 8px; }
+  .facts div:first-child { border-top:0; }
 }
 ```

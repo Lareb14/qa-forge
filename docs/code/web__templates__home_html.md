@@ -1,4 +1,4 @@
-# `web/templates/home.html` (132 lines)
+# `web/templates/home.html` (134 lines)
 
 Home page: hero, three facts, the project numbers, how it works, the feature grid and the closing panel.
 
@@ -48,11 +48,13 @@ Home page: hero, three facts, the project numbers, how it works, the feature gri
   </div>
 </section>
 
-<!-- Three short facts -->
+<!-- Three short facts: a small 3D tile, a number and one line (decoration, not buttons) -->
 <div class="facts reveal">
-  {% for number, text in [("3", "test design techniques"), ("1 click", "to a formatted Excel file"),
-                          ("Every value", "comes with a plain reason")] %}
-  <div><b class="count">{{ number }}</b><span>{{ text }}</span></div>
+  {% for icon, number, words in [("category", "3", "test design techniques"),
+                                 ("bolt", "1 click", "to a formatted Excel file"),
+                                 ("verified", "Every value", "comes with a plain reason")] %}
+  <div><i class="plate" aria-hidden="true"><span class="atg-ico">{{ icon }}</span></i>
+    <p><b class="count">{{ number }}</b><span>{{ words }}</span></p></div>
   {% endfor %}
 </div>
 

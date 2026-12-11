@@ -30,8 +30,9 @@ def export_page():
                  "caption": sheets if available.get(section) else missing}
                 for section, label, sheets, missing in SECTIONS]
     checks = [{"index": index,
-               "label": f"{'Latest · ' if index == 0 else ''}{website.shown_address(check)} · "
-                        f"{check.checked_at.replace('T', ' ')} · {check.verdict.value}"}
+               # result and time first: a long address is what gets cut off in a narrow box
+               "label": f"{'Latest · ' if index == 0 else ''}{check.verdict.value} · "
+                        f"{check.checked_at.replace('T', ' ')} · {website.shown_address(check)}"}
               for index, check in enumerate(project.website_checks)]
     return store.ok(sections=sections, checks=checks, any=any(available.values()),
                     empty_message=MSG_V23, project_name=project.name,
