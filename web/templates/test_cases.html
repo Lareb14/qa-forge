@@ -7,7 +7,7 @@
   <p class="atg-card-title">Generate test cases</p>
   <!-- BVA mode on the left, the options in the middle, the button on the right -->
   <div class="option-row">
-    <label class="field" style="width:230px"><span>BVA mode</span><select id="tc-mode"></select></label>
+    <label class="field u-w-230"><span>BVA mode</span><select id="tc-mode"></select></label>
     <div class="field"><span>Options</span>
       <div class="checks">
         <label class="check"><input type="checkbox" id="tc-ep"> Include EP</label>
@@ -15,11 +15,11 @@
         <label class="check"><input type="checkbox" id="tc-simplified"> Simplified decision tables</label>
       </div>
     </div>
-    <label class="field" style="width:190px"><span>How many test cases</span>
+    <label class="field u-w-190"><span>How many test cases</span>
       <input type="number" id="tc-max" min="1" step="1" placeholder="All"></label>
     <button class="btn primary" type="button" id="tc-generate">Generate Test Cases</button>
   </div>
-  <p class="atg-caption" style="margin:12px 0 0">Leave "How many test cases" empty to get all of them.
+  <p class="atg-caption u-mt-12 u-mb-0">Leave "How many test cases" empty to get all of them.
     With a number you get the most important ones first. You cannot ask for more than your
     requirements can give: every test case checks a different value or rule.</p>
   <div id="tc-generate-messages"></div>
@@ -34,7 +34,7 @@
   <details class="fold" id="tc-groups-box" open>
     <summary>Equivalence groups (EP): which values are valid and which are not</summary>
     <div class="fold-body">
-      <p class="atg-caption" style="margin-top:0">Every field is split into groups of values that
+      <p class="atg-caption u-mt-0">Every field is split into groups of values that
         behave the same. One group must be accepted (valid); the others must be rejected (invalid).
         The test cases below take one value from each group.</p>
       <div id="tc-groups"></div>
@@ -53,9 +53,9 @@
     </div>
   </details>
 
-  <div class="tabs" id="tc-techniques" style="margin:14px 0 0" aria-label="Show one technique"></div>
+  <div class="tabs u-mt-14 u-mb-0" id="tc-techniques" aria-label="Show one technique"></div>
 
-  <div class="row between" style="margin:10px 0">
+  <div class="row between u-my-10">
     <span class="atg-caption" id="tc-count"></span>
     <button class="btn small danger" type="button" id="tc-delete" disabled>Delete selected</button>
   </div>
@@ -68,10 +68,10 @@
 </div>
 
 <!-- Manual test case -->
-<details class="fold" style="margin-top:18px">
+<details class="fold u-mt-18">
   <summary>Add Manual Test Case</summary>
   <form class="fold-body stack" id="tc-manual">
-    <p class="atg-caption" style="margin:0">Write a real test case in clear words. Random letters, an unknown field or test data that does not belong to the requirement are not accepted.</p>
+    <p class="atg-caption u-m-0">Write a real test case in clear words. Random letters, an unknown field or test data that does not belong to the requirement are not accepted.</p>
     <div class="grid2">
       <label class="field"><span>Requirement</span><select name="requirement_id" id="m-requirement"></select></label>
       <label class="field"><span>Field</span><select name="field" id="m-field"></select></label>
@@ -79,9 +79,9 @@
     <label class="field"><span>Scenario</span><input type="text" name="scenario" placeholder="e.g. Check that age 25 is accepted"></label>
     <label class="field"><span>Precondition <span class="hint">(optional)</span></span><input type="text" name="precondition" placeholder="e.g. The registration form is open"></label>
     <label class="field"><span>Steps <span class="hint">(one per line)</span></span>
-      <textarea name="steps" style="min-height:100px" placeholder="Type 25 in the Age box&#10;Click Submit"></textarea></label>
+      <textarea class="u-h-100" name="steps" placeholder="Type 25 in the Age box&#10;Click Submit"></textarea></label>
     <label class="field"><span>Test data <span class="hint">(key=value, one per line)</span></span>
-      <textarea name="test_data" id="m-data" style="min-height:80px" placeholder="Age=25"></textarea></label>
+      <textarea class="u-h-80" name="test_data" id="m-data" placeholder="Age=25"></textarea></label>
     <div class="grid2">
       <label class="field"><span>Expected</span><select name="expected" id="m-expected"></select></label>
       <label class="field"><span>Priority</span>

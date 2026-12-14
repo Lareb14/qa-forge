@@ -92,7 +92,7 @@ Requirements page: Form Builder, Plain English and Decision Table on the left, t
       <div class="box stack">
         <p class="atg-card-title">Type your rules</p>
         <label class="field"><span>Requirements <span class="hint">(one per line or sentence)</span></span>
-          <textarea id="english-text" class="atg-mono" style="min-height:170px"
+          <textarea id="english-text" class="atg-mono u-h-170"
                     placeholder="Age: 18 to 60"></textarea>
         </label>
         <div class="row">

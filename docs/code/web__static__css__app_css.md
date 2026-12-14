@@ -1,4 +1,4 @@
-# `web/static/css/app.css` (394 lines)
+# `web/static/css/app.css` (415 lines)
 
 QA Forge layout and controls: page frame, top bar, buttons, forms, tabs, tables, messages and the small charts.
 
@@ -398,4 +398,25 @@ details.fold > .fold-body { padding:6px 1.6rem 1.6rem; }
 .samples { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:16px;
   border-top:1px solid var(--line); }
 .samples > span { font-size:14.5px; font-weight:500; color:var(--ink2); margin-right:4px; }
+
+/* ---- Small helper classes: spacing and sizes used by single elements in the HTML.
+   They replace style="..." in the HTML, so all CSS stays in the CSS files. ---- */
+.u-m-0 { margin:0 !important; }
+.u-mt-0 { margin-top:0 !important; }
+.u-mt-10 { margin-top:10px !important; }
+.u-mt-12 { margin-top:12px !important; }
+.u-mt-14 { margin-top:14px !important; }
+.u-mt-18 { margin-top:18px !important; }
+.u-mb-0 { margin-bottom:0 !important; }
+.u-mb-18 { margin-bottom:18px !important; }
+.u-my-10 { margin:10px 0 !important; }
+.u-my-18 { margin:18px 0 !important; }
+.u-align-end { align-items:flex-end !important; }
+.u-grow { flex:1 !important; min-width:220px !important; }
+.u-w-190 { width:190px !important; }
+.u-w-230 { width:230px !important; }
+.u-h-80 { min-height:80px !important; }
+.u-h-100 { min-height:100px !important; }
+.u-h-170 { min-height:170px !important; }
+.u-h-240 { min-height:240px !important; }
 ```

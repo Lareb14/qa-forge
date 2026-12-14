@@ -47,7 +47,57 @@ Placeholders – add your own screenshots to `docs/screenshots/`:
 | Website Checker | `docs/screenshots/website_checker.png` |
 | Export | `docs/screenshots/export.png` |
 
+## Live site and code
+
+- **Live site:** https://qa-forge-flame.vercel.app (nothing to install, open it in a browser)
+- **Code on GitHub:** https://github.com/Lareb14/qa-forge
+
+The live site is hosted on Vercel. Every push to the `main` branch on GitHub is built and put
+live by Vercel on its own.
+
+## Technology stack
+
+| Part | What is used | Where |
+|---|---|---|
+| Backend language | Python 3.10+ | `server.py`, `core/`, `web/` |
+| Web framework | Flask 3 (pages + JSON API) | `server.py`, `web/routes/` |
+| Frontend structure | HTML5 with Jinja2 templates (Jinja2 comes with Flask) | `web/templates/` |
+| Frontend style | Plain CSS (no Bootstrap, no Tailwind), light and dark mode | `web/static/css/` |
+| Frontend behaviour | Plain JavaScript (no React, no jQuery), `fetch()` to call the API | `web/static/js/` |
+| Fonts and icons | Google Fonts (Inter, Plus Jakarta Sans, JetBrains Mono, Material Symbols) | loaded in `theme.css` |
+| Excel export | openpyxl | `core/exporter_excel.py` |
+| Help texts | markdown (turns Markdown text into HTML) | `web/texts.py` |
+| Website checker | Python standard library (`urllib`, `html.parser`) + certifi for HTTPS | `core/website_checker.py`, `core/html_scanner.py` |
+| Data storage | No database: JSON files on the server + a copy in the browser (localStorage) | `web/store.py`, `core/project_io.py` |
+| Tests | pytest + pytest-cov (493 automated tests) | `tests/` |
+| Code quality | pylint | `.pylintrc` |
+| Hosting | Vercel (live site), gunicorn for other Linux hosts (`Procfile`) | – |
+| Version control | Git + GitHub | – |
+
+**Every kind of code has its own files.** Python is only in `.py` files, HTML only in
+`web/templates/*.html`, CSS only in `web/static/css/*.css` and JavaScript only in
+`web/static/js/*.js`. The HTML files hold no `<style>` blocks, no `style="..."` and no script
+code; they only link the CSS and JavaScript files.
+
+**How one click travels:** button in the HTML → JavaScript calls `api()` (in `common.js`) →
+Flask route in `web/routes/` → function in `core/` → JSON answer → JavaScript draws the result
+on the page.
+
 ## Installation and run
+
+### Easiest way on Windows (from the zip file)
+
+1. Install Python 3.11 or newer from https://www.python.org/downloads/ and tick
+   **"Add python.exe to PATH"** during the installation.
+2. Unzip the project and open the `QA Forge` folder.
+3. Double-click **`run.bat`**. The first run needs internet and takes a few minutes (it installs
+   Flask and the other packages into a `venv` folder). Later runs start in a few seconds.
+4. The app opens in the browser at http://localhost:5000. Keep the black window open while you
+   use the app; close it to stop the app.
+
+The same steps, in simple words, are in `HOW_TO_RUN.txt`.
+
+### By hand (any system)
 
 Python 3.10 or newer is required.
 
@@ -317,6 +367,7 @@ The full outputs are in `docs/evidence/` (`pytest_output.txt`, `pylint_output.tx
 autotestgen/
 ├── server.py                   # Flask app: serves the pages, registers the API routes
 ├── run.bat                     # Windows: double-click to install and start
+├── HOW_TO_RUN.txt              # Short start guide for the zip file
 ├── requirements.txt
 ├── README.md
 ├── pytest.ini                  # testpaths = tests ; markers = network
@@ -352,8 +403,10 @@ autotestgen/
 │   │   └── export.py
 │   ├── templates/              # FRONTEND: HTML (base.html + one file per page)
 │   └── static/
-│       ├── css/                # FRONTEND: theme.css, app.css
-│       └── js/                 # FRONTEND: common.js + one file per page
+│       ├── css/                # FRONTEND: theme.css (colours), app.css (layout),
+│       │                       #   effects.css (animations), home.css, sync.css
+│       └── js/                 # FRONTEND: common.js (shared), mode.js (light / dark),
+│                               #   effects.js + one file per page
 ├── samples/
 │   ├── demo_project.json       # Demo project (python -m core.project_io --build-demo)
 │   ├── sample_tester_tests.csv # Tester test cases with deliberate gaps
@@ -362,6 +415,9 @@ autotestgen/
 │       ├── about.html
 │       └── images/ logo.png, photo.png, divider.png
 ├── docs/
+│   ├── CODE_GUIDE.md           # Every code file, what it is for, its functions
+│   ├── code/                   # One Markdown file per code file, with the full code
+│   ├── make_code_guide.py      # Writes CODE_GUIDE.md and code/ again
 │   ├── UAT_Checklist.md
 │   └── evidence/               # pytest, coverage and pylint output
 └── tests/

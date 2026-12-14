@@ -13,7 +13,7 @@
     </div>
     <section id="gap-paste">
       <label class="field"><span>Paste your test cases</span>
-        <textarea id="gap-text" class="atg-mono" style="min-height:240px"
+        <textarea id="gap-text" class="atg-mono u-h-240"
                   placeholder="{{ placeholder }}"></textarea>
       </label>
     </section>
@@ -23,16 +23,16 @@
         <span class="atg-caption">Max 1 MB. The first sheet is read; the first non-empty row is the header.</span>
         <input type="file" id="gap-file" accept=".csv,.xlsx" hidden>
       </label>
-      <div class="row" style="margin-top:10px">
+      <div class="row u-mt-10">
         <button class="btn small" type="button" id="gap-file-clear" hidden>Remove file</button>
       </div>
     </section>
-    <div class="row" style="margin-top:14px">
+    <div class="row u-mt-14">
       <button class="btn" type="button" id="gap-read">Read test cases</button>
       <button class="btn" type="button" id="gap-sample">Try sample file</button>
       <a class="btn" href="/api/gap/template" download>Download template</a>
     </div>
-    <details class="fold" style="margin-top:14px">
+    <details class="fold u-mt-14">
       <summary>Accepted formats</summary>
       <div class="fold-body md">{{ formats_help | safe }}</div>
     </details>

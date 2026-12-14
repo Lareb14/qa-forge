@@ -30,7 +30,7 @@ from web import store, view
 
 bp = Blueprint("analysis", __name__, url_prefix="/api")
 
-MODE_LABELS = {bva.MODE_ROBUST: "Robust (6 edge values, includes invalid)",
+MODE_LABELS = {bva.MODE_ROBUST: "Robust (6 edge values, with invalid)",
                bva.MODE_NORMAL: "Normal (4 edge values, valid only)"}
 PAD_STEPS = 3
 ONE_SIDED_SPAN_STEPS = 10

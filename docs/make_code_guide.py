@@ -62,10 +62,15 @@ Lint: `venv\\Scripts\\python -m pylint core web server.py`
 - `web/templates/` holds the HTML of every page; `base.html` is the shared
   frame (top bar and menu) that the other pages extend.
 - `web/static/css/` holds the styles: `theme.css` (colours, light and dark
-  mode, cards, animations) and `app.css` (layout, buttons, forms, tables).
+  mode, cards, animations), `app.css` (layout, buttons, forms, tables),
+  `effects.css` (motion effects), `home.css` (Home page) and `sync.css`
+  (the short loading page).
 - `web/static/js/` holds the JavaScript: `common.js` is shared by every page
-  (the `api()` function that calls the backend and the `UI` helpers); every
-  other file belongs to one page.
+  (the `api()` function that calls the backend and the `UI` helpers),
+  `mode.js` sets light or dark mode at page start; every other file belongs
+  to one page.
+- Every kind of code has its own files: the HTML files hold no CSS and no
+  script code, they only link the CSS and JavaScript files.
 
 **How one click travels:** button in the HTML -> JavaScript calls `api()` ->
 Flask route in `web/routes/` -> function in `core/` -> JSON answer ->

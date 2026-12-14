@@ -17,7 +17,7 @@ Website Checker page: address box, options and the result of the check (filled b
           <span class="atg-ico" aria-hidden="true">travel_explore</span> Check Website</button>
       </div>
     </label>
-    <p class="atg-caption" style="margin:0">The checker sends a request to every link on the page.
+    <p class="atg-caption u-m-0">The checker sends a request to every link on the page.
       Only check sites you are allowed to test.</p>
     <!-- Well-known public pages to try: a click puts the address in the box and checks it live -->
     <div class="samples">

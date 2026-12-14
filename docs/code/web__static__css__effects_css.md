@@ -1,4 +1,4 @@
-# `web/static/css/effects.css` (373 lines)
+# `web/static/css/effects.css` (376 lines)
 
 QA Forge premium effects: glowing background, glass cards, glowing buttons, the Home page hero, and the animations (page open, table rows, the 3D scene on Home, 3D cards on every page), and the scroll-in animation.
 
@@ -355,7 +355,10 @@ input:focus, select:focus, textarea:focus { box-shadow:0 0 0 3px rgba(var(--acce
 /* steps that are still to come stay readable */
 .atg-step { color:var(--muted); }
 /* number cards: the value is never cut off */
-.atg-metric .value { overflow:visible; text-overflow:clip; white-space:normal; overflow-wrap:anywhere; }
+.atg-metric .value { overflow:visible; text-overflow:clip; white-space:normal; overflow-wrap:normal; word-break:normal; }
+/* the icon sits above the words, so a word like GOOD always has the full card width and never splits */
+.atg-metric { flex-direction:column; align-items:flex-start; gap:14px; }
+.atg-metric .body { width:100%; }
 /* the three choices on Analysis: the long "BVA mode" text gets more room, and they stack when narrow */
 .pick-row { grid-template-columns:1fr 1fr 1.5fr; }
 @media (max-width: 1300px) { .pick-row { grid-template-columns:1fr; } }

@@ -23,7 +23,7 @@ Home page: hero, three facts, the project numbers, how it works, the feature gri
       <a class="btn primary big" href="/requirements">Get started</a>
       <button class="btn big" type="button" data-project="demo" data-go="/requirements">See the demo</button>
     </div>
-    <div id="project-messages" style="margin-top:14px"></div>
+    <div class="u-mt-14" id="project-messages"></div>
   </div>
   <!-- 3D scene: a turning cube with three orbits around it (decoration only).
        It leans towards the mouse; see effects.css and effects.js. -->

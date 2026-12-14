@@ -60,6 +60,7 @@ One Markdown file per code file: what it is for and its full code.
 - [web/static/css/app.css](web__static__css__app_css.md)
 - [web/static/css/effects.css](web__static__css__effects_css.md)
 - [web/static/css/home.css](web__static__css__home_css.md)
+- [web/static/css/sync.css](web__static__css__sync_css.md)
 - [web/static/css/theme.css](web__static__css__theme_css.md)
 
 ## Frontend: JavaScript (web/static/js/)
@@ -69,6 +70,7 @@ One Markdown file per code file: what it is for and its full code.
 - [web/static/js/effects.js](web__static__js__effects_js.md)
 - [web/static/js/export.js](web__static__js__export_js.md)
 - [web/static/js/gap_checker.js](web__static__js__gap_checker_js.md)
+- [web/static/js/mode.js](web__static__js__mode_js.md)
 - [web/static/js/quick_try.js](web__static__js__quick_try_js.md)
 - [web/static/js/requirements.js](web__static__js__requirements_js.md)
 - [web/static/js/sync.js](web__static__js__sync_js.md)
