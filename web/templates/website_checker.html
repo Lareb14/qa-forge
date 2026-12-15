@@ -1,57 +1,69 @@
 {% extends "base.html" %}
-<!-- Website Checker page: address box, options and the result of the check (filled by website_checker.js). -->
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/website.css') }}">
+{% endblock %}
 {% block content %}
-<div class="box">
-  <form id="web-form" class="stack">
-    <label class="field"><span>Address of the web page to check</span>
-      <div class="address-row">
-        <input type="text" id="web-url" placeholder="https://example.com" autocomplete="url">
-        <button class="btn primary" type="submit" id="web-check">
-          <span class="atg-ico" aria-hidden="true">travel_explore</span> Check Website</button>
-      </div>
-    </label>
-    <p class="atg-caption u-m-0">The checker sends a request to every link on the page.
-      Only check sites you are allowed to test.</p>
-    <!-- Well-known public pages to try: a click puts the address in the box and checks it live -->
-    <div class="samples">
-      <span>Try a sample page</span>
-      <button class="btn small" type="button" id="web-test">Run built-in demo</button>
-      <button class="btn small" type="button" data-sample="https://en.wikipedia.org/wiki/Software_testing">
-        <span class="atg-ico" aria-hidden="true">public</span> Wikipedia: Software testing</button>
-      <button class="btn small" type="button" data-sample="https://www.who.int/">
-        <span class="atg-ico" aria-hidden="true">public</span> WHO (who.int)</button>
-      <button class="btn small" type="button" data-sample="https://www.w3.org/">
-        <span class="atg-ico" aria-hidden="true">public</span> W3C (w3.org)</button>
+<div class="site-workspace">
+  <div class="site-start">
+    <div class="site-panel">
+      <form id="web-form">
+        <div class="site-heading">
+          <label for="web-url">Page URL</label>
+          <button class="demo-link" type="button" id="web-test">
+            <span class="atg-ico" aria-hidden="true">play_circle</span> Run built-in demo
+          </button>
+        </div>
+        <div class="address-row">
+          <div class="url-entry">
+            <span class="atg-ico" aria-hidden="true">language</span>
+            <input type="text" id="web-url" placeholder="https://example.com" autocomplete="url"
+                   inputmode="url" spellcheck="false" aria-describedby="site-notice">
+          </div>
+          <button class="btn primary" type="submit" id="web-check">Check website
+            <span class="atg-ico" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+        <p id="site-notice">Only check pages you have permission to test. The checker may follow links on the page.</p>
+      </form>
+      <details class="site-settings">
+        <summary><span class="atg-ico" aria-hidden="true">tune</span> Check settings and sample pages</summary>
+        <div class="settings-body">
+          <div class="site-options">
+            <label class="check"><input type="checkbox" id="o-links"> Check links</label>
+            <label class="check"><input type="checkbox" id="o-images"> Check images</label>
+            <label class="check"><input type="checkbox" id="o-external"> Include external links</label>
+            <label class="check"><input type="checkbox" id="o-quality"> Check page quality</label>
+          </div>
+          <p class="atg-caption">Page quality covers accessibility, SEO, security and HTML errors.</p>
+          <div class="grid3">
+            <label class="field"><span>Max links <b id="o-max-value"></b></span>
+              <input type="range" id="o-max" step="10"></label>
+            <label class="field"><span>Timeout <b id="o-timeout-value"></b> s</span>
+              <input type="range" id="o-timeout" step="1"></label>
+            <label class="field"><span>Speed test repeats <b id="o-runs-value"></b></span>
+              <input type="range" id="o-runs" step="1"></label>
+          </div>
+          <p class="atg-caption">Only the page download repeats to measure average speed.</p>
+          <div class="site-samples">
+            <span>Try a live page</span>
+            <button class="btn small" type="button" data-sample="https://en.wikipedia.org/wiki/Software_testing">Wikipedia</button>
+            <button class="btn small" type="button" data-sample="https://www.who.int/">WHO</button>
+            <button class="btn small" type="button" data-sample="https://www.w3.org/">W3C</button>
+          </div>
+        </div>
+      </details>
     </div>
-  </form>
-</div>
-
-<details class="fold">
-  <summary>Options</summary>
-  <div class="fold-body stack">
-    <div class="row">
-      <label class="check"><input type="checkbox" id="o-links"> Check links</label>
-      <label class="check"><input type="checkbox" id="o-images"> Check images</label>
-      <label class="check"><input type="checkbox" id="o-external"> Include external links</label>
-    </div>
-    <label class="check"><input type="checkbox" id="o-quality">
-      Check page quality (accessibility, SEO, security, HTML mistakes)</label>
-    <div class="grid3">
-      <label class="field"><span>Max links: <b id="o-max-value"></b></span>
-        <input type="range" id="o-max" step="10"></label>
-      <label class="field"><span>Timeout: <b id="o-timeout-value"></b> s</span>
-        <input type="range" id="o-timeout" step="1"></label>
-      <label class="field"><span>Speed test repeats: <b id="o-runs-value"></b></span>
-        <input type="range" id="o-runs" step="1">
-        <span class="hint">The website is checked once. Only the page download is repeated this
-          many times, to measure the average speed.</span></label>
-    </div>
+    <div id="web-messages" role="status"></div>
+    <div id="web-history"></div>
   </div>
-</details>
-
-<div id="web-messages"></div>
-<div id="web-result"></div>
-<div id="web-history"></div>
+  <div id="web-result"></div>
+  {% if steps %}
+  <div class="next-row">
+    <a class="btn" href="{{ url_for('checks') }}">← Optional checks</a>
+    <a class="btn primary" href="{{ url_for('export') }}">Continue to export →</a>
+  </div>
+  {% endif %}
+</div>
 {% endblock %}
 
 {% block scripts %}
