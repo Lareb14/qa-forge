@@ -1415,3 +1415,13 @@ select option { background-color: var(--card); color: var(--ink); }
   select:not([multiple]) option:is(:hover,:focus-visible) { background: rgba(var(--accent-rgb), .12); }
   select:not([multiple]) option:checked { background: #34462c; color: #e1fb99; }
 }
+
+.numline .boundary-scroll { overflow-x: auto; scrollbar-width: thin; }
+.numline .zone.inside { fill: rgba(113,161,63,.16); }
+.numline .zone.outside { fill: rgba(216,93,62,.13); }
+.numline .dot.inside, .numline text.inside { color: var(--accent-text); fill: currentColor; }
+.numline .dot.outside, .numline text.outside { color: var(--bad-text); fill: currentColor; }
+.numline text { font-size: 14px; font-weight: 600; }
+.numline text.edge-value { fill: var(--ink); font: 600 14px 'JetBrains Mono',monospace; }
+.numline .dot:hover text { fill: currentColor; }
+.numline .axis-name { text-align: center; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }

@@ -4,16 +4,8 @@
 <div id="analysis-empty"></div>
 
 <div id="analysis-body" hidden>
-  <!-- What this page is for -->
-  <div class="how">
-    <div><b>1</b><p><strong>Choose a requirement</strong> below. You do not fill in anything on this page.</p></div>
-    <div><b>2</b><p><strong>Open the three tabs</strong> to see the edge values, the valid and invalid groups, and the decision table.</p></div>
-    <div><b>3</b><p><strong>Click Next: Test Cases</strong> at the bottom to turn this analysis into test cases.</p></div>
-  </div>
-
   <!-- What to analyse -->
   <div class="box">
-    <p class="atg-card-title">What do you want to analyse?</p>
     <div class="grid3 pick-row">
       <label class="field"><span>Requirement</span><select id="a-requirement"></select></label>
       <label class="field"><span id="a-field-label">Field</span><select id="a-field"></select></label>
@@ -21,7 +13,10 @@
     </div>
   </div>
 
-  <div id="a-summary"></div>
+  <details class="fold analysis-summary">
+    <summary>Requirement details</summary>
+    <div id="a-summary"></div>
+  </details>
 
   <div class="tabs">
     <button class="tab on" data-tab="tab-bva" type="button">Boundary Value Analysis</button>
