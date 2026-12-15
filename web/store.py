@@ -1,13 +1,8 @@
-"""Keeps one project per browser (session) and small helpers for JSON answers.
+"""Session storage and browser project caches.
 
-Every browser gets a random id in a cookie.  The project of that browser lives
-in memory and is also written to ``instance/sessions/<id>.json`` after every
-change, so a page refresh or a server restart does not lose the work.
-
-Some hosts (Vercel) run several copies of the server that do not share memory or
-files.  So the browser also keeps a copy of the project: every change gets a new
-revision number, the browser remembers the newest one in a cookie, and a server
-copy that has an older revision asks the browser to send the project back.
+Legacy sessions use one disk-backed project. IndexedDB workspaces use a distinct
+in-memory cache per (browser session, project ID). The browser supplies the saved
+revision again if the worker has restarted. Background jobs capture the same key.
 """
 from __future__ import annotations
 
@@ -18,7 +13,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from flask import jsonify, session
+from flask import g, jsonify, session
 
 from core import project_io
 from core.models import Project
@@ -28,7 +23,7 @@ if os.environ.get("VERCEL"):
     SESSIONS_DIR = Path(tempfile.gettempdir()) / "qa-forge-sessions"
 else:
     SESSIONS_DIR = Path(__file__).resolve().parent.parent / "instance" / "sessions"
-STEP_NAMES = ["Requirements", "Analysis", "Test Cases", "Gap Check", "Export"]
+STEP_NAMES = ["Requirements", "Analysis", "Test Cases", "Checks", "Export"]
 
 _PROJECTS: dict[str, Project] = {}
 _EXTRAS: dict[str, dict[str, Any]] = {}
@@ -42,7 +37,17 @@ def session_id() -> str:
     if "sid" not in session:
         session["sid"] = uuid.uuid4().hex
         session.permanent = True
-    return session["sid"]
+    return g.get("workspace_key", session["sid"])
+
+
+def browser_project(sid: str) -> bool:
+    return ":" in sid
+
+
+def forget(sid: str) -> None:
+    """Release one managed workspace without touching other projects."""
+    for cache in (_PROJECTS, _EXTRAS, _REVISIONS, _SAVED):
+        cache.pop(sid, None)
 
 
 def _file_of(sid: str) -> Path:
@@ -53,6 +58,8 @@ def _file_of(sid: str) -> Path:
 def project_of(sid: str) -> Project:
     """Return the project of the browser ``sid`` (memory, then file, then a new one)."""
     if sid not in _PROJECTS:
+        if browser_project(sid):
+            raise RuntimeError("Workspace must be restored before access")
         path = _file_of(sid)
         try:
             _PROJECTS[sid] = project_io.load(path.read_text(encoding="utf-8"))
@@ -82,6 +89,8 @@ def save_project(sid: str | None = None) -> None:
 
 def _write_file(sid: str) -> None:
     """Write the project of ``sid`` to its file; without a disk it stays in memory."""
+    if browser_project(sid):
+        return
     try:
         SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
         _file_of(sid).write_text(project_io.save(_PROJECTS[sid]), encoding="utf-8")
@@ -140,7 +149,8 @@ def steps_done() -> list[bool]:
     """Return, for the five workflow steps, whether each one really has a result."""
     project = get_project()
     return [bool(project.requirements), bool(project.requirements), bool(project.test_cases),
-            project.gap_result is not None, bool(extra().get("exported"))]
+            project.gap_result is not None or bool(project.website_checks),
+            bool(extra().get("exported"))]
 
 
 def ok(**data: Any):

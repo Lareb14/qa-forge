@@ -1,7 +1,7 @@
 """The whole project (name, clear everything, load the demo) and the Quick Try page."""
 from __future__ import annotations
 
-from flask import Blueprint, request
+from flask import Blueprint, g, request
 
 from core import bva, project_io
 from core.models import Project
@@ -12,6 +12,50 @@ from core.validators import validate_english_text, validate_field
 from web import store, view
 
 bp = Blueprint("project", __name__, url_prefix="/api")
+
+
+@bp.get("/project/legacy")
+def legacy_project():
+    """First-run migration can recover the last session even without localStorage."""
+    project = store.get_project()
+    return store.ok(saved=store.snapshot(store.session_id()) if project.has_data()
+                    or project.name != "Untitled Project" else None)
+
+
+@bp.post("/project/prepare")
+def prepare_project():
+    """Validate a new workspace or a backup without replacing an open project."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return store.fail("Choose a QA Forge project backup.")
+    try:
+        if "project" in data:
+            project = project_io.load(data["project"])
+        elif data.get("demo"):
+            project = project_io.load_demo()
+        else:
+            project = project_io.new_project()
+    except (TypeError, ValueError, OSError):
+        return store.fail("Choose a valid QA Forge project backup.")
+    if "name" in data:
+        name = data["name"]
+        if not isinstance(name, str) or not 1 <= len(name.strip()) <= 60:
+            return store.fail("Use a project name of 1 to 60 characters.")
+        project.name = name.strip()
+    if project.gap_result and not project.gap_history:
+        project.gap_history.append(project.gap_result)
+    return store.ok(project=project_io.save(project))
+
+
+@bp.post("/project/discard")
+def discard_workspace():
+    """Drop only a managed in-memory copy. IndexedDB owns the durable record."""
+    from web.routes import website
+    if not g.get("workspace_key"):
+        return store.fail("Select a project first.")
+    if not website.release_workspace(g.workspace_key):
+        return store.fail("Wait for the website check to finish before deleting this project.")
+    return store.ok()
 
 
 @bp.get("/project")
@@ -25,6 +69,9 @@ def project_info():
 def sync_project():
     """A server copy that fell behind gets the project back from the browser."""
     data = request.get_json(silent=True) or {}
+    if g.get("workspace_key") and (not isinstance(data, dict)
+                                   or data.get("rev") != request.headers.get("X-QA-Revision")):
+        return store.fail("Project revision mismatch.")
     if not isinstance(data, dict) or not store.restore(store.session_id(), data):
         return store.fail("The saved project could not be read.")
     return store.ok()
@@ -45,7 +92,8 @@ def rename_project():
 @bp.post("/project/new")
 def new_project():
     """Start a new, empty project."""
-    store.set_project(project_io.new_project())
+    store.set_project(project_io.new_project(store.get_project().name)
+                      if g.get("workspace_key") else project_io.new_project())
     return store.ok(message="New project started")
 
 

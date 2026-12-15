@@ -65,6 +65,15 @@ def _test_page_url() -> str:
         return _TEST_SERVER["server"].url
 
 
+def release_workspace(sid: str) -> bool:
+    """A running worker still owns its project until it finishes."""
+    if _JOBS.get(sid, {}).get("state") == "running":
+        return False
+    _JOBS.pop(sid, None)
+    store.forget(sid)
+    return True
+
+
 def _run_job(sid: str, url: str, options: dict[str, Any], test_page: bool = False) -> None:
     """Background thread: run the check and store the result in the project."""
     job = _JOBS[sid]
@@ -76,7 +85,7 @@ def _run_job(sid: str, url: str, options: dict[str, Any], test_page: bool = Fals
         check = website_checker.check_website(url, options, progress=report)
         check.is_test_page = test_page
         project = store.project_of(sid)
-        project.add_website_check(check)
+        project.add_website_check(check, keep_history=store.browser_project(sid))
         store.save_project(sid)
         job.update(state="done", message=f"Website checked: {website_checker.BANNERS[check.verdict]}")
     except website_checker.WebsiteCheckError as error:

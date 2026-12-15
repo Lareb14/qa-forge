@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from datetime import timedelta
 
 from flask import Flask, g, jsonify, render_template, request, session
@@ -146,7 +147,34 @@ def create_app() -> Flask:
     @flask_app.before_request
     def ask_for_project():
         """This server copy has an older project than the browser: ask the browser for it."""
-        if request.path.startswith("/static/") or request.path == SYNC_ADDRESS:
+        if request.path.startswith("/static/"):
+            return None
+        key = request.headers.get("X-QA-Project")
+        if key is not None and request.path.startswith("/api/"):
+            if not re.fullmatch(r"[0-9a-f]{32}", key):
+                return store.fail("Invalid project ID.", 400)
+            g.workspace_key = store.session_id() + ":" + key
+            newest = request.headers.get("X-QA-Revision", "")
+            if request.path == "/api/project/discard":
+                return None
+            if not re.fullmatch(r"[0-9]{1,24}", newest):
+                return store.fail("Invalid project revision.", 400)
+            current = store.revision(g.workspace_key)
+            if request.path == SYNC_ADDRESS:
+                request.max_content_length = 32 * 1024 * 1024
+                if current and int(current) > int(newest):
+                    return store.fail("A newer project version is available. Refresh this page.", 409)
+                return None
+            if current and not store.is_behind(g.workspace_key, newest):
+                return None
+            g.behind = True
+            response = jsonify(ok=False, errors=["Restore the browser project."])
+            response.headers["X-Need-Project"] = "1"
+            return response, 409
+        if request.path == "/api/project/prepare":
+            request.max_content_length = 32 * 1024 * 1024
+            return None
+        if request.path == SYNC_ADDRESS or request.path == "/api/project/legacy":
             return None
         newest = request.cookies.get(store.REVISION_COOKIE)
         if not newest or "sid" not in session or not store.is_behind(session["sid"], newest):
@@ -166,12 +194,20 @@ def create_app() -> Flask:
             response.headers.setdefault(name, value)
         if not request.path.startswith("/static/"):
             response.headers["Cache-Control"] = "no-store"
-        if g.get("behind") or request.path == SYNC_ADDRESS:
+        if g.get("behind") or request.path in (SYNC_ADDRESS, "/api/project/prepare",
+                                                 "/api/project/legacy", "/api/project/discard"):
             return response
         if request.method != "GET" and is_api:
             store.save_project()
-        sid = session.get("sid")
+        sid = g.get("workspace_key") or session.get("sid")
         revision = store.revision(sid)
+        if g.get("workspace_key"):
+            if response.is_json and revision and request.headers.get("X-QA-Revision") != revision:
+                answer = response.get_json()
+                if isinstance(answer, dict):
+                    answer["_state"] = store.snapshot(sid)
+                    response.set_data(json.dumps(answer))
+            return response
         if is_api and response.is_json and revision \
                 and request.cookies.get(store.REVISION_COOKIE) != revision:
             answer = response.get_json()

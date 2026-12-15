@@ -463,6 +463,7 @@ class Project(Model):
     requirements: list[Requirement] = field(default_factory=list)
     test_cases: list[TestCase] = field(default_factory=list)
     gap_result: GapResult | None = None
+    gap_history: list[GapResult] = field(default_factory=list)
     website_checks: list[WebsiteCheck] = field(default_factory=list)
     settings: dict[str, Any] = field(default_factory=default_settings)
     counters: dict[str, int] = field(default_factory=default_counters)
@@ -510,10 +511,11 @@ class Project(Model):
         self.touch()
         return before - len(self.test_cases)
 
-    def add_website_check(self, check: WebsiteCheck) -> None:
-        """Store a website check (newest first, at most five are kept)."""
+    def add_website_check(self, check: WebsiteCheck, *, keep_history: bool = False) -> None:
+        """Keep the legacy five-check limit unless the browser manages this project."""
         self.website_checks.insert(0, check)
-        del self.website_checks[MAX_WEBSITE_CHECKS:]
+        if not keep_history:
+            del self.website_checks[MAX_WEBSITE_CHECKS:]
         self.touch()
 
     def has_data(self) -> bool:
