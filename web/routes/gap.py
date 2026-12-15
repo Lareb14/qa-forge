@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from dataclasses import replace
+
 from flask import Blueprint, Response, request
 
 from core import bva, exporter_excel, gap_checker, project_io, test_import
@@ -88,17 +90,27 @@ def result_json(result: GapResult) -> dict[str, Any]:
     }
 
 
+def _selected_gap(project: Project) -> GapResult | None:
+    if "history" not in request.args:
+        return project.gap_result
+    index = request.args.get("history", -1, type=int)
+    return project.gap_history[index] if 0 <= index < len(project.gap_history) else None
+
+
 @bp.get("/gap")
 def gap_page():
     """Requirements to compare with, the BVA modes and the last result (if any)."""
     project = store.get_project()
+    selected = _selected_gap(project)
     return store.ok(
+        history=[{"date": gap.checked_at, "source": gap.source_name, "coverage": gap.coverage_pct}
+                 for gap in project.gap_history],
         requirements=[{"id": item.id, "label": f"{item.id} · {item.title}"}
                       for item in project.requirements],
         empty_message=MSG_V26,
         modes=[{"id": key, "label": label} for key, label in MODES.items()],
         mode=str(project.settings.get("bva_mode", bva.MODE_ROBUST)),
-        result=result_json(project.gap_result) if project.gap_result is not None else None)
+        result=result_json(selected) if selected is not None else None)
 
 
 @bp.get("/gap/sample")
@@ -166,6 +178,8 @@ def check():
                                         source_name=source)
     except Exception as error:  # pylint: disable=broad-exception-caught
         return store.fail(f"Something went wrong while checking your test cases: {error}")
+    if store.browser_project(store.session_id()):
+        project.gap_history.insert(0, result)
     project.gap_result = result
     project.touch()
     return store.ok(preview=_preview(imported), result=result_json(result),
@@ -176,6 +190,11 @@ def check():
 def download():
     """Excel file with the Summary and Gap Check sheets."""
     project = store.get_project()
+    if "history" in request.args:
+        selected = _selected_gap(project)
+        if selected is None:
+            return store.fail("That gap report is unavailable.")
+        project = replace(project, gap_result=selected)
     try:
         data = exporter_excel.export_excel(project, {exporter_excel.SECTION_GAP})
     except Exception as error:  # pylint: disable=broad-exception-caught
