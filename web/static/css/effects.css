@@ -272,26 +272,13 @@ section:not([hidden]):not(.hero) { animation:atg-rise .35s ease both; }
 }
 
 /* ============================ Clean White look ============================
-   White, one blue colour, the menu down the left side, flat cards with a thin edge.
+   Flat cards with a thin edge.
    Light mode is the default. These rules come last, so they win. */
 
-/* ---- Side menu (wide screens); on small screens the bar stays across the top ---- */
+/* ---- Top navigation ---- */
 .nav a .atg-ico { display:none; }
 .nav a::after { display:none; }
 .nav a.on { background:rgba(var(--accent-rgb),.10); color:var(--accent-text); }
-@media (min-width: 1001px) {
-  body { padding-left:236px; }
-  .topbar { position:fixed; left:0; top:0; bottom:0; width:236px; border-bottom:0;
-    border-right:1px solid var(--line); }
-  .topbar-in { flex-direction:column; align-items:stretch; gap:26px; height:100%;
-    padding:24px 16px; }
-  .nav { flex:0 0 auto; flex-direction:column; gap:4px; }
-  .nav a { display:flex; align-items:center; gap:11px; padding:11px 12px; font-size:15px; }
-  .nav a .atg-ico { display:inline-block; font-size:20px; vertical-align:middle; }
-  .mode-btn { margin-top:auto; }
-  .wrap { padding:0 44px 80px; }
-}
-
 /* ---- Flat surfaces ---- */
 .box, .atg-card, .atg-table-wrap, details.fold, .download-bar, .atg-banner { border-radius:14px; }
 .box::before, .atg-card::before { display:none; }
