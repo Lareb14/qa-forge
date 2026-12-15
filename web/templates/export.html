@@ -5,20 +5,20 @@
 
 <div class="box" id="export-box" hidden>
   <p class="atg-section-title u-mt-0">Excel workbook (.xlsx)</p>
-  <p class="atg-caption">One formatted workbook with a Summary sheet and one sheet per result:
-    styled headers, frozen header rows, filters and colored status cells. With everything
-    selected it has 10 sheets.</p>
-
+  <p class="atg-caption">Choose what to include. A summary sheet is added automatically.</p>
   <div class="grid3 u-my-18" id="export-sections"></div>
   <label class="field u-mb-18" id="export-website-row" hidden>
     <span>Website check to include</span><select id="export-website"></select>
   </label>
 
-  <form class="row u-align-end u-mb-18" id="export-name-form">
+  <details class="fold u-mb-18">
+    <summary>Rename project</summary>
+    <form class="row u-align-end fold-body" id="export-name-form">
     <label class="field u-grow"><span>Project name (used for the file name)</span>
       <input type="text" id="export-name" maxlength="60"></label>
     <button class="btn" type="submit">Save name</button>
-  </form>
+    </form>
+  </details>
 
   <div id="export-messages"></div>
   <div class="download-bar">

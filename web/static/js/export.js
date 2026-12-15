@@ -1,6 +1,6 @@
 /* Export page: choose the sections and download the Excel workbook. */
 
-const DONE_TEXT = "Your Excel file was downloaded. You have finished all five steps!";
+const DONE_TEXT = "Your Excel workbook was downloaded.";
 
 async function loadExportPage() {
   const answer = await api("GET", "/api/export");
@@ -68,11 +68,7 @@ $("#export-download").addEventListener("click", async () => {
   // Turn the answer into a file and let the browser save it.
   const blob = await response.blob();
   const name = (response.headers.get("Content-Disposition") || "").match(/filename="(.+)"/);
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = name ? name[1] : "qa_forge.xlsx";
-  link.click();
-  URL.revokeObjectURL(link.href);
+  downloadFile(blob, name ? name[1] : "qa_forge.xlsx");
   messages.innerHTML = "";
   $("#export-done").innerHTML = UI.alert("success", DONE_TEXT);
   UI.toast("Excel workbook ready");
