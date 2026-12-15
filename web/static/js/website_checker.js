@@ -25,7 +25,7 @@ async function loadWebsitePage(first = false) {
   webResult = answer.result;
   if (!webResult) {
     $("#web-result").innerHTML = UI.empty("No website checked yet",
-      "Enter an address above and click Check Website, or click one of the well-known pages "
+      "Enter an address above or run the built-in demo "
       + "to see what a result looks like.");
     $("#web-history").innerHTML = "";
     return;
@@ -42,7 +42,7 @@ function readOptions() {
 }
 
 // ------------------------------------------------------------- running a check
-async function startCheck() {
+async function startCheck(testPage = false) {
   const messages = $("#web-messages");
   // Show at once that the check has started (on the hosted site the answer comes only
   // when the whole check is finished), and take away any older message.
@@ -50,14 +50,13 @@ async function startCheck() {
   messages.innerHTML = '<div class="box"><div class="busy"><div class="spinner"></div>'
     + "<span>Checking the page. This can take up to a minute…</span></div></div>";
   const answer = await api("POST", "/api/website/check", {
-    url: $("#web-url").value, options: readOptions() });
+    url: $("#web-url").value, test_page: testPage, options: readOptions() });
   if (!UI.showErrors(messages, answer)) { setButtons(false); return; }
   watchProgress(answer.info);
 }
 
 function setButtons(disabled) {
-  $("#web-check").disabled = disabled;
-  $$("[data-sample]").forEach((button) => { button.disabled = disabled; });
+  $$("#web-check, #web-test, [data-sample]").forEach((button) => { button.disabled = disabled; });
 }
 
 /** Ask the backend every half second how far the check is, until it is finished. */
@@ -199,6 +198,7 @@ function showHistory(history) {
 
 // ---------------------------------------------------------------------- events
 $("#web-form").addEventListener("submit", (event) => { event.preventDefault(); startCheck(); });
+$("#web-test").addEventListener("click", () => startCheck(true));
 // A sample page: show its address in the box, then check it like any other address.
 $$("[data-sample]").forEach((button) => button.addEventListener("click", () => {
   $("#web-url").value = button.dataset.sample;
