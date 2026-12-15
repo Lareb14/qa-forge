@@ -5,7 +5,13 @@ let gapResult = null;    // the last result from the backend
 let onlyMissing = false; // "All items" tab: hide the covered items
 
 async function loadGapPage() {
-  const answer = await api("GET", "/api/gap");
+  const historyIndex = new URLSearchParams(location.search).get("report");
+  const answer = await api("GET", "/api/gap" + (historyIndex === null ? "" : "?history=" + Number(historyIndex)));
+  if (!answer.ok) return;
+  showGapHistory(answer.history);
+  if (answer.result) showResult(answer.result, historyIndex);
+  if (historyIndex !== null) requestAnimationFrame(() => $("#gap-result").scrollIntoView());
+
   if (!answer.requirements.length) {
     $("#gap-empty").innerHTML = UI.empty("Nothing to compare with yet", answer.empty_message,
       { href: "/requirements", label: "Go to Requirements" });
@@ -17,7 +23,7 @@ async function loadGapPage() {
   $("#gap-modes").innerHTML = answer.modes.map((mode) => (
     `<label class="check"><input type="radio" name="gap-mode" value="${esc(mode.id)}"
       ${mode.id === answer.mode ? "checked" : ""}> ${esc(mode.label)}</label>`)).join("");
-  if (answer.result) showResult(answer.result);
+
 }
 
 /** Everything the backend needs: the text or file, the ticked requirements and the mode. */
@@ -83,26 +89,36 @@ function allItemsTable() {
     || UI.alert("success", "Nothing is missing.");
 }
 
-function showResult(result) {
+function showGapHistory(items) {
+  $("#gap-history").innerHTML = items.length ? `<details class="fold">
+    <summary>Previous gap checks (${items.length})</summary><div class="fold-body">
+    ${items.map((item, index) => `<div class="history-row">
+      <span>${esc(item.source)} · ${esc(item.coverage)}% covered · ${esc(item.date.replace("T"," "))}</span>
+      <a class="btn small" href="?report=${index}${location.search.includes("flow=1") ? "&flow=1" : ""}">View report</a></div>`).join("")}
+    </div></details>` : "";
+}
+
+function showResult(result, index = null) {
+  onlyMissing = false;
   gapResult = result;
   const cards = result.cards.map((card) => `<div class="atg-card">
       <p class="atg-card-title">${esc(card.title)}</p>
       <div class="atg-caption">${esc(card.requirement)}</div>${UI.progress(card.percent)}
       <div><b>${card.percent}%</b> <span class="atg-caption">· ${esc(card.detail)}</span></div></div>`).join("");
   $("#gap-result").innerHTML = `
-    <p class="atg-section-title">Result</p>
-    <p class="atg-caption">${esc(result.caption)}</p>
-    ${UI.banner(result.verdict, result.banner)}
-    <div class="download-bar">
-      <div><b>Gap results as Excel</b><div class="atg-caption">Summary and Gap Check sheets.</div></div>
-      <a class="btn primary" href="/api/gap/download" download>${UI.icon("download")} Download Excel</a>
+    <div class="box gap-overview">
+      <div>${donut(result)}</div>
+      <div>
+        <p class="atg-section-title">Coverage</p>
+        <p>${esc(result.banner)}</p>
+        ${UI.chips(result.chips)}
+        <p class="atg-caption">${esc(result.caption)}</p>
+        <a class="btn" href="/api/gap/download${index === null ? "" : "?history=" + Number(index)}" download>${UI.icon("download")} Download Excel</a>
+      </div>
     </div>
-    <div class="cols">
-      <div class="box"><p class="atg-card-title">Coverage</p>${donut(result)}</div>
-      <div>${UI.chips(result.chips)}</div>
-    </div>
-    <p class="atg-section-title">Coverage per field</p>
-    <div class="atg-grid cols-3">${cards}</div>
+    <details class="fold"><summary>Coverage by field</summary>
+      <div class="fold-body atg-grid cols-3">${cards}</div>
+    </details>
     <div class="tabs" style="margin-top:22px">
       <button class="tab on" data-tab="g-missing" type="button">Missing values</button>
       <button class="tab" data-tab="g-groups" type="button">Untested groups</button>
@@ -171,6 +187,10 @@ $("#gap-check").addEventListener("click", async () => {
   if (!UI.showErrors("#gap-messages", answer)) return;
   showPreview(answer.preview);
   showResult(answer.result);
+  const current = new URL(location.href);
+  current.searchParams.delete("report");
+  history.replaceState(null, "", current);
+  showGapHistory((await api("GET", "/api/gap")).history);
   UI.toast(answer.message);
   $("#gap-result").scrollIntoView({ behavior: "smooth", block: "start" });
 });

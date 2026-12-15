@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 <!-- Gap Checker page: paste or upload your own tests, choose what to compare with, and see the result. -->
 {% block content %}
+<div id="gap-history"></div>
 <div id="gap-empty"></div>
 
 <div id="gap-body" hidden>
   <!-- 1. The tester's own test cases -->
   <div class="box">
-    <p class="atg-card-title">1 · Your test cases</p>
+    <p class="atg-card-title">Your test cases</p>
     <div class="tabs">
       <button class="tab on" data-tab="gap-paste" type="button">Paste</button>
       <button class="tab" data-tab="gap-upload" type="button">Upload</button>
@@ -28,7 +29,7 @@
       </div>
     </section>
     <div class="row u-mt-14">
-      <button class="btn" type="button" id="gap-read">Read test cases</button>
+      <button class="btn" type="button" id="gap-read">Preview tests</button>
       <button class="btn" type="button" id="gap-sample">Try sample file</button>
       <a class="btn" href="/api/gap/template" download>Download template</a>
     </div>
@@ -43,22 +44,25 @@
   <div id="gap-preview"></div>
 
   <!-- 2. What to compare with -->
-  <div class="box">
-    <p class="atg-card-title">2 · Compare with</p>
-    <div class="grid2">
+  <details class="fold">
+    <summary>Choose requirements and boundary mode</summary>
+    <div class="grid2 fold-body">
       <div class="field"><span>Requirements</span><div id="gap-requirements" class="row"></div></div>
       <div class="field"><span>BVA mode</span><div id="gap-modes" class="row"></div></div>
     </div>
-  </div>
+  </details>
 
   <div class="row">
     <button class="btn primary big" type="button" id="gap-check">Check for Gaps</button>
   </div>
   <div id="gap-messages"></div>
-  <div id="gap-result"></div>
 </div>
+<div id="gap-result"></div>
 
-<div class="next-row"><a class="btn primary" href="/export">Next: Export →</a></div>
+<div class="next-row">
+  {% if steps %}<a class="btn" href="{{ url_for('checks') }}">← Optional checks</a>{% endif %}
+  <a class="btn primary" href="{{ url_for('export') }}">Continue to export →</a>
+</div>
 {% endblock %}
 
 {% block scripts %}
