@@ -60,11 +60,14 @@
     <button class="btn small danger" type="button" id="tc-delete" disabled>Delete selected</button>
   </div>
   <div id="tc-delete-confirm"></div>
-  <div id="tc-table"></div>
-
-  <p class="atg-section-title">Test case details</p>
-  <p class="atg-caption">Click a row in the table to see all its details.</p>
-  <div id="tc-detail"></div>
+  <div class="case-workspace">
+    <div id="tc-table"></div>
+    <section class="case-inspector" aria-labelledby="case-inspector-title">
+      <h2 class="atg-section-title" id="case-inspector-title">Test case details</h2>
+      <p class="atg-caption">Select a row to see its inputs, expected result, and steps.</p>
+      <div id="tc-detail"></div>
+    </section>
+  </div>
 </div>
 
 <!-- Manual test case -->
