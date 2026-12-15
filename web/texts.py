@@ -296,6 +296,14 @@ def to_html(text: str) -> str:
 # The Help page: how to use QA Forge, one part per page of the app.
 # Every part: title, icon, address of its page, label of its button, the steps and a tip.
 GUIDE = (
+    ("Manage your projects", "folder_open", "/projects", "My projects",
+     ("Choose **Create project** on Home or **My projects** and give it a name.",
+      "Use the folder in the navigation bar to switch projects. Each tab can work on its own project.",
+      "Open **Project history** to search by date or website and reopen a saved report.",
+      "Use **Project options** to rename, duplicate, back up or delete the selected project.",
+      "Choose **Import backup** in My projects to restore a JSON file as a separate project."),
+     "Projects belong to this browser profile and site address. Download a backup before clearing "
+     "browser data or moving to a different device. Anyone using this profile can open these projects."),
     ("Add your requirements", "edit_note", "/requirements", "Open Requirements",
      ("Open **Requirements**. A requirement is one rule of the system you test, for example "
       "*Age must be between 18 and 60*.",
@@ -317,29 +325,28 @@ GUIDE = (
      "Green means the value should be accepted, red means it should be rejected."),
     ("Generate the test cases", "checklist", "/test-cases", "Open Test Cases",
      ("Open **Test Cases** and click **Generate Test Cases**.",
-      "First you see the **equivalence groups** of every field (valid and invalid), then the table "
-      "with all test cases.",
-      "Use the tabs above the table to see only the boundary values, the equivalence groups or "
-      "the decision table cases. **Filters and search** narrows the list further.",
-      "Click a row to see all its details. Click the Scenario, Expected or Reason text to change it.",
-      "With **Add Manual Test Case** at the bottom you can add your own test case."),
+      "Use **Breakdown** to see the distribution of cases and the equivalence groups.",
+      "Search by keyword or open **Filters** to narrow the list by technique, field or priority.",
+      "Open a case ID to see its steps. Choose **All columns** to edit the reason as well as "
+      "the scenario and expected result.",
+      "Use **Add Manual Test Case** to add your own case.",
+      "Choose **Next: Optional checks** to open Gap Checker or Website Checker. "
+      "You can run both or go directly to **Export**."),
      "Generating again replaces the generated test cases, but keeps the ones you added by hand."),
     ("Check your own tests", "fact_check", "/gap-checker", "Open Gap Checker",
      ("Open **Gap Checker**. It compares test cases you wrote yourself with what the requirements need.",
       "Paste your test cases as text, or upload a CSV or Excel file. **Try sample file** fills in "
       "an example.",
-      "Click **Read test cases** and look at the preview to see that they were understood.",
+      "Click **Preview tests** and look at the preview to see that they were understood.",
       "Click **Check for Gaps**. You get a coverage percentage and the list of values you "
       "have not tested yet."),
      "Add the missing values to your tests and check again until the coverage is 100%."),
     ("Check a website", "language", "/website-checker", "Open Website Checker",
      ("Open **Website Checker**, type the address of one web page and click **Check Website**.",
-      "**All issues** lists every problem: what is wrong, the exact element and line in the page's "
-      "HTML, and how to fix it.",
-      "**Links** and **Images** show every link and image that was checked; **Load time** shows "
-      "how fast the page downloads.",
-      "No website of your own? Click **Wikipedia**, **WHO** or **W3C** under the address box: the "
-      "address appears in the box and that page is checked live."),
+      "Open an entry in **All issues** for its location, HTML and suggested fix.",
+      "**Links**, **Images** and **Load time** show the detailed results.",
+      "Choose **Run built-in demo** to try a local example, or open **Check settings and sample pages** "
+      "for live examples. Find previous reports under **Recent checks**."),
      "Only check websites you are allowed to test: the checker sends a request to every link."),
     ("Download everything", "download", "/export", "Open Export",
      ("Open **Export** and tick what you want in the file: test cases, gap results, website results.",

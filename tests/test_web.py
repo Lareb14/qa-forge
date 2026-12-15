@@ -27,7 +27,7 @@ def post(client, url, body=None):
 
 
 @pytest.mark.parametrize("address", ["/", "/quick-try", "/requirements", "/analysis", "/test-cases",
-                                     "/gap-checker", "/website-checker", "/export", "/help"])
+                                     "/checks", "/gap-checker", "/website-checker", "/export", "/help"])
 def test_every_page_opens(client, address):
     response = client.get(address)
     assert response.status_code == 200
@@ -38,6 +38,18 @@ def test_gap_checker_shows_steps_only_in_the_workflow(client):
     assert b"atg-stepper" not in client.get("/gap-checker").data
     assert b"atg-stepper" in client.get("/gap-checker?flow=1").data
     assert b"atg-stepper" not in client.get("/website-checker").data
+
+
+def test_checks_are_optional_and_both_tools_return_to_the_workflow(client):
+    cases = client.get("/test-cases").data
+    assert b'href="/checks"' in cases and b'/gap-checker?flow=1' not in cases
+    choices = client.get("/checks").data
+    assert b'Optional checks' in choices and b'Continue to export' in choices
+    for path in ("/gap-checker?flow=1", "/website-checker?flow=1"):
+        assert path.encode() in choices
+        tool = client.get(path).data
+        assert b'atg-stepper' in tool and b'href="/checks"' in tool
+        assert b'Continue to export' in tool
 
 
 def test_try_rule_returns_test_cases(client):

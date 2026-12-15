@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="check-choices">
+  <div class="check-options">
+    <a class="check-option" href="{{ url_for('gap_checker', flow=1) }}">
+      <h2>Gap Checker</h2>
+      <p>Paste your test cases or upload a CSV or Excel file. See which requirements your tests cover, which values you missed and where expected results differ.</p>
+      <span class="btn primary">Check test coverage <span class="atg-ico" aria-hidden="true">arrow_forward</span></span>
+    </a>
+    <a class="check-option" href="{{ url_for('website_checker', flow=1) }}">
+      <h2>Website Checker</h2>
+      <p>Enter a page URL or try the demo. Find broken links, missing images and accessibility issues, then review load times and suggested fixes.</p>
+      <span class="btn primary">Check a website <span class="atg-ico" aria-hidden="true">arrow_forward</span></span>
+    </a>
+  </div>
+  <div class="check-actions">
+    <a href="{{ url_for('test_cases') }}" class="back-to-cases">← Back to test cases</a>
+    <a class="btn" href="{{ url_for('export') }}">Continue to export <span class="atg-ico" aria-hidden="true">arrow_forward</span></a>
+  </div>
+</div>
+{% endblock %}

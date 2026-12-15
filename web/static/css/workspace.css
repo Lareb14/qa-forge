@@ -1416,6 +1416,55 @@ select option { background-color: var(--card); color: var(--ink); }
   select:not([multiple]) option:checked { background: #34462c; color: #e1fb99; }
 }
 
+/* Optional tools occupy one step, with equal emphasis on both choices. */
+.check-choices {
+  max-width: 900px;
+  margin: clamp(36px, calc(22vh - 112px), 130px) auto 0;
+}
+.check-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px; }
+.check-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(30px, 3.5vw, 48px) clamp(24px, 3vw, 40px);
+  text-align: center;
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--accent);
+  border-radius: 18px;
+  text-decoration: none;
+  transition: transform .18s, box-shadow .18s;
+}
+.check-option h2 { margin: 0; font-size: clamp(23px, 2.2vw, 29px); letter-spacing: -.045em; }
+.check-option p { max-width: 36ch; margin: 16px auto 30px; line-height: 1.7; font-size: 15px; color: var(--muted); }
+.check-option .btn.primary {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 10px;
+  margin-top: auto;
+  background: #485d25;
+  color: #fffdf6;
+  border: 1px solid #485d25;
+}
+.check-option:is(:hover,:focus-visible) {
+  box-shadow: 0 10px 26px rgba(38,58,25,.1);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+.check-option:is(:hover,:focus-visible) .btn.primary { background: #34451a; }
+.check-actions { margin-top: 30px; display: flex; gap: 16px; align-items: center; justify-content: space-between; }
+.check-actions .btn { border-radius: 9px; color: var(--accent-text); border-color: var(--accent); }
+.back-to-cases { color: var(--muted); text-decoration: none; font-size: 14px; }
+.back-to-cases:hover { color: var(--accent-text); text-decoration: underline; }
+@media (max-width: 720px) {
+  .check-choices { margin-top: 22px; }
+  .check-options { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .check-option { padding: 26px 20px; }
+  .check-option p { margin: 10px auto 19px; font-size: 14px; }
+  .check-actions { flex-direction: column-reverse; margin-top: 18px; }
+  .check-actions .btn { width: 100%; }
+}
+
 .numline .boundary-scroll { overflow-x: auto; scrollbar-width: thin; }
 .numline .zone.inside { fill: rgba(113,161,63,.16); }
 .numline .zone.outside { fill: rgba(216,93,62,.13); }

@@ -21,8 +21,8 @@ from web.routes import analysis, export, gap, project, requirements, test_cases,
 
 # (address, template, title, subtitle, icon, workflow step or 0)
 PAGES = {
-    "projects": ("/projects", "projects.html", "My projects", "", "folder", 0),
     "home": ("/", "home.html", "Home", "", "home", 0),
+    "projects": ("/projects", "projects.html", "My projects", "", "folder", 0),
     "requirements": ("/requirements", "requirements.html", "Requirements",
                      "Add the rules you want to test: with a form, in plain English or as a "
                      "decision table.", "edit_note", 1),
@@ -34,12 +34,14 @@ PAGES = {
     "test_cases": ("/test-cases", "test_cases.html", "Test Cases",
                    "Generate ready-to-use test cases from your requirements, then filter, edit "
                    "or add your own.", "checklist", 3),
+    "checks": ("/checks", "checks.html", "Optional checks",
+               "Run either check, try both, or go straight to export.", "fact_check", 4),
     "gap_checker": ("/gap-checker", "gap_checker.html", "Gap Checker",
                     "Paste or upload your own test cases and see which values you missed.",
                     "troubleshoot", 4),
     "website_checker": ("/website-checker", "website_checker.html", "Website Checker",
-                        "Check one web page for broken links, image, accessibility, security "
-                        "and HTML mistakes, and load time.", "language", 0),
+                        "Find broken links, check page quality and see how fast a page loads.",
+                        "language", 4),
     "export": ("/export", "export.html", "Export",
                "Download your test cases, gap results and website results.", "download", 5),
     "help": ("/help", "help.html", "Help",
@@ -48,7 +50,7 @@ PAGES = {
 # Top bar links: (label, address, pages that light the link up)
 NAV = (
     ("Home", "/", ("home",)),
-    ("Test Generator", "/requirements", ("requirements", "analysis", "test_cases", "quick_try")),
+    ("Test Generator", "/requirements", ("requirements", "analysis", "test_cases", "quick_try", "checks")),
     ("Gap Checker", "/gap-checker", ("gap_checker",)),
     ("Website Checker", "/website-checker", ("website_checker",)),
     ("Export", "/export", ("export",)),
@@ -66,7 +68,7 @@ SECURITY_HEADERS = {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
 }
-STEP_ADDRESSES = ("/requirements", "/analysis", "/test-cases", "/gap-checker?flow=1", "/export")
+STEP_ADDRESSES = ("/requirements", "/analysis", "/test-cases", "/checks", "/export")
 VERDICT_KINDS = {"GOOD": "valid", "WARNING": "warn", "BAD": "invalid"}
 
 
@@ -104,8 +106,9 @@ def make_page(name: str):
     _, template, title, subtitle, icon, step = PAGES[name]
 
     def page():
-        # The Gap Checker shows the workflow bar only when you arrive with the Next button.
-        show_steps = step and (name != "gap_checker" or request.args.get("flow") == "1")
+        # Tools opened from the navbar stay standalone.
+        checker = name in ("gap_checker", "website_checker")
+        show_steps = step and (not checker or request.args.get("flow") == "1")
         extra = {}
         if name == "home":
             extra["glance"] = glance()
