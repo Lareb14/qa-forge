@@ -12,8 +12,8 @@ async function showTestCases() {
     return;
   }
   const parts = answer.results.map((result) => (
-    UI.summary(result.title, result.summary)
-    + `<p class="atg-caption">${result.count} test cases, each with its expected result and reason:</p>`
+    `<details class="fold"><summary>${esc(result.title)} · ${result.count} test cases</summary>
+      ${UI.summary(result.title, result.summary)}</details>`
     + UI.table(result.table, { wide: ["Reason"] })));
   tryResult.innerHTML = UI.errors(answer.warnings) + parts.join("")
     + '<div class="row" style="margin-top:20px">'

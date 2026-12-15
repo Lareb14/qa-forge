@@ -12,18 +12,45 @@ async function loadRequirements() {
   requirements = answer.requirements;
   limits = answer.limits;
   exampleText = answer.example;
-  $("#list-title").textContent = `Requirements (${requirements.length})`;
+  $("#list-title").textContent = "Saved rules";
   $("#clear-all").hidden = requirements.length === 0;
+  $("#rules-next").hidden = requirements.length === 0;
+  showRuleMix();
   $("#req-list").innerHTML = requirements.length
     ? requirements.map(requirementCard).join("")
-    : UI.empty("No requirements yet", "No requirements yet. Add one using the form on the left.");
+    : UI.empty("No requirements yet", "Add a requirement or load the demo to explore a sample project.");
 }
 
+function showRuleMix() {
+  const chart = $("#rule-mix");
+  chart.hidden = requirements.length === 0;
+  if (chart.hidden) return;
+  const tables = requirements.filter(item => item.is_table).length;
+  const fields = requirements.length - tables;
+  chart.innerHTML = `
+    <div class="rule-ring" aria-hidden="true"><strong>${requirements.length}</strong></div>
+    <div><h3>Rule types</h3>
+      <div class="mix-legend">
+        <button type="button" data-rule-type="field" aria-pressed="false" ${fields ? "" : "disabled"}><i class="tone-field"></i>Field rules <b>${fields}</b></button>
+        <button type="button" data-rule-type="table" aria-pressed="false" ${tables ? "" : "disabled"}><i class="tone-table"></i>Decision tables <b>${tables}</b></button>
+      </div>
+    </div>`;
+  chart.style.setProperty("--fields", `${100 * fields / requirements.length}%`);
+}
+
+const fieldIcons = {
+  INTEGER: "numbers", DECIMAL: "calculate", EMAIL: "alternate_email",
+  STRING: "text_fields", ENUM: "list_alt"
+};
+
 function requirementCard(item) {
-  return `<div class="box req-card" data-id="${esc(item.id)}">
+  const type = item.is_table ? "TABLE" : item.field?.data_type;
+  const icon = item.is_table ? "grid_on" : fieldIcons[type] || "rule";
+  return `<div class="req-card" data-rule-type="${item.is_table ? "table" : "field"}" data-id="${esc(item.id)}">
+    <span class="rule-symbol" data-type="${esc(type || "")}" aria-hidden="true">${UI.icon(icon)}</span>
     <div class="atg-req">
-      <div>${UI.badge(item.id, "primary")} <span class="atg-card-title">${esc(item.title)}</span></div>
-      <div class="chips">${UI.badge(item.chip, "valid")} ${UI.badge(item.source, "muted")}</div>
+      <div><span class="rule-id">${esc(item.id)}</span> <span class="atg-card-title">${esc(item.title)}</span></div>
+      <div class="chips"><span>${esc(item.chip)}</span>${item.is_table ? "" : " · " + esc(item.source)}</div>
       <div class="confirm-slot"></div>
     </div>
     <button class="btn round" data-action="edit" title="Edit ${esc(item.id)}" type="button">${UI.icon("edit")}</button>
@@ -50,11 +77,63 @@ $("#req-list").addEventListener("click", async (event) => {
 });
 
 // =============================================================== Form Builder
+// Test the four edge inputs without changing the saved rule.
+const preview = $("#range-preview");
+let selectedEdge = 1;
+function previewRange() {
+  const type = $("#f-type").value;
+  const low = $("#f-min").valueAsNumber;
+  const high = $("#f-max").valueAsNumber;
+  const decimals = type === "DECIMAL" ? $("#f-places").valueAsNumber : 0;
+  const scale = 10 ** decimals;
+  const min = Math.round(low * scale);
+  const max = Math.round(high * scale);
+  preview.hidden = !["INTEGER", "DECIMAL"].includes(type) ||
+    !Number.isInteger(decimals) || decimals < 0 || decimals > 4 ||
+    !Number.isSafeInteger(min - 1) || !Number.isSafeInteger(max + 1) ||
+    min >= max || min / scale !== low || max / scale !== high;
+  if (preview.hidden) return;
+
+  const values = [min - 1, min, max, max + 1].map(value => (value / scale).toFixed(decimals));
+  const labels = ["Below minimum", "Minimum", "Maximum", "Above maximum"];
+  const accepted = selectedEdge === 1 || selectedEdge === 2;
+  preview.innerHTML = `
+    <div class="edge-title">
+      <strong>Boundary preview</strong>
+      <output>${values[selectedEdge]} · ${accepted ? "In range" : "Outside range"}</output>
+    </div>
+    <div class="edge-axis">${values.map((value, index) =>
+      `<button type="button" data-edge="${index}" aria-pressed="${selectedEdge === index}"
+          aria-label="${labels[index]} ${value}" title="${labels[index]}">${value}</button>`).join("")}</div>`;
+}
+
+preview.addEventListener("click", event => {
+  const button = event.target.closest("[data-edge]");
+  if (!button) return;
+  selectedEdge = Number(button.dataset.edge);
+  previewRange();
+  preview.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+});
+
+$("#rule-mix").addEventListener("click", event => {
+  const button = event.target.closest("[data-rule-type]");
+  if (!button) return;
+  const active = button.getAttribute("aria-pressed") !== "true";
+  for (const option of $("#rule-mix").querySelectorAll("button")) {
+    option.setAttribute("aria-pressed", String(option === button && active));
+  }
+  for (const card of $("#req-list").children) {
+    card.hidden = active && card.dataset.ruleType !== button.dataset.ruleType;
+  }
+  $("#req-list").scrollTop = 0;
+});
+
 const formIds = ["f-title", "f-name", "f-type", "f-min", "f-max", "f-places", "f-minlen",
   "f-maxlen", "f-options", "f-required", "f-description", "f-limits"];
 
 /** Show only the inputs that belong to the chosen data type. */
 function showTypeInputs() {
+  previewRange();
   const type = $("#f-type").value;
   $$("#req-form [data-for]").forEach((block) => {
     block.hidden = !block.dataset.for.split(" ").includes(type);
@@ -91,6 +170,7 @@ function resetForm() {
   editingId = "";
   editingFieldId = "";
   $("#req-form").reset();
+  $("#field-options").open = false;
   $("#form-heading").textContent = "New requirement";
   $("#form-submit").textContent = "Add Requirement";
   $("#form-cancel").hidden = true;
@@ -194,7 +274,7 @@ function showPreview() {
     <p class="atg-section-title">Check what was understood</p>
     <p class="atg-caption">QA Forge turned each sentence into a rule. Check every rule below, correct
       anything that is wrong, then click <strong>Confirm &amp; Add</strong> to save them as requirements.</p>
-    ${cards}
+    <div class="parsed-list">${cards}</div>
     <div class="row" style="margin-top:14px">
       <button class="btn primary" type="button" id="english-confirm">Confirm &amp; Add</button></div>`;
 }
@@ -251,21 +331,25 @@ function drawDraft() {
 function drawRules() {
   const box = $("#dt-rules");
   $("#dt-preview").innerHTML = "";
+  $("#dt-save").hidden = true;
+  $("#dt-generate").classList.add("primary");
   if (!draft.rules) { box.innerHTML = ""; return; }
   const same = JSON.stringify(draft.ruleConditions) === JSON.stringify(draft.conditions.map((c) => c.trim()));
   if (!same) {
     box.innerHTML = UI.alert("info", "The conditions changed. Click Generate Rules again.");
     return;
   }
+  $("#dt-save").hidden = false;
+  $("#dt-generate").classList.remove("primary");
   const actions = draft.actions.map((action) => action.trim()).filter(Boolean);
-  const head = ["Rule", ...draft.ruleConditions, "Action"].map((name) => `<th>${esc(name)}</th>`).join("");
+  const head = ["Rule", ...draft.ruleConditions, "Action"].map((name) => `<th scope="col">${esc(name)}</th>`).join("");
   const body = draft.rules.map((rule, index) => `<tr><td>${esc(rule.id)}</td>
-    ${rule.marks.map((mark) => `<td>${esc(mark)}</td>`).join("")}
-    <td><select data-rule="${index}"><option value="">(choose)</option>${actions.map((action) => (
+    ${rule.marks.map((mark) => `<td><span class="rule-mark" data-mark="${esc(mark)}">${mark === "T" ? "Yes" : mark === "F" ? "No" : esc(mark)}</span></td>`).join("")}
+    <td><select aria-label="Action for ${esc(rule.id)}" data-rule="${index}"><option value="">(choose)</option>${actions.map((action) => (
     `<option ${draft.ruleActions[index] === action ? "selected" : ""}>${esc(action)}</option>`)).join("")}
     </select></td></tr>`).join("");
-  box.innerHTML = `<div class="atg-table-wrap"><table class="atg-table"><thead><tr>${head}</tr></thead>
-    <tbody>${body}</tbody></table></div><p class="atg-caption" style="margin-top:8px">T = Yes, F = No</p>`;
+  box.innerHTML = `<div class="atg-table-wrap" tabindex="0" role="region" aria-label="Generated rules"><table class="atg-table"><thead><tr>${head}</tr></thead>
+    <tbody>${body}</tbody></table></div><p class="atg-caption">${draft.rules.length} rules · Choose an action for each row.</p>`;
   showSimplified();
 }
 
@@ -278,7 +362,8 @@ function tableBody() {
 async function showSimplified() {
   const answer = await api("POST", "/api/decision-table/preview", tableBody());
   $("#dt-preview").innerHTML = answer.ok && answer.ready
-    ? UI.alert("success", answer.banner) + UI.gridTable(answer.table) : "";
+    ? `<details class="fold"><summary>${esc(answer.banner)} · View preview</summary>
+        <div class="fold-body">${UI.gridTable(answer.table)}</div></details>` : "";
 }
 
 $("#tab-table").addEventListener("input", (event) => {

@@ -4,11 +4,11 @@
 <div class="cols requirements-workspace">
 
   <!-- Three ways to add a requirement -->
-  <div>
+  <div class="rule-editor">
     <div class="tabs">
-      <button class="tab on" data-tab="tab-form" type="button">Form Builder</button>
-      <button class="tab" data-tab="tab-english" type="button">Plain English</button>
-      <button class="tab" data-tab="tab-table" type="button">Decision Table</button>
+      <button class="tab on" data-tab="tab-form" type="button"><span class="atg-ico" aria-hidden="true">tune</span>Form Builder</button>
+      <button class="tab" data-tab="tab-english" type="button"><span class="atg-ico" aria-hidden="true">notes</span>Plain English</button>
+      <button class="tab" data-tab="tab-table" type="button"><span class="atg-ico" aria-hidden="true">grid_on</span>Decision Table</button>
     </div>
 
     <!-- 1. Form Builder -->
@@ -46,6 +46,8 @@
           </label>
         </div>
 
+        <div id="range-preview" hidden></div>
+
         <!-- Shown for Email -->
         <label class="check" data-for="EMAIL">
           <input type="checkbox" id="f-limits"> Add length limits
@@ -66,11 +68,15 @@
           <textarea id="f-options" placeholder="BSCS&#10;BSSE&#10;BSIT"></textarea>
         </label>
 
-        <label class="check"><input type="checkbox" id="f-required" checked> Required field</label>
-        <label class="field"><span>Description (optional)</span>
-          <input type="text" id="f-description">
-        </label>
-
+        <details class="fold" id="field-options">
+          <summary>Field options</summary>
+          <div class="fold-body stack">
+            <label class="check"><input type="checkbox" id="f-required" checked> Required field</label>
+            <label class="field"><span>Description (optional)</span>
+              <input type="text" id="f-description">
+            </label>
+          </div>
+        </details>
         <div id="form-meaning"></div>
         <div id="form-errors"></div>
         <div class="row">
@@ -89,7 +95,7 @@
                     placeholder="Age: 18 to 60"></textarea>
         </label>
         <div class="row">
-          <button class="btn primary" type="button" id="english-understand">Understand Requirements</button>
+          <button class="btn primary" type="button" id="english-understand">Preview rules</button>
           <button class="btn" type="button" id="english-example">Try example</button>
         </div>
         <details class="fold">
@@ -111,32 +117,34 @@
         <label class="field"><span>Decision table name</span>
           <input type="text" id="dt-name" placeholder="e.g. Login">
         </label>
-        <div>
-          <p><strong>Conditions (yes/no questions)</strong></p>
+        <div class="decision-inputs">
+          <section>
+          <h3>Conditions</h3>
           <div id="dt-conditions"></div>
           <button class="btn small" type="button" id="dt-add-condition">Add condition</button>
-        </div>
-        <div>
-          <p><strong>Actions</strong></p>
+          </section>
+          <section>
+          <h3>Actions</h3>
           <div id="dt-actions"></div>
           <button class="btn small" type="button" id="dt-add-action">Add action</button>
+          </section>
         </div>
         <div class="row">
-          <button class="btn" type="button" id="dt-generate">Generate Rules</button>
+          <button class="btn primary" type="button" id="dt-generate">Generate Rules</button>
         </div>
-        <div id="dt-rules"></div>
+        <div id="dt-rules" aria-live="polite"></div>
         <div id="dt-preview"></div>
         <div id="dt-errors"></div>
         <div class="row">
-          <button class="btn primary" type="button" id="dt-save">Save Decision Table</button>
+          <button class="btn primary" type="button" id="dt-save" hidden>Save Decision Table</button>
           <button class="btn" type="button" id="dt-clear">Clear</button>
         </div>
       </div>
     </section>
   </div>
 
-  <!--  the requirements of the project -->
-  <div>
+  <!-- Saved requirements -->
+  <div class="saved-rules">
     <div class="list-head">
       <p class="atg-section-title" id="list-title">Requirements (0)</p>
       <div class="row">
@@ -145,11 +153,11 @@
       </div>
     </div>
     <div id="project-messages"></div>
-    <div id="req-list"></div>
+    <div id="rule-mix" hidden></div>
+    <div id="req-list" aria-label="Saved requirements" role="region" tabindex="0"></div>
+    <div class="next-row" id="rules-next" hidden><a class="btn primary" href="/analysis">Continue to analysis →</a></div>
   </div>
 </div>
-
-<div class="next-row"><a class="btn primary" href="/analysis">Next: Analysis →</a></div>
 {% endblock %}
 
 {% block scripts %}
