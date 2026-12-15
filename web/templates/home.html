@@ -1,133 +1,54 @@
 {% extends "base.html" %}
-<!-- Home page: hero, three facts, the project numbers, how it works, the feature grid and the closing panel. -->
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
 {% endblock %}
 {% block content %}
+<div class="forge-home">
 
-<!-- Hero: headline and buttons on the left, the round animated graphic on the right -->
-<section class="hero">
-  <div class="atg-hero">
-    <span class="eyebrow"><i></i>BVA, EP and decision tables in one place</span>
-    <h1>Type a rule.<br><span class="hl">Get your test cases.</span></h1>
-    <p>Write a rule like "Age: 18 to 60" and get edge values, groups and ready-to-use test cases.
-      Then check your own tests and your website.</p>
-    <div class="hero-buttons">
-      <a class="btn primary big" href="/requirements">Get started</a>
-      <button class="btn big" type="button" data-project="demo" data-go="/requirements">See the demo</button>
+<section class="home-hero"><div class="home-width home-hero-grid">
+<div class="home-intro"><p class="eyebrow">Test design workspace</p><h1>Write a rule.<em>Test its edges.</em></h1><p>Turn requirements into test cases with a reason for every input. Review what your suite misses, then export the results to Excel.</p><div class="actions"><a class="button" href="#rule">Try a requirement →</a><a class="secondary" href="{{ url_for('requirements') }}">Open the workspace →</a></div></div></div></section><section class="work-area"><div class="home-width"><p class="section-label">Boundary value analysis</p><h2>Test cases</h2><p class="lede">Enter a range to see the cases immediately inside and outside its boundaries.</p><div class="demo" id="demo">
+<div class="demo-body">
+<form id="generator"><label for="rule">Requirement</label><div class="form-row"><input id="rule" value="Age: 18 to 60" aria-describedby="hint"><button class="button" type="submit">Generate</button></div><p class="hint" id="hint">Try a whole-number range such as “Quantity: 1 to 25”.</p></form>
+<div class="diagram" id="diagram" aria-hidden="true"></div>
+<div class="table-scroll"><table aria-label="Generated boundary test cases"><thead><tr><th>Input</th><th>Boundary</th><th>Expected result</th></tr></thead><tbody id="results"></tbody></table></div>
+<p class="summary" id="summary" role="status"></p><a class="secondary" href="{{ url_for('quick_try') }}">Try a rule in the full generator →</a></div></div></div></section>
+<section class="work-area matrix" id="decision-table"><div class="home-width">
+<p class="section-label">Decision table testing</p><h2>Decision table</h2>
+<p class="lede">Account registration example. Read each rule down the column to see its conditions and expected action.</p>
+<div class="table-scroll"><table aria-label="Account registration decision table">
+<thead><tr><th scope="col">Conditions and actions</th><th scope="col">Rule 1</th><th scope="col">Rule 2</th><th scope="col">Rule 3</th><th scope="col">Rule 4</th></tr></thead>
+<tbody>
+<tr><th scope="row">Email verified</th><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><th scope="row">Password meets policy</th><td>Yes</td><td>No</td><td>Yes</td><td>No</td></tr>
+<tr><th scope="row">Expected action</th><td class="rule-hit">Create account</td><td class="rule-block">Reject registration</td><td class="rule-block">Reject registration</td><td class="rule-block">Reject registration</td></tr>
+</tbody></table></div>
+</div></section><section class="work-area project-overview" aria-labelledby="project-title">
+  <div class="home-width">
+    <h2 id="project-title">Your project</h2>
+    {% if glance %}
+    <dl class="project-stats">
+      {% for metric in glance %}
+      <div><dt>{{ metric.label }}</dt><dd>{{ metric.value }}</dd></div>
+      {% endfor %}
+    </dl>
+    {% endif %}
+    <div class="actions">
+      <a class="button" href="{{ url_for('requirements') }}">Open requirements</a>
+      <button class="button outline" type="button" data-project="demo" data-go="/requirements">Load demo project</button>
+      <a class="secondary" href="{{ url_for('website_checker') }}">Check a website →</a>
     </div>
-    <div class="u-mt-14" id="project-messages"></div>
+    <div id="project-messages" aria-live="polite"></div>
   </div>
-  <!-- 3D scene: a turning cube with three orbits around it (decoration only).
-       It leans towards the mouse; see effects.css and effects.js. -->
-  <div class="scene3d" aria-hidden="true">
-    <div class="glow"></div>
-    <div class="space">
-      <div class="orbit o1"><span></span></div>
-      <div class="orbit o2"><span></span></div>
-      <div class="orbit o3"><span></span></div>
-      <div class="cube">
-        <b class="front"><span class="atg-ico">check</span></b>
-        <b class="back">QA</b>
-        <b class="right">BVA</b>
-        <b class="left">EP</b>
-        <b class="top"><span class="atg-ico">bolt</span></b>
-        <b class="bottom">DT</b>
-      </div>
-      <div class="tag t1"><span class="atg-ico">check_circle</span>Boundary values</div>
-      <div class="tag t2"><span class="atg-ico">check_circle</span>Equivalence groups</div>
-      <div class="tag t3"><span class="atg-ico">check_circle</span>Decision tables</div>
-    </div>
-  </div>
-</section>
-
-<!-- Three short facts: a small 3D tile, a number and one line (decoration, not buttons) -->
-<div class="facts reveal">
-  {% for icon, number, words in [("category", "3", "test design techniques"),
-                                 ("bolt", "1 click", "to a formatted Excel file"),
-                                 ("verified", "Every value", "comes with a plain reason")] %}
-  <div><i class="plate" aria-hidden="true"><span class="atg-ico">{{ icon }}</span></i>
-    <p><b class="count">{{ number }}</b><span>{{ words }}</span></p></div>
-  {% endfor %}
+</section><section class="workflow" id="workflow"><div class="home-width">
+<div class="section-head"><h2>From requirement to coverage.</h2><p>One workflow for designing and reviewing tests.</p></div>
+<div class="steps">
+<article class="step"><small>01 / Requirements</small><h3>Define the rule</h3><p>Start with a sentence, a structured field, or a decision table.</p></article>
+<article class="step"><small>02 / Test generator</small><h3>Generate cases</h3><p>Find boundary values, equivalence classes, and decision rules.</p></article>
+<article class="step"><small>03 / Gap checker</small><h3>Review coverage</h3><p>Compare your existing suite with generated cases to find missed inputs.</p></article>
+<article class="step"><small>04 / Export</small><h3>Share the results</h3><p>Download cases and findings in a formatted Excel workbook.</p></article>
+</div></div></section>
 </div>
-
-{% if glance %}
-<p class="atg-section-title">Your project at a glance</p>
-<div class="atg-grid cols-4 atg-metrics reveal">
-  {% for card in glance %}
-  <div class="atg-card atg-metric">
-    <div class="tile {{ 'metric-' ~ card.kind if card.kind }}"><span class="atg-ico">{{ card.icon }}</span></div>
-    <div class="body">
-      <div class="label">{{ card.label }}</div>
-      <div class="value count {{ 'metric-' ~ card.kind if card.kind }}">{{ card.value }}</div>
-    </div>
-  </div>
-  {% endfor %}
-</div>
-{% endif %}
-
-<!-- How it works: three steps -->
-<div class="section-head reveal">
-  <span class="kicker">How it works</span>
-  <h2>From a rule to test cases in three steps</h2>
-</div>
-<div class="steps reveal">
-  <div class="step">
-    <div class="num">1</div>
-    <h3>Write a rule</h3>
-    <p>Use a form, a plain sentence like <code>Age: 18 to 60</code>, or a decision table.</p>
-  </div>
-  <div class="step">
-    <div class="num">2</div>
-    <h3>See the analysis</h3>
-    <p>Edge values, valid and invalid groups and decision rules, each with a plain reason.</p>
-  </div>
-  <div class="step">
-    <div class="num">3</div>
-    <h3>Get your test cases</h3>
-    <p>Ready-to-use test cases you can edit, check for gaps and download as Excel.</p>
-  </div>
-</div>
-
-<!-- The four tools: every card is a link -->
-<div class="section-head reveal">
-  <span class="kicker">What you can do</span>
-  <h2>Four tools in one place</h2>
-</div>
-<div class="bento reveal">
-  <a class="atg-card bento-card" href="/requirements">
-    <span class="tool-icon"><span class="atg-ico" aria-hidden="true">rule</span></span>
-    <h3>Test case generator</h3>
-    <p>Boundary values, equivalence groups and decision-table rules from one rule.</p>
-    <span class="open">Open the generator <span class="atg-ico">arrow_forward</span></span>
-  </a>
-  <a class="atg-card bento-card" href="/gap-checker">
-    <span class="tool-icon"><span class="atg-ico" aria-hidden="true">fact_check</span></span>
-    <h3>Gap checker</h3>
-    <p>Compare your own tests and see which values you missed.</p>
-    <span class="open">Check for gaps <span class="atg-ico">arrow_forward</span></span>
-  </a>
-  <a class="atg-card bento-card" href="/website-checker">
-    <span class="tool-icon"><span class="atg-ico" aria-hidden="true">language</span></span>
-    <h3>Website checker</h3>
-    <p>Broken links, missing image text, page mistakes and load time.</p>
-    <span class="open">Check a website <span class="atg-ico">arrow_forward</span></span>
-  </a>
-  <a class="atg-card bento-card" href="/export">
-    <span class="tool-icon"><span class="atg-ico" aria-hidden="true">download</span></span>
-    <h3>Excel export</h3>
-    <p>One formatted workbook with your test cases, gap results and website results.</p>
-    <span class="open">Go to export <span class="atg-ico">arrow_forward</span></span>
-  </a>
-</div>
-
-<!-- Closing panel -->
-<div class="cta reveal">
-  <h2>Ready to build your test cases?</h2>
-  <p>Start with your own rules, or load the demo project to see every page filled in.</p>
-  <div class="hero-buttons">
-    <a class="btn primary big" href="/requirements">Get started</a>
-    <a class="btn big" href="/quick-try">Try a quick rule</a>
-  </div>
-</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
 {% endblock %}
