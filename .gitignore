@@ -8,3 +8,19 @@ htmlcov/
 *.xlsx
 !samples/*.xlsx
 instance/
+
+# Local settings, credentials and build artifacts
+.venv/
+.env
+.env.*
+!.env.example
+.vercel/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.qa-forge.json
+*.sqlite3
+*.db
+.ruff_cache/
+.mypy_cache/
