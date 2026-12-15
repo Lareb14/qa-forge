@@ -3,51 +3,112 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
 {% endblock %}
 {% block content %}
-<div class="forge-home">
-
-<section class="home-hero"><div class="home-width home-hero-grid">
-<div class="home-intro"><p class="eyebrow">Test design workspace</p><h1>Write a rule.<em>Test its edges.</em></h1><p>Turn requirements into test cases with a reason for every input. Review what your suite misses, then export the results to Excel.</p><div class="actions"><a class="button" href="#rule">Try a requirement →</a><a class="secondary" href="{{ url_for('requirements') }}">Open the workspace →</a></div></div></div></section><section class="work-area"><div class="home-width"><p class="section-label">Boundary value analysis</p><h2>Test cases</h2><p class="lede">Enter a range to see the cases immediately inside and outside its boundaries.</p><div class="demo" id="demo">
-<div class="demo-body">
-<form id="generator"><label for="rule">Requirement</label><div class="form-row"><input id="rule" value="Age: 18 to 60" aria-describedby="hint"><button class="button" type="submit">Generate</button></div><p class="hint" id="hint">Try a whole-number range such as “Quantity: 1 to 25”.</p></form>
-<div class="diagram" id="diagram" aria-hidden="true"></div>
-<div class="table-scroll"><table aria-label="Generated boundary test cases"><thead><tr><th>Input</th><th>Boundary</th><th>Expected result</th></tr></thead><tbody id="results"></tbody></table></div>
-<p class="summary" id="summary" role="status"></p><a class="secondary" href="{{ url_for('quick_try') }}">Try a rule in the full generator →</a></div></div></div></section>
-<section class="work-area matrix" id="decision-table"><div class="home-width">
-<p class="section-label">Decision table testing</p><h2>Decision table</h2>
-<p class="lede">Account registration example. Read each rule down the column to see its conditions and expected action.</p>
-<div class="table-scroll"><table aria-label="Account registration decision table">
-<thead><tr><th scope="col">Conditions and actions</th><th scope="col">Rule 1</th><th scope="col">Rule 2</th><th scope="col">Rule 3</th><th scope="col">Rule 4</th></tr></thead>
-<tbody>
-<tr><th scope="row">Email verified</th><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
-<tr><th scope="row">Password meets policy</th><td>Yes</td><td>No</td><td>Yes</td><td>No</td></tr>
-<tr><th scope="row">Expected action</th><td class="rule-hit">Create account</td><td class="rule-block">Reject registration</td><td class="rule-block">Reject registration</td><td class="rule-block">Reject registration</td></tr>
-</tbody></table></div>
-</div></section><section class="work-area project-overview" aria-labelledby="project-title">
+<section class="home-hero" aria-labelledby="hero-title">
+  <canvas id="hero-lines" aria-hidden="true"></canvas>
   <div class="home-width">
-    <h2 id="project-title">Your project</h2>
-    {% if glance %}
-    <dl class="project-stats">
-      {% for metric in glance %}
-      <div><dt>{{ metric.label }}</dt><dd>{{ metric.value }}</dd></div>
-      {% endfor %}
-    </dl>
-    {% endif %}
-    <div class="actions">
-      <a class="button" href="{{ url_for('requirements') }}">Open requirements</a>
-      <button class="button outline" type="button" data-project="demo" data-go="/requirements">Load demo project</button>
-      <a class="secondary" href="{{ url_for('website_checker') }}">Check a website →</a>
+    <h1 id="hero-title">Write a rule.<em>Test its edges.</em></h1>
+    <p>Turn requirements into test cases, find gaps in your coverage,
+      and export the results to Excel.</p>
+    <div class="home-actions">
+      <button class="home-action primary" type="button" data-pm="create">Create project <span aria-hidden="true">+</span></button>
+      <a class="home-action" href="/projects">My projects <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<div class="home-width home-content">
+  <section class="example" id="demo" aria-label="Test design examples">
+    <div class="example-head">
+      <div class="tabs" aria-label="Examples">
+        <button class="tab on" type="button" data-tab="boundary-example" aria-controls="boundary-example">
+          <span class="atg-ico" aria-hidden="true">linear_scale</span>Boundary values
+        </button>
+        <button class="tab" type="button" data-tab="decision-table" aria-controls="decision-table">
+          <span class="atg-ico" aria-hidden="true">grid_on</span>Decision table
+        </button>
+      </div>
+      <a href="{{ url_for('quick_try') }}">Quick Try <span aria-hidden="true">↗</span></a>
+    </div>
+    <section id="boundary-example" aria-label="Boundary values">
+      <form id="generator">
+        <label for="rule">Requirement</label>
+        <div class="rule-entry">
+          <span class="atg-ico" aria-hidden="true">terminal</span>
+          <input type="text" id="rule" value="Age: 18 to 60" aria-describedby="hint" autocomplete="off">
+          <button class="home-action" type="submit">Generate <span aria-hidden="true">→</span></button>
+        </div>
+        <p id="hint">Enter a whole-number range, such as “Quantity: 1 to 25”.</p>
+      </form>
+      <div id="diagram" aria-hidden="true"></div>
+      <div class="table-scroll">
+        <table aria-label="Generated boundary test cases">
+          <thead><tr><th>Input</th><th>Boundary</th><th>Expected result</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+      <p id="summary" role="status"></p>
+    </section>
+    <section id="decision-table" aria-label="Decision table" hidden>
+      <h2>Account registration</h2>
+      <p>Each column shows how email verification and password checks affect registration.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Registration rules">
+        <table aria-label="Account registration decision table">
+          <thead>
+            <tr><th scope="col">Condition</th>
+              {% for number in range(1, 5) %}<th scope="col">Rule {{ number }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Email verified</th><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+            <tr><th scope="row">Password meets policy</th><td>Yes</td><td>No</td><td>Yes</td><td>No</td></tr>
+            <tr><th scope="row">Registration</th><td class="ok">Accept</td>
+              {% for unused in range(3) %}<td class="bad">Reject</td>{% endfor %}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <a href="{{ url_for('requirements') }}">Build a decision table <span aria-hidden="true">→</span></a>
+    </section>
+  </section>
+
+  <section class="home-project" aria-labelledby="project-title">
+    <div class="project-heading">
+      <h2 id="project-title">Your workspace</h2>
+      <button type="button" class="home-action" data-project="demo" data-go="/requirements">Load demo project</button>
     </div>
     <div id="project-messages" aria-live="polite"></div>
-  </div>
-</section><section class="workflow" id="workflow"><div class="home-width">
-<div class="section-head"><h2>From requirement to coverage.</h2><p>One workflow for designing and reviewing tests.</p></div>
-<div class="steps">
-<article class="step"><small>01 / Requirements</small><h3>Define the rule</h3><p>Start with a sentence, a structured field, or a decision table.</p></article>
-<article class="step"><small>02 / Test generator</small><h3>Generate cases</h3><p>Find boundary values, equivalence classes, and decision rules.</p></article>
-<article class="step"><small>03 / Gap checker</small><h3>Review coverage</h3><p>Compare your existing suite with generated cases to find missed inputs.</p></article>
-<article class="step"><small>04 / Export</small><h3>Share the results</h3><p>Download cases and findings in a formatted Excel workbook.</p></article>
-</div></div></section>
+    <dl id="home-stats" class="project-stats" hidden></dl>
+    <div class="workspace-links">
+      {% for endpoint, icon, label, description in [
+        ('requirements', 'rule', 'Requirements', 'Define fields, ranges and decision rules.'),
+        ('analysis', 'analytics', 'Analysis', 'Review boundaries and input groups.'),
+        ('test_cases', 'checklist', 'Test cases', 'Generate, edit and filter cases.'),
+        ('gap_checker', 'fact_check', 'Gap checker', 'Find values your tests missed.'),
+        ('website_checker', 'language', 'Website checker', 'Check links, images and page quality.'),
+        ('export', 'download', 'Excel export', 'Download your results in one workbook.')
+      ] %}
+      <a href="{{ url_for(endpoint) }}">
+        <span class="atg-ico" aria-hidden="true">{{ icon }}</span>
+        <span><strong>{{ label }}</strong>{{ description }}</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
 </div>
+<footer class="home-footer">
+  <div class="home-width">
+    <a class="atg-logo" href="#top" aria-label="QA Forge home">
+      <span class="mark">QA</span><span class="name">QA Forge</span>
+    </a>
+    <nav aria-label="Footer">
+      <a href="{{ url_for('quick_try') }}">Quick Try</a>
+      <a href="{{ url_for('website_checker') }}">Website checker</a>
+      <a href="{{ url_for('help') }}">Help</a>
+    </nav>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/home.js') }}"></script>

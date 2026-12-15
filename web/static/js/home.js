@@ -1,4 +1,47 @@
 (() => {
+  // Draw two sets of contour lines at the edges of the hero.
+  const canvas = document.getElementById('hero-lines');
+  const context = canvas.getContext('2d');
+
+  function drawContours() {
+    const { width, height } = canvas.getBoundingClientRect();
+    const scale = Math.min(window.devicePixelRatio, 2);
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    context.scale(scale, scale);
+
+    const reach = Math.min(width * 0.36, 610);
+    for (const side of ['left', 'right']) {
+      context.save();
+      if (side === 'right') {
+        context.translate(width, 0);
+        context.scale(-1, 1);
+      }
+      const glow = context.createLinearGradient(0, 0, reach, 0);
+      glow.addColorStop(0, '#d9f87590');
+      glow.addColorStop(0.48, '#d9f87560');
+      glow.addColorStop(1, '#d9f87500');
+      context.strokeStyle = glow;
+      context.globalAlpha = width < 720 ? 0.35 : 0.9;
+      const rise = side === 'left' ? 0.36 : 0.22;
+      for (let index = 0; index < 38; index++) {
+        const fraction = index / 37;
+        context.beginPath();
+        context.moveTo(-2, height * (rise + fraction * 0.66));
+        context.bezierCurveTo(
+          reach * 0.44, height * (rise - 0.44 + fraction * 0.98),
+          reach * (0.28 + fraction * 0.23), height * (0.92 - fraction * 0.38),
+          reach, height * (0.86 - fraction * 0.14)
+        );
+        context.lineWidth = index === 12 ? 1.8 : 0.8;
+        context.stroke();
+      }
+      context.restore();
+    }
+  }
+
+  if (context) new ResizeObserver(drawContours).observe(canvas);
+
   const form = document.getElementById('generator');
   const rule = document.getElementById('rule');
   const results = document.getElementById('results');
