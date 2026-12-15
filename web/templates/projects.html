@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="flow-heading library-header">
+  <h1 id="library-title">My <em>projects</em></h1>
+  <p id="library-subtitle">Saved in this browser. Download a backup to keep a copy or move to another device.</p>
+</header>
+<div id="library-body">
+  <div class="library-tools">
+    <label class="library-search"><span class="atg-ico" aria-hidden="true">search</span>
+      <input type="search" id="project-search" aria-label="Search projects" placeholder="Search projects">
+    </label>
+    <select id="project-sort" aria-label="Sort projects">
+      <option value="latest">Recently updated</option>
+      <option value="name">Name A–Z</option>
+      <option value="oldest">Oldest update</option>
+    </select>
+    <div class="library-actions">
+      <button class="btn" type="button" id="project-import"><span class="atg-ico" aria-hidden="true">upload</span>Import backup</button>
+      <input type="file" id="backup-file" accept=".json,application/json" hidden>
+      <button class="btn primary" type="button" data-pm="create"><span class="atg-ico" aria-hidden="true">add</span>Create project</button>
+    </div>
+  </div>
+  <div id="project-list" aria-live="polite"></div>
+</div>
+<section id="project-overview" hidden></section>
+{% endblock %}
