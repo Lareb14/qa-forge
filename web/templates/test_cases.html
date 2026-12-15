@@ -2,58 +2,79 @@
 <!-- Test Cases page: generate options, filters, the test case table, the detail card and the manual form. -->
 {% block content %}
 
-<!-- Generate -->
-<div class="box">
-  <p class="atg-card-title">Generate test cases</p>
-  <!-- BVA mode on the left, the options in the middle, the button on the right -->
-  <div class="option-row">
-    <label class="field u-w-230"><span>BVA mode</span><select id="tc-mode"></select></label>
-    <div class="field"><span>Options</span>
-      <div class="checks">
-        <label class="check"><input type="checkbox" id="tc-ep"> Include EP</label>
-        <label class="check"><input type="checkbox" id="tc-dedupe"> Remove duplicates</label>
-        <label class="check"><input type="checkbox" id="tc-simplified"> Simplified decision tables</label>
+<div class="box case-builder">
+  <div class="row between">
+    <div class="case-metrics">
+      <div>
+        <p class="atg-card-title" id="tc-heading">Generate test cases</p>
+        <p class="atg-caption" id="tc-source">Use your saved requirements.</p>
       </div>
+      <button type="button" class="btn small" id="tc-overview-toggle" data-reveal="tc-overview"
+              aria-controls="tc-overview" aria-expanded="false" hidden>
+        <span class="atg-ico" aria-hidden="true">bar_chart</span> Breakdown
+      </button>
     </div>
-    <label class="field u-w-190"><span>How many test cases</span>
-      <input type="number" id="tc-max" min="1" step="1" placeholder="All"></label>
-    <button class="btn primary" type="button" id="tc-generate">Generate Test Cases</button>
+    <div class="row">
+      <button class="btn" type="button" data-reveal="tc-settings" aria-controls="tc-settings" aria-expanded="false">
+        <span class="atg-ico" aria-hidden="true">tune</span> Settings</button>
+      <button class="btn primary" type="button" id="tc-generate">Generate Test Cases</button>
+    </div>
   </div>
-  <p class="atg-caption u-mt-12 u-mb-0">Leave "How many test cases" empty to get all of them.
-    With a number you get the most important ones first. You cannot ask for more than your
-    requirements can give: every test case checks a different value or rule.</p>
+  <div id="tc-settings" hidden>
+    <div class="option-row">
+      <label class="field u-w-230"><span>BVA mode</span><select id="tc-mode"></select></label>
+      <div class="field"><span>Options</span>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="tc-ep"> Include EP</label>
+          <label class="check"><input type="checkbox" id="tc-dedupe"> Remove duplicates</label>
+          <label class="check"><input type="checkbox" id="tc-simplified"> Simplified decision tables</label>
+        </div>
+      </div>
+      <label class="field u-w-190"><span>Case limit</span>
+        <input type="number" id="tc-max" min="1" step="1" placeholder="All"></label>
+    </div>
+    <p class="atg-caption u-mt-12 u-mb-0">Leave the limit blank for all cases, or enter a number to prioritize the most important ones.</p>
+  </div>
   <div id="tc-generate-messages"></div>
 </div>
 
 <div id="tc-empty"></div>
 
 <div id="tc-body" hidden>
-  <div id="tc-chips"></div>
+  <div class="case-overview" id="tc-overview" hidden>
+    <section id="tc-chips" aria-label="Filtered test distribution"></section>
 
-  <!-- First the equivalence groups of every field, then the test cases made from them -->
-  <details class="fold" id="tc-groups-box" open>
-    <summary>Equivalence groups (EP): which values are valid and which are not</summary>
-    <div class="fold-body">
-      <p class="atg-caption u-mt-0">Every field is split into groups of values that
-        behave the same. One group must be accepted (valid); the others must be rejected (invalid).
-        The test cases below take one value from each group.</p>
-      <div id="tc-groups"></div>
-    </div>
-  </details>
+    <!-- First the equivalence groups of every field, then the test cases made from them -->
+    <details class="fold" id="tc-groups-box">
+      <summary>Equivalence groups (EP)</summary>
+      <div class="fold-body">
+        <p class="atg-caption u-mt-0">Every field is split into groups of values that
+          behave the same. One group must be accepted (valid); the others must be rejected (invalid).
+          The test cases below take one value from each group.</p>
+        <div id="tc-groups"></div>
+      </div>
+    </details>
 
-  <details class="fold" id="tc-filters">
-    <summary>Filters and search</summary>
+  </div>
+
+  <div class="case-tools">
+    <label class="case-search"><span class="atg-ico" aria-hidden="true">search</span>
+      <input type="search" id="tc-search" aria-label="Search test cases" placeholder="Search cases"></label>
+    <button class="btn" type="button" data-reveal="tc-filters" aria-controls="tc-filters" aria-expanded="false">
+      <span class="atg-ico" aria-hidden="true">filter_list</span> <span id="tc-filter-label">Filters</span></button>
+    <button class="btn" type="button" id="tc-columns" aria-pressed="false">
+      <span class="atg-ico" aria-hidden="true">view_column</span> <span>All columns</span></button>
+    <button class="btn small" type="button" id="tc-reset" hidden>Clear filters</button>
+  </div>
+  <div id="tc-filters" hidden>
     <div class="fold-body grid3">
       <label class="field"><span>Requirement</span><select data-filter="requirement_id"></select></label>
       <label class="field"><span>Field</span><select data-filter="field"></select></label>
       <label class="field"><span>Type</span><select data-filter="type"></select></label>
       <label class="field"><span>Priority</span><select data-filter="priority"></select></label>
-      <label class="field"><span>Search</span>
-        <input type="search" id="tc-search" placeholder="e.g. 61"></label>
     </div>
-  </details>
-
-  <div class="tabs u-mt-14 u-mb-0" id="tc-techniques" aria-label="Show one technique"></div>
+    <div class="tabs u-mt-14 u-mb-0" id="tc-techniques" aria-label="Show one technique"></div>
+  </div>
 
   <div class="row between u-my-10">
     <span class="atg-caption" id="tc-count"></span>
@@ -61,12 +82,22 @@
   </div>
   <div id="tc-delete-confirm"></div>
   <div class="case-workspace">
-    <div id="tc-table"></div>
-    <section class="case-inspector" aria-labelledby="case-inspector-title">
-      <h2 class="atg-section-title" id="case-inspector-title">Test case details</h2>
-      <p class="atg-caption">Select a row to see its inputs, expected result, and steps.</p>
+    <div class="case-grid">
+      <div id="tc-table"></div>
+      <div id="case-pages" hidden>
+        <button type="button" class="btn small" id="case-prev">← Previous</button>
+        <span id="case-page" aria-live="polite"></span>
+        <button type="button" class="btn small" id="case-next">Next →</button>
+      </div>
+    </div>
+    <dialog class="case-inspector" aria-labelledby="case-inspector-title">
+      <div class="row between">
+        <h2 class="atg-card-title" id="case-inspector-title">Test case details</h2>
+        <form method="dialog"><button type="submit" class="btn round" aria-label="Close details">
+          <span class="atg-ico" aria-hidden="true">close</span></button></form>
+      </div>
       <div id="tc-detail"></div>
-    </section>
+    </dialog>
   </div>
 </div>
 
@@ -97,7 +128,7 @@
   </form>
 </details>
 
-<div class="next-row"><a class="btn primary" href="/gap-checker?flow=1">Next: Gap Check →</a></div>
+<div class="next-row"><a class="btn primary" href="{{ url_for('checks') }}">Next: Optional checks →</a></div>
 {% endblock %}
 
 {% block scripts %}

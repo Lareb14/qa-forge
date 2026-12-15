@@ -20,6 +20,13 @@ function showGroups(groups) {
 async function loadCases() {
   state = await api("GET", "/api/test-cases");
   cases = state.cases;
+  $("#tc-heading").textContent = cases.length
+    ? `${cases.length} test case${cases.length === 1 ? "" : "s"}` : "Generate test cases";
+  $("#tc-overview-toggle").hidden = !cases.length;
+  $("#tc-source").textContent = state.requirements.length
+    ? `${state.requirements.length} saved requirement${state.requirements.length === 1 ? "" : "s"}`
+    : "Add a requirement to get started.";
+  $("#tc-generate").textContent = cases.length ? "Regenerate cases" : "Generate Test Cases";
 
   // Generation options.
   $("#tc-mode").innerHTML = UI.options(state.modes, state.options.bva_mode);
@@ -40,7 +47,7 @@ async function loadCases() {
   }
   $("#tc-empty").innerHTML = "";
   $("#tc-body").hidden = false;
-  $("#tc-chips").innerHTML = UI.chips(state.chips);
+  if (!cases.some(item => usesTechnique(item, pickedTechnique))) pickedTechnique = "";
   showGroups(state.groups);
 
   // Fill every filter dropdown with the values that exist (keep what was chosen).
@@ -51,7 +58,7 @@ async function loadCases() {
     select.innerHTML = '<option value="">All</option>'
       + values.map((value) => `<option ${value === before ? "selected" : ""}>${esc(value)}</option>`).join("");
   });
-  showTable();
+  resetCaseView();
 }
 
 /** The test cases that pass every filter and the search text. */
@@ -92,11 +99,74 @@ function showTechniqueTabs() {
     + TECHNIQUES.map(([value, label]) => button(value, label)).join("");
 }
 
+const selectedCases = new Set();
+const pageSize = 6;
+let casePage = 0;
+
+function renderCaseCharts(items) {
+  const chart = (title, key, labels) => {
+    const groups = labels.map(label => ({
+      label,
+      count: items.filter(item => item[key] === label).length
+    }));
+    const segments = groups.map(({ label, count }) =>
+      `<span class="tone-${label}" style="flex-grow:${count}"></span>`).join("");
+    const select = $(`[data-filter="${key}"]`);
+    const legend = groups.map(({ label, count }) => {
+      const available = Array.from(select.options).some(option => option.value === label);
+      return `<button type="button" data-key="${key}" data-value="${label}" ${available ? "" : "disabled"}
+        aria-pressed="${select.value === label}"><i class="tone-${label}"></i>${label} <b>${count}</b></button>`;
+    }).join("");
+    return `<div><h3>${title}</h3><div class="mix-bar" aria-hidden="true">${segments}</div>
+      <div class="mix-legend">${legend}</div></div>`;
+  };
+  $("#tc-chips").innerHTML = `<div class="case-total"><strong>${items.length}</strong>Matching cases</div>`
+    + chart("Test type", "type", ["Positive", "Negative"])
+    + chart("Priority", "priority", ["High", "Medium", "Low"]);
+}
+
+$("#tc-chips").addEventListener("click", event => {
+  const button = event.target.closest("button[data-key]");
+  if (!button) return;
+  const { key, value } = button.dataset;
+  const select = $(`[data-filter="${key}"]`);
+  select.value = select.value === value ? "" : value;
+  resetCaseView();
+  $(`#tc-chips [data-key="${key}"][data-value="${value}"]`).focus({ preventScroll: true });
+});
+
+function changeCasePage(offset) {
+  casePage += offset;
+  showTable();
+}
+
+$("#case-prev").addEventListener("click", () => changeCasePage(-1));
+$("#case-next").addEventListener("click", () => changeCasePage(1));
+
+function resetCaseView() {
+  casePage = 0;
+  selectedCases.clear();
+  showTable();
+}
+
 function showTable() {
   showTechniqueTabs();
   const shown = filteredCases();
-  $("#tc-count").textContent = `Showing ${shown.length} of ${cases.length} test cases. `
-    + "Click Scenario, Expected or Reason to edit it.";
+  renderCaseCharts(shown);
+  const count = FILTERS.filter(key => $(`[data-filter="${key}"]`).value).length + Number(!!pickedTechnique);
+  $("#tc-filter-label").textContent = count ? `Filters (${count})` : "Filters";
+  $("#tc-reset").hidden = !count && !$("#tc-search").value;
+  const pages = Math.ceil(shown.length / pageSize);
+  casePage = Math.max(0, Math.min(casePage, pages - 1));
+  const start = casePage * pageSize;
+  const visible = shown.slice(start, start + pageSize);
+  $("#case-pages").hidden = pages < 2;
+  $("#case-prev").disabled = casePage === 0;
+  $("#case-next").disabled = casePage + 1 >= pages;
+  $("#case-page").textContent = `Page ${casePage + 1} of ${pages}`;
+  updateDeleteButton();
+  $("#tc-count").textContent = shown.length
+    ? `${start + 1}–${start + visible.length} of ${shown.length} cases` : "";
   if (!shown.length) {
     $("#tc-table").innerHTML = UI.alert("info", "No test case matches the filters.");
     $("#tc-detail").innerHTML = "";
@@ -106,27 +176,27 @@ function showTable() {
     const kind = UI.cellKind(text);
     return `<td><span class="cell ${kind}">${esc(text)}</span></td>`;
   };
-  const rows = shown.map((item) => `<tr class="clickable ${item.id === pickedId ? "picked" : ""}" data-id="${esc(item.id)}">
-    <td><input type="checkbox" class="tc-pick" aria-label="Select ${esc(item.id)}"></td>
-    <td>${esc(item.id)}</td><td>${esc(item.requirement_id)}</td>
-    <td>${esc(techniqueLabel(item.technique))}</td>
+  const rows = visible.map((item) => `<tr class="clickable ${item.id === pickedId ? "picked" : ""}" data-id="${esc(item.id)}">
+    <td><input type="checkbox" class="tc-pick" ${selectedCases.has(item.id) ? "checked" : ""} aria-label="Select ${esc(item.id)}"></td>
+    <td class="case-key"><button type="button" class="case-link" aria-label="View ${esc(item.id)}">${esc(item.id)}</button><small>${esc(item.requirement_id)}</small></td>
+    <td><span class="method-label">${esc(techniqueLabel(item.technique))}</span></td>
     <td class="wide" contenteditable="true" data-edit="scenario">${esc(item.scenario)}</td>
     <td class="mid">${esc(item.test_data)}</td>
-    <td contenteditable="true" data-edit="expected">${esc(item.expected)}</td>
+    <td contenteditable="true" data-edit="expected" data-tone="${UI.cellKind(item.expected)}">${esc(item.expected)}</td>
     <td class="wide reason" contenteditable="true" data-edit="reason">${esc(item.reason)}</td>
-    ${cell(item.priority)}</tr>`).join("");
+    ${cell(item.priority)}<td class="case-arrow" aria-hidden="true">${UI.icon("chevron_right")}</td></tr>`).join("");
   $("#tc-table").innerHTML = `<div class="atg-table-wrap scroll"><table class="atg-table data"><thead><tr>
-    <th></th><th>ID</th><th>Req</th><th>Technique</th><th>Scenario</th><th>Test Data</th>
-    <th>Expected</th><th>Reason</th><th>Priority</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-  if (!shown.some((item) => item.id === pickedId)) pickedId = shown[0].id;
+    <th aria-label="Select"></th><th>Case</th><th>Technique</th><th>Scenario</th><th>Test Data</th>
+    <th>Expected</th><th>Reason</th><th>Priority</th><th aria-label="Details"></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  if (!visible.some(item => item.id === pickedId)) pickedId = visible[0].id;
   showDetail();
-  updateDeleteButton();
 }
 
 /** Card with every detail of the picked test case, including the numbered steps. */
 function showDetail() {
   const item = cases.find((entry) => entry.id === pickedId);
   if (!item) { $("#tc-detail").innerHTML = ""; return; }
+  $("#case-inspector-title").textContent = `Test case details · ${item.id}`;
   const positive = item.type === "Positive";
   const steps = item.steps.length
     ? item.steps.map((step) => `<li>${esc(step)}</li>`).join("") : "<li>(no steps)</li>";
@@ -145,22 +215,33 @@ function showDetail() {
 }
 
 function pickedForDelete() {
-  return $$("#tc-table .tc-pick:checked").map((box) => box.closest("tr").dataset.id);
+  return [...selectedCases];
 }
 
 function updateDeleteButton() {
   const count = pickedForDelete().length;
+  $("#tc-delete").hidden = count === 0;
   $("#tc-delete").disabled = count === 0;
   $("#tc-delete").textContent = count ? `Delete selected (${count})` : "Delete selected";
 }
 
 // ---------------------------------------------------------------------- events
 $("#tc-table").addEventListener("click", (event) => {
-  if (event.target.classList.contains("tc-pick")) { updateDeleteButton(); return; }
+  if (event.target.classList.contains("tc-pick")) {
+    const id = event.target.closest("tr").dataset.id;
+    if (event.target.checked) selectedCases.add(id);
+    else selectedCases.delete(id);
+    updateDeleteButton();
+    return;
+  }
   const row = event.target.closest("tr[data-id]");
   if (!row) return;
   pickedId = row.dataset.id;
   showDetail();
+  if (!event.target.closest("[contenteditable]")) {
+    $(".case-inspector").showModal();
+    $(".case-inspector").scrollTop = 0;
+  }
 });
 
 // Save an edited cell when the cursor leaves it.
@@ -172,8 +253,13 @@ $("#tc-table").addEventListener("focusout", async (event) => {
   const text = event.target.textContent.trim();
   if (!item || item[key] === text) return;
   const answer = await api("PATCH", `/api/test-cases/${id}`, { [key]: text });
-  if (!answer.ok) { UI.toast(answer.errors[0], "error"); return; }
+  if (!answer.ok) {
+    event.target.textContent = item[key];
+    UI.toast(answer.errors[0], "error");
+    return;
+  }
   Object.assign(item, answer.case);
+  if (key === "expected") event.target.dataset.tone = UI.cellKind(item.expected);
   UI.toast(`${id} saved`);
   showDetail();
 });
@@ -182,12 +268,29 @@ $("#tc-table").addEventListener("keydown", (event) => {
   if (event.key === "Enter" && event.target.dataset.edit) { event.preventDefault(); event.target.blur(); }
 });
 
-$("#tc-filters").addEventListener("input", showTable);
+$$("[data-reveal]").forEach(button => button.addEventListener("click", () => {
+  const panel = document.getElementById(button.dataset.reveal);
+  panel.hidden = !panel.hidden;
+  button.setAttribute("aria-expanded", String(!panel.hidden));
+}));
+$("#tc-columns").addEventListener("click", event => {
+  const expanded = $("#tc-table").classList.toggle("all-columns");
+  event.currentTarget.setAttribute("aria-pressed", String(expanded));
+  event.currentTarget.lastElementChild.textContent = expanded ? "Fewer columns" : "All columns";
+});
+$("#tc-search").addEventListener("input", resetCaseView);
+$("#tc-reset").addEventListener("click", () => {
+  $("#tc-search").value = "";
+  $$("[data-filter]").forEach(select => { select.value = ""; });
+  pickedTechnique = "";
+  resetCaseView();
+});
+$("#tc-filters").addEventListener("input", resetCaseView);
 $("#tc-techniques").addEventListener("click", (event) => {
   const button = event.target.closest("[data-technique]");
   if (!button) return;
   pickedTechnique = button.dataset.technique;
-  showTable();
+  resetCaseView();
 });
 
 $("#tc-generate").addEventListener("click", async () => {
