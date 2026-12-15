@@ -13,54 +13,46 @@ function esc(value) {
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 }
 
-// The browser keeps a copy of the project (see web/store.py). A server copy that fell
-// behind answers 409 "need project": give it the copy and ask again.
-const STATE_KEY = "qa-forge-state";
-sessionStorage.removeItem("qf-sync");
-
+// All project reads, changes and downloads use the project selected in this tab.
 async function apiFetch(url, options = {}) {
-  for (let turn = 0; turn < 12; turn += 1) {
-    const response = await fetch(url, options);
-    if (response.status !== 409 || !response.headers.get("X-Need-Project")) return response;
-    const newest = (document.cookie.match(/(?:^|; )qf_rev=([^;]*)/) || [])[1] || "";
-    const saved = localStorage.getItem(STATE_KEY);
-    let kept = null;
-    try { kept = JSON.parse(saved); } catch (error) { kept = null; }
-    if (kept && kept.rev === newest && turn < 11) {
-      await fetch("/api/project/sync", { method: "POST",
-        headers: { "Content-Type": "application/json" }, body: saved });
-    } else {
-      document.cookie = "qf_rev=; Max-Age=0; path=/";   // nothing to give: use the server's
-    }
+  try { return await Projects.request(url, options, true); }
+  catch (error) {
+    Projects.reportError(error);
+    return Response.json({ok: false, errors: [error.message]}, {status: 503});
   }
-  return fetch(url, options);
 }
 
-/**
- * Call the backend. `body` may be a plain object (sent as JSON) or FormData
- * (used for file uploads). Returns the JSON answer; on an error the answer
- * has ok = false and a list of messages in `errors`.
- */
 async function api(method, url, body) {
   const options = { method, headers: {} };
-  if (body instanceof FormData) {
-    options.body = body;
-  } else if (body !== undefined) {
+  if (body instanceof FormData) options.body = body;
+  else if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
-  try {
-    const response = await apiFetch(url, options);
-    const answer = await response.json();
-    if (answer && answer._state) {      // the project changed: keep the new copy
-      try { localStorage.setItem(STATE_KEY, JSON.stringify(answer._state)); } catch (error) { /* full */ }
-      delete answer._state;
-    }
-    return answer;
-  } catch (error) {
-    return { ok: false, errors: ["Could not reach the server. Is it still running?"] };
+  try { return await Projects.request(url, options); }
+  catch (error) {
+    Projects.reportError(error);
+    return { ok: false, errors: [error.message] };
   }
 }
+
+function downloadFile(blob, name) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+document.addEventListener("click", async event => {
+  const link = event.target.closest("a[download][href^='/api/']");
+  if (!link || !link.pathname.endsWith("/download")) return;
+  event.preventDefault();
+  const response = await apiFetch(link.pathname + link.search);
+  if (!response.ok) { UI.toast("Could not download this report.", "error"); return; }
+  const name = response.headers.get("Content-Disposition")?.match(/filename="(.+)"/)?.[1];
+  downloadFile(await response.blob(), name || "QA-Forge.xlsx");
+});
 
 // ---------------------------------------------------------------- UI builders
 const CELL_WORDS = [
@@ -133,9 +125,18 @@ const UI = {
   /** Decision-table layout: centred cells, first column left. */
   gridTable(data) {
     const head = data.columns.map((name) => `<th>${esc(name)}</th>`).join("");
-    const body = data.rows.map((row) => (
-      `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join("")}</tr>`)).join("");
-    return `<div class="atg-table-wrap"><table class="atg-table"><thead><tr>${head}</tr></thead>`
+    const marks = new Map([["T", "true"], ["F", "false"], ["–", "either"]]);
+    const body = data.rows.map(row => {
+      const cells = row.map((cell, index) => {
+        if (index === 0) return `<td class="matrix-key">${esc(cell)}</td>`;
+        const mark = marks.get(cell);
+        return mark
+          ? `<td><span class="matrix-mark ${mark}">${esc(cell)}</span></td>`
+          : `<td>${esc(cell)}</td>`;
+      });
+      return `<tr>${cells.join("")}</tr>`;
+    }).join("");
+    return `<div class="atg-table-wrap"><table class="atg-table rule-matrix"><thead><tr>${head}</tr></thead>`
       + `<tbody>${body}</tbody></table></div>`;
   },
 
@@ -229,6 +230,28 @@ function toastAfterReload(text) {
 }
 
 // ---------------------------------------------------------------- top bar
+function setupNavigation() {
+  const nav = document.querySelector('.topbar .nav');
+  const menu = document.createElement('button');
+  menu.className = 'nav-menu-button';
+  menu.type = 'button';
+  menu.innerHTML = '<span class="atg-ico" aria-hidden="true">menu</span>Menu';
+  nav.id = 'main-navigation';
+  menu.setAttribute('aria-controls', nav.id);
+  menu.setAttribute('aria-expanded', 'false');
+  nav.before(menu);
+  menu.addEventListener('click', () => {
+    const expanded = menu.getAttribute('aria-expanded') === 'true';
+    menu.setAttribute('aria-expanded', String(!expanded));
+  });
+  nav.closest('header').addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      menu.setAttribute('aria-expanded', 'false');
+      menu.focus();
+    }
+  });
+}
+
 function setupTheme() {
   const button = $("#mode-toggle");
   const paint = () => {
@@ -245,24 +268,29 @@ function setupTheme() {
   paint();
 }
 
-/** Buttons that replace the whole project: data-project="demo" (load the demo project)
-    or "new" (clear everything). data-go is the page to open afterwards. */
 function setupProjectButtons() {
-  $$("[data-project]").forEach((button) => button.addEventListener("click", async () => {
-    const demo = button.dataset.project === "demo";
-    const messages = $("#project-messages");
-    const info = await api("GET", "/api/project");
-    const question = demo ? "Load the demo project? It replaces everything you have now."
-      : "Clear everything? All requirements, test cases and results will be removed.";
-    if (info.has_data && messages && !(await UI.confirm(messages, question))) return;
-    const answer = await api("POST", demo ? "/api/project/demo" : "/api/project/new");
+  $$("[data-project]").forEach(button => button.addEventListener("click", async () => {
+    await Projects.ready;
+    if (button.dataset.project === "demo") {
+      button.disabled = true;
+      try {
+        const demo = await Projects.create({ demo: true }, "Loaded demo project");
+        location.assign("/requirements?project=" + demo.id);
+      } catch (error) { Projects.reportError(error); button.disabled = false; }
+      return;
+    }
+    const question = "Clear all requirements, cases and reports in “" + Projects.active.data.name
+      + "”? Other projects will be kept.";
+    if (!await UI.confirm($("#project-messages"), question)) return;
+    const answer = await api("POST", "/api/project/new");
     if (!answer.ok) { UI.toast(answer.errors[0], "error"); return; }
-    toastAfterReload(demo ? answer.message : "Everything cleared");
-    if (button.dataset.go) window.location.href = button.dataset.go; else window.location.reload();
+    toastAfterReload("Project cleared");
+    location.reload();
   }));
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  setupNavigation();
   setupTheme();
   setupProjectButtons();
   setupTabs();

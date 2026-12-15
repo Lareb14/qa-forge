@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/effects.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
   {% block styles %}{% endblock %}
 </head>
 <body class="page-{{ page }}">
@@ -31,14 +32,38 @@
       <a href="{{ address }}" class="{{ 'on' if page in pages else '' }}"><span class="atg-ico" aria-hidden="true">{{ icons[label] }}</span>{{ label }}</a>
       {% endfor %}
     </nav>
-    <button class="mode-btn" id="mode-toggle" type="button" aria-label="Switch colour mode"></button>
+    <div class="project-controls">
+      <button type="button" id="project-picker" aria-haspopup="dialog" data-pm="switch" aria-label="Switch projects">
+        <span class="atg-ico" aria-hidden="true">folder_open</span>
+        <span id="project-picker-label">Projects</span>
+        <span class="atg-ico" aria-hidden="true">expand_more</span>
+      </button>
+      <button class="mode-btn" id="mode-toggle" type="button" aria-label="Switch colour mode"></button>
+    </div>
   </div>
 </header>
 
 <div class="wrap">
 
   <main>
-    {% if page != "home" %}
+    {% if steps or page == "website_checker" %}
+    <header class="flow-heading">
+      <h1>{% if page == "requirements" %}Test <em>generator</em>{% else %}{{ title }}{% endif %}</h1>
+      <p>{{ subtitle }}</p>
+      {% if steps %}
+      <nav class="atg-stepper flow-progress" aria-label="Test design workflow">
+        {% for step in steps %}
+        <a class="flow-link {{ step.state }}" href="{{ step.address }}"
+           {% if step.state == 'active' %}aria-current="step"{% endif %}>
+          <span class="flow-node" aria-hidden="true">{{ "✓" if step.state == "done" else step.number }}</span>
+          <span class="step-label">{{ step.name }}</span>
+          {% if loop.first %}<span class="step-short">Rules</span>{% endif %}
+        </a>
+        {% endfor %}
+      </nav>
+      {% endif %}
+    </header>
+    {% elif page not in ("home", "projects") %}
     <div class="atg-page-head">
       <div class="atg-page-icon"><span class="atg-ico" aria-hidden="true">{{ icon }}</span></div>
       <div>
@@ -48,23 +73,29 @@
     </div>
     {% endif %}
 
-    {% if steps %}
-    <!-- Workflow bar: Requirements > Analysis > Test Cases > Gap Check > Export -->
-    <div class="atg-stepper">
-      {% for step in steps %}
-      <a class="atg-step {{ step.state }}" href="{{ step.address }}">
-        <span class="dot">{{ "✓" if step.state == "done" else step.number }}</span>{{ step.name }}
-      </a>
-      {% endfor %}
-    </div>
-    {% endif %}
-
     {% block content %}{% endblock %}
   </main>
 </div>
 
+<dialog id="project-dialog" class="pm-dialog" aria-labelledby="pm-title">
+  <form id="pm-form">
+    <div class="pm-heading">
+      <h2 id="pm-title">Create project</h2>
+      <button type="button" class="btn round" data-pm="close" aria-label="Close"><span class="atg-ico" aria-hidden="true">close</span></button>
+    </div>
+    <div id="pm-content"></div>
+    <p id="pm-error" role="alert"></p>
+    <div class="pm-buttons">
+      <button type="button" data-pm="close" class="btn">Cancel</button>
+      <button type="submit" class="btn primary" id="pm-save">Create project</button>
+    </div>
+  </form>
+</dialog>
+<div id="project-notice" role="alert" hidden></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/library.js') }}"></script>
+<script src="{{ url_for('static', filename='js/projects.js') }}"></script>
 <script src="{{ url_for('static', filename='js/effects.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>

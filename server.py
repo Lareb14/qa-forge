@@ -21,6 +21,7 @@ from web.routes import analysis, export, gap, project, requirements, test_cases,
 
 # (address, template, title, subtitle, icon, workflow step or 0)
 PAGES = {
+    "projects": ("/projects", "projects.html", "My projects", "", "folder", 0),
     "home": ("/", "home.html", "Home", "", "home", 0),
     "requirements": ("/requirements", "requirements.html", "Requirements",
                      "Add the rules you want to test: with a form, in plain English or as a "
